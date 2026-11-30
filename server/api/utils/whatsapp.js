@@ -280,7 +280,7 @@ async function sendWhatsAppBill(sale, items) {
 
   // 3. Build Message Body for Admin (always has full details)
   const adminMessage = `🚨 *ADMIN COPY: NEW BILL GENERATED*\n\n` +
-    `🌟 *DATA WALEY CEMENT ERP* 🌟\n` +
+    `🌟 *HAJI TARIQ CEMENT ERP* 🌟\n` +
     `-----------------------------------------\n` +
     `🧾 *NEW BILL GENERATED*\n\n` +
     `*Bill No:* #00${sale.id}\n` +
@@ -304,7 +304,7 @@ async function sendWhatsAppBill(sale, items) {
   // 4. Build Message Body for Customer
   let customerMessage = '';
   if (isWholesale) {
-    customerMessage = `🌟 *DATA WALEY CEMENT ERP* 🌟\n` +
+    customerMessage = `🌟 *HAJI TARIQ CEMENT ERP* 🌟\n` +
       `-----------------------------------------\n` +
       `🧾 *NEW BILL GENERATED*\n\n` +
       `*Bill No:* #00${sale.id}\n` +
@@ -318,7 +318,7 @@ async function sendWhatsAppBill(sale, items) {
       `-----------------------------------------\n` +
       `THANK YOU FOR YOURS KINDNESS ❤️`;
   } else {
-    customerMessage = `🌟 *DATA WALEY CEMENT ERP* 🌟\n` +
+    customerMessage = `🌟 *HAJI TARIQ CEMENT ERP* 🌟\n` +
       `-----------------------------------------\n` +
       `🧾 *NEW BILL GENERATED*\n\n` +
       `*Bill No:* #00${sale.id}\n` +

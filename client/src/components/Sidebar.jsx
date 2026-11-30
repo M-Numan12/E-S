@@ -66,8 +66,8 @@ const Sidebar = ({ isOpen, onClose }) => {
       <div className="sidebar-header">
         <div className="brand-header-row">
           <div className="brand-logo">
-             <Building2 size={24} />
-             <h2>Data Waley</h2>
+             <span className="brand-icon-box"><Building2 size={20} /></span>
+             <h2>Haji Tariq</h2>
           </div>
           <button className="sidebar-close-btn" onClick={onClose}>
             <X size={20} />

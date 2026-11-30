@@ -886,7 +886,7 @@ export default function Salary({ type }) {
               <div style={{textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #000', paddingBottom: '10px'}}>
                 {activeTab === 'Retail 2' ? (
                   <>
-                    <h2 style={{margin: 0}}>DATA WALEY</h2>
+                    <h2 style={{margin: 0}}>HAJI TARIQ CEMENT</h2>
                     <h3 style={{fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0'}}>RETAIL 2</h3>
                     <div style={{fontSize: '12px', margin: '5px 0'}}>
                       <p style={{margin: '2px 0'}}>Waqar Butt: 0311-4105840</p>
@@ -900,7 +900,7 @@ export default function Salary({ type }) {
                   </>
                 ) : (
                   <>
-                    <h2 style={{margin: 0}}>DATA WALEY</h2>
+                    <h2 style={{margin: 0}}>HAJI TARIQ CEMENT</h2>
                     <h3 style={{fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0'}}>CEMENT DEALER</h3>
                     <div style={{fontSize: '12px', margin: '5px 0'}}>
                       <p style={{margin: '2px 0'}}>Tariq Mehmood: 0300-4269347</p>
@@ -1081,7 +1081,7 @@ export default function Salary({ type }) {
                         <div style={{textAlign:'center', borderBottom:'2px dashed #333', paddingBottom:'15px', marginBottom:'20px'}}>
                             {activeTab === 'Retail 2' ? (
                               <>
-                                <h2 style={{margin: '0', fontSize: '1.4rem', fontWeight: 'bold'}}>DATA WALEY</h2>
+                                <h2 style={{margin: '0', fontSize: '1.4rem', fontWeight: 'bold'}}>HAJI TARIQ CEMENT</h2>
                                 <h3 style={{fontSize: '14px', fontWeight: 'normal', margin: '2px 0 8px 0'}}>RETAIL 2</h3>
                                 <div style={{fontSize: '11px', margin: '5px 0'}}>
                                   <p style={{margin: '2px 0'}}>Waqar Butt: 0311-4105840</p>
@@ -1095,7 +1095,7 @@ export default function Salary({ type }) {
                               </>
                             ) : (
                               <>
-                                <h2 style={{margin: '0', fontSize: '1.4rem', fontWeight: 'bold'}}>DATA WALEY</h2>
+                                <h2 style={{margin: '0', fontSize: '1.4rem', fontWeight: 'bold'}}>HAJI TARIQ CEMENT</h2>
                                 <h3 style={{fontSize: '14px', fontWeight: 'normal', margin: '2px 0 8px 0'}}>CEMENT DEALER</h3>
                                 <div style={{fontSize: '11px', margin: '5px 0'}}>
                                   <p style={{margin: '2px 0'}}>Tariq Mehmood: 0300-4269347</p>

@@ -13,7 +13,7 @@ const MainLayout = ({ children }) => {
         <button className="menu-toggle" onClick={() => setSidebarOpen(true)}>
           <Menu size={24} />
         </button>
-        <span className="mobile-brand">Data Waley Cement</span>
+        <span className="mobile-brand">Haji Tariq Cement</span>
       </div>
 
       {/* Backdrop Overlay for Mobile Drawer */}

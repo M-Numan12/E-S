@@ -85,8 +85,8 @@ const AdminLoginPage = () => {
           <div className="logo-icon admin-logo">
             <ShieldCheck size={40} color="#6366f1" />
           </div>
-          <h2>Admin Portal</h2>
-          <p>Secure administrative access. Enter credentials below.</p>
+          <h2>Haji Tariq Cement</h2>
+          <p>Secure Administrative Portal. Enter credentials below.</p>
         </div>
 
         {error && (

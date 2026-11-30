@@ -13,7 +13,7 @@ const normalizeUserAgent = (ua) => {
  */
 exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, longitude }) => {
   const apiKey = process.env.RESEND_API_KEY;
-  const adminEmail = process.env.EMAIL_USER || 'datawaley.support@gmail.com';
+  const adminEmail = process.env.EMAIL_USER || 'hajitariqcement.support@gmail.com';
   
   if (!apiKey) {
     console.warn("⚠️ RESEND_API_KEY is not configured. Email alerts will be skipped.");
@@ -47,7 +47,7 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
     : 'Pending Geolocation Lookup';
 
   if (latitude && longitude) {
-    geoStr += ` (<a href="https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}" target="_blank" style="color: #2563eb; font-weight: 600; text-decoration: underline;">Open on Google Maps 📍</a>)`;
+    geoStr += ` (<a href="https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}" target="_blank" style="color: #047857; font-weight: 600; text-decoration: underline;">Open on Google Maps 📍</a>)`;
   }
 
   const htmlContent = `
@@ -60,14 +60,14 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
       <div class="container" style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); overflow: hidden;">
         
         <!-- Header -->
-        <div class="header" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); padding: 24px; text-align: center; color: #ffffff;">
+        <div class="header" style="background: linear-gradient(135deg, #059669 0%, #065f46 100%); padding: 24px; text-align: center; color: #ffffff;">
           <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">🔑 ERP System Login Notification</h1>
         </div>
         
         <!-- Content Area -->
         <div class="content" style="padding: 32px 24px;">
           <p class="warning-text" style="font-size: 15px; line-height: 1.6; margin-bottom: 24px; color: #475569;">
-            A user account has successfully logged in to the <strong>Data Waley ERP System</strong>.
+            A user account has successfully logged in to the <strong>Haji Tariq Cement ERP System</strong>.
           </p>
           
           <table class="details-table" style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
@@ -111,8 +111,8 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security notification from Data Waley ERP System.<br>
-          © 2026 Data Waley Inc. All Rights Reserved.
+          This is an automated security notification from Haji Tariq Cement ERP System.<br>
+          © 2026 Haji Tariq Cement. All Rights Reserved.
         </div>
       </div>
     </body>
@@ -121,7 +121,7 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
 
   try {
     const res = await axios.post('https://api.resend.com/emails', {
-      from: 'Data Waley Security <onboarding@resend.dev>',
+      from: 'Haji Tariq Cement Security <onboarding@resend.dev>',
       to: adminEmail,
       subject: `🚨 Login Alert: ${user.name} (${user.role})`,
       html: htmlContent
@@ -147,7 +147,7 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
  */
 exports.sendResetCode = async (email, username, code) => {
   const apiKey = process.env.RESEND_API_KEY;
-  const adminEmail = process.env.EMAIL_USER || 'datawaley.support@gmail.com';
+  const adminEmail = process.env.EMAIL_USER || 'hajitariqcement.support@gmail.com';
   
   if (!apiKey) {
     console.warn("⚠️ RESEND_API_KEY is not configured. Reset email skipped.");
@@ -164,7 +164,7 @@ exports.sendResetCode = async (email, username, code) => {
       <div class="container" style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); overflow: hidden;">
         
         <!-- Header -->
-        <div class="header" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 24px; text-align: center; color: #ffffff;">
+        <div class="header" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); padding: 24px; text-align: center; color: #ffffff;">
           <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">🔑 Password Reset Verification Code</h1>
         </div>
         
@@ -172,7 +172,7 @@ exports.sendResetCode = async (email, username, code) => {
         <div class="content" style="padding: 32px 24px; text-align: center;">
           <p class="greeting" style="font-size: 16px; color: #0f172a; margin: 0 0 12px 0; text-align: left; font-weight: 600;">Dear Admin,</p>
           <p class="instruction" style="font-size: 15px; line-height: 1.6; color: #475569; margin: 0 0 24px 0; text-align: left;">
-            We received a request to reset the password for the following user account on the <strong>Data Waley ERP System</strong>:
+            We received a request to reset the password for the following user account on the <strong>Haji Tariq Cement ERP System</strong>:
           </p>
           
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; text-align: left;">
@@ -190,7 +190,7 @@ exports.sendResetCode = async (email, username, code) => {
             Please share the verification code below with the user to allow them to reset their password:
           </p>
           
-          <div class="code-box" style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #2563eb; background: #eff6ff; padding: 16px 32px; border-radius: 8px; border: 2px dashed #bfdbfe; margin: 12px 0 24px 0; text-align: center;">${code}</div>
+          <div class="code-box" style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #047857; background: #ecfdf5; padding: 16px 32px; border-radius: 8px; border: 2px dashed #6ee7b7; margin: 12px 0 24px 0; text-align: center;">${code}</div>
           
           <p class="expiry-warning" style="font-size: 13.5px; color: #ef4444; font-weight: 600; margin: 0 0 16px 0;">
             This verification code is valid for 15 minutes.
@@ -203,8 +203,8 @@ exports.sendResetCode = async (email, username, code) => {
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security notification from Data Waley ERP System.<br>
-          © 2026 Data Waley Inc. All Rights Reserved.
+          This is an automated security notification from Haji Tariq Cement ERP System.<br>
+          © 2026 Haji Tariq Cement. All Rights Reserved.
         </div>
       </div>
     </body>
@@ -213,7 +213,7 @@ exports.sendResetCode = async (email, username, code) => {
 
   try {
     const res = await axios.post('https://api.resend.com/emails', {
-      from: 'Data Waley Security <onboarding@resend.dev>',
+      from: 'Haji Tariq Cement Security <onboarding@resend.dev>',
       to: adminEmail,
       subject: `🔑 Password Reset Code for ${username} (${code})`,
       html: htmlContent
@@ -239,7 +239,7 @@ exports.sendResetCode = async (email, username, code) => {
  */
 exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, latitude, longitude, deviceId }) => {
   const apiKey = process.env.RESEND_API_KEY;
-  const adminEmail = process.env.EMAIL_USER || 'datawaley.support@gmail.com';
+  const adminEmail = process.env.EMAIL_USER || 'hajitariqcement.support@gmail.com';
   const backendUrl = process.env.BACKEND_URL || 'https://erp-backend-3rf8.onrender.com';
   
   if (!apiKey) {
@@ -272,7 +272,7 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
     : 'Pending Geolocation Lookup';
 
   if (latitude && longitude) {
-    geoStr += ` (<a href="https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}" target="_blank" style="color: #2563eb; font-weight: 600; text-decoration: underline;">Open on Google Maps 📍</a>)`;
+    geoStr += ` (<a href="https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}" target="_blank" style="color: #047857; font-weight: 600; text-decoration: underline;">Open on Google Maps 📍</a>)`;
   }
 
   // Approval links must open authenticated administration, not a public GET mutation.
@@ -295,7 +295,7 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
         <!-- Content Area -->
         <div class="content" style="padding: 32px 24px;">
           <p class="warning-text" style="font-size: 15px; line-height: 1.6; margin-bottom: 24px; color: #475569;">
-            A login attempt was made on the <strong>Data Waley ERP System</strong> from an unrecognized device. Admin approval is required to allow access.
+            A login attempt was made on the <strong>Haji Tariq Cement ERP System</strong> from an unrecognized device. Admin approval is required to allow access.
           </p>
           
           <table class="details-table" style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
@@ -335,7 +335,7 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
             approve the matching pending device. Never approve an unknown request.
           </p>
           ${adminPortalUrl ? `<p style="text-align:center;padding:18px">
-            <a href="${adminPortalUrl}" style="background:#2563eb;color:white;padding:14px 20px;border-radius:8px;text-decoration:none">
+            <a href="${adminPortalUrl}" style="background:#047857;color:white;padding:14px 20px;border-radius:8px;text-decoration:none">
               Open Admin Portal to Review
             </a>
           </p>` : '<p>Open your ERP Admin Portal and review this pending device in Users Manager.</p>'}
@@ -343,8 +343,8 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security verification notification from Data Waley ERP System.<br>
-          © 2026 Data Waley Inc. All Rights Reserved.
+          This is an automated security verification notification from Haji Tariq Cement ERP System.<br>
+          © 2026 Haji Tariq Cement. All Rights Reserved.
         </div>
       </div>
     </body>
@@ -353,7 +353,7 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
 
   try {
     const res = await axios.post('https://api.resend.com/emails', {
-      from: 'Data Waley Security <onboarding@resend.dev>',
+      from: 'Haji Tariq Cement Security <onboarding@resend.dev>',
       to: adminEmail,
       subject: `🚨 Device Approval Request: ${user.name} (${user.role})`,
       html: htmlContent

@@ -897,7 +897,7 @@ export default function Customers({ type }) {
       {/* Print Only Layout */}
       <div className="print-only" style={{ padding: '20px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #1e293b', paddingBottom: '10px' }}>
-          <h2 style={{ margin: '0 0 5px 0', fontSize: '1.6rem', color: '#1e293b' }}>DATA WALEY CEMENT ERP</h2>
+          <h2 style={{ margin: '0 0 5px 0', fontSize: '1.6rem', color: '#1e293b' }}>HAJI TARIQ CEMENT ERP</h2>
           <h3 style={{ margin: '0', fontSize: '1.25rem', color: '#475569', textTransform: 'uppercase' }}>{activeTab} CUSTOMER LIST REPORT</h3>
           <p style={{ margin: '5px 0 0 0', fontSize: '0.85rem', color: '#64748b' }}>Date Generated: {new Date().toLocaleString()}</p>
         </div>
@@ -1088,7 +1088,7 @@ export default function Customers({ type }) {
                 <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
                   {activeTab === 'Retail 2' ? (
                     <>
-                      <h2 style={{ margin: 0 }}>DATA WALEY</h2>
+                      <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
                       <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>RETAIL 2</h3>
                       <div style={{ fontSize: '12px', margin: '5px 0' }}>
                         <p style={{ margin: '2px 0' }}>Waqar Butt: 0311-4105840</p>
@@ -1102,7 +1102,7 @@ export default function Customers({ type }) {
                     </>
                   ) : (
                     <>
-                      <h2 style={{ margin: 0 }}>DATA WALEY</h2>
+                      <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
                       <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h3>
                       <div style={{ fontSize: '12px', margin: '5px 0' }}>
                         <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-4269347</p>
@@ -1718,7 +1718,7 @@ export default function Customers({ type }) {
 
             <div className="print-bill-box" style={{ background: 'white', padding: '0', width: '100%', color: 'black', fontFamily: 'monospace' }}>
               <div style={{ textAlign: 'center' }}>
-                <h2>DATA WALEY</h2>
+                <h2>HAJI TARIQ CEMENT</h2>
                 {activeTab === 'Retail 2' ? (
                   <>
                     <h3 style={{ fontSize: '14px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>RETAIL 2</h3>
