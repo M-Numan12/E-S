@@ -83,7 +83,7 @@ const AdminLoginPage = () => {
       <div className="login-box">
         <div className="login-header">
           <div className="logo-icon admin-logo">
-            <ShieldCheck size={40} color="#6366f1" />
+            <ShieldCheck size={38} color="#f97316" />
           </div>
           <h2>Haji Tariq Cement</h2>
           <p>Secure Administrative Portal. Enter credentials below.</p>
@@ -94,7 +94,7 @@ const AdminLoginPage = () => {
             {error}
             {(error.includes('admin portal') || error.includes('Regular users')) && (
               <div style={{ marginTop: '8px' }}>
-                <Link to="/login" style={{ color: '#818cf8', fontWeight: 600, textDecoration: 'underline' }}>
+                <Link to="/login" style={{ color: '#fb923c', fontWeight: 700, textDecoration: 'underline' }}>
                   Go to Staff / Counter Login →
                 </Link>
               </div>
@@ -157,7 +157,7 @@ const AdminLoginPage = () => {
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
-                    color: showPassword ? '#818cf8' : '#94a3b8',
+                    color: showPassword ? '#fb923c' : '#b8a898',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -165,7 +165,7 @@ const AdminLoginPage = () => {
                     zIndex: 10
                   }}
                 >
-                  {showPassword ? <EyeOff size={20} color="#818cf8" /> : <Eye size={20} color="#94a3b8" />}
+                  {showPassword ? <EyeOff size={20} color="#fb923c" /> : <Eye size={20} color="#b8a898" />}
                 </button>
               </div>
             </div>

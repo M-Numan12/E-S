@@ -106,18 +106,18 @@ export default function Dashboard() {
   }, [user]);
 
   const modules = [
-    { id: "products", name: "Products", path: "/products", icon: <Package size={28} />, desc: "Manage Items", color: "#3b82f6" },
-    { id: "stock", name: "Stock", path: "/stock", icon: <Boxes size={28} />, desc: "Inventory", color: "#10b981" },
-    { id: "billing", name: "Billing", path: "/billing", icon: <Receipt size={28} />, desc: "Invoices", color: "#8b5cf6" },
-    { id: "customers", name: "Customers", path: "/customers", icon: <UsersIcon size={28} />, desc: "CRM", color: "#f59e0b" },
-    { id: "suppliers", name: "Suppliers", path: "/suppliers", icon: <UserSquare2 size={28} />, desc: "Vendors", color: "#ec4899" },
-    { id: "transport", name: "Transport", path: "/transport", icon: <Truck size={28} />, desc: "Fleet", color: "#06b6d4" },
-    { id: "expenses", name: "Expenses", path: "/expenses", icon: <Wallet size={28} />, desc: "Daily Costs", color: "#ef4444" },
-    { id: "salary", name: "Salary", path: "/salary", icon: <Banknote size={28} />, desc: "Payroll", color: "#6366f1" },
-    { id: "profit", name: "Profit", path: "/profit", icon: <LineChart size={28} />, desc: "Analytics", color: "#f97316" },
-    { id: "rent", name: "Rent", path: "/rent", icon: <Home size={28} />, desc: "Property", color: "#7c3aed" },
-    { id: "investment", name: "Investment", path: "/investment", icon: <TrendingUp size={28} />, desc: "Track ROI", color: "#0891b2" },
-    { id: "other-expenses", name: "Other Expenses", path: "/other-expenses", icon: <MoreHorizontal size={28} />, desc: "Misc.", color: "#475569" }
+    { id: "products", name: "Products", path: "/products", icon: <Package size={24} />, desc: "Manage Items", color: "#047857" },
+    { id: "stock", name: "Stock", path: "/stock", icon: <Boxes size={24} />, desc: "Inventory", color: "#0f766e" },
+    { id: "billing", name: "Billing", path: "/billing", icon: <Receipt size={24} />, desc: "Invoices", color: "#c2410c" },
+    { id: "customers", name: "Customers", path: "/customers", icon: <UsersIcon size={24} />, desc: "CRM", color: "#b45309" },
+    { id: "suppliers", name: "Suppliers", path: "/suppliers", icon: <UserSquare2 size={24} />, desc: "Vendors", color: "#9a3412" },
+    { id: "transport", name: "Transport", path: "/transport", icon: <Truck size={24} />, desc: "Fleet", color: "#155e75" },
+    { id: "expenses", name: "Expenses", path: "/expenses", icon: <Wallet size={24} />, desc: "Daily Costs", color: "#9f1239" },
+    { id: "salary", name: "Salary", path: "/salary", icon: <Banknote size={24} />, desc: "Payroll", color: "#3f6212" },
+    { id: "profit", name: "Profit", path: "/profit", icon: <LineChart size={24} />, desc: "Analytics", color: "#d97706" },
+    { id: "rent", name: "Rent", path: "/rent", icon: <Home size={24} />, desc: "Property", color: "#78350f" },
+    { id: "investment", name: "Investment", path: "/investment", icon: <TrendingUp size={24} />, desc: "Track ROI", color: "#065f46" },
+    { id: "other-expenses", name: "Other Expenses", path: "/other-expenses", icon: <MoreHorizontal size={24} />, desc: "Misc.", color: "#57534e" }
   ];
 
   const hasPermission = (moduleId) => {
@@ -129,24 +129,14 @@ export default function Dashboard() {
     <div className="dashboard-container">
       <header className="dashboard-header">
         <div className="welcome-section">
-          <h1>Welcome back, <span className="user-name">{user?.name || 'User'}</span> 👋</h1>
-          <p className="subtitle">Here's a quick overview of your building materials empire today.</p>
+          <span className="brand-eyebrow">Haji Tariq Cement • Command Center</span>
+          <h1>Welcome back, <span className="user-name">{user?.name || 'User'}</span></h1>
+          <p className="subtitle">Live operations overview for Haji Tariq Cement &amp; Building Materials.</p>
         </div>
-        <div className="current-time" style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          background: '#f8fafc',
-          padding: '10px 18px',
-          borderRadius: '12px',
-          fontWeight: 800,
-          color: '#0f172a',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
-        }}>
-          <span style={{fontSize: '1.3rem', display: 'inline-block', animation: 'pulse 2s infinite'}}>⏰</span>
-          <span style={{fontSize: '0.95rem', fontFamily: 'monospace', fontWeight: 800}}>
-            {currentTime.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} | {currentTime.toLocaleTimeString()}
+        <div className="current-time">
+          <span className="clock-dot" />
+          <span>
+            {currentTime.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })} &nbsp;|&nbsp; {currentTime.toLocaleTimeString()}
           </span>
         </div>
       </header>
@@ -154,52 +144,56 @@ export default function Dashboard() {
       {/* Stats Grid - ONLY for Master Admin */}
       {user?.role === 'admin' && (
         <div className="stats-grid">
-          <Link to="/products" className="stat-card premium-shadow">
-            <div className="stat-icon blue"><Package size={24} /></div>
+          <Link to="/products" className="stat-card">
+            <div className="stat-icon emerald"><Package size={24} /></div>
             <div className="stat-info">
               <span className="stat-label">Inventory</span>
               <span className="stat-value">{stats.products} Items</span>
             </div>
-            <div className="stat-chart mini-line blue"></div>
+            <div className="stat-chart mini-line emerald"></div>
           </Link>
-          <Link to="/stock" className="stat-card premium-shadow">
-            <div className="stat-icon orange"><AlertTriangle size={24} /></div>
+          <Link to="/stock" className="stat-card">
+            <div className="stat-icon copper"><AlertTriangle size={24} /></div>
             <div className="stat-info">
               <span className="stat-label">Low Stock</span>
               <span className="stat-value">{stats.lowStock} Alerts</span>
             </div>
-            <div className="stat-chart mini-line orange"></div>
+            <div className="stat-chart mini-line copper"></div>
           </Link>
-          <Link to="/customers" className="stat-card premium-shadow">
-            <div className="stat-icon green"><UsersIcon size={24} /></div>
+          <Link to="/customers" className="stat-card">
+            <div className="stat-icon teal"><UsersIcon size={24} /></div>
             <div className="stat-info">
               <span className="stat-label">Partners</span>
               <span className="stat-value">{stats.customers} Contacts</span>
             </div>
-            <div className="stat-chart mini-line green"></div>
+            <div className="stat-chart mini-line teal"></div>
           </Link>
-          <Link to="/expenses" className="stat-card premium-shadow">
-            <div className="stat-icon red"><Wallet size={24} /></div>
+          <Link to="/expenses" className="stat-card">
+            <div className="stat-icon wine"><Wallet size={24} /></div>
             <div className="stat-info">
               <span className="stat-label">Expense Flow</span>
               <span className="stat-value">Rs. {stats.monthlyExpenses.toLocaleString()}</span>
             </div>
-            <div className="stat-chart mini-line red"></div>
+            <div className="stat-chart mini-line wine"></div>
           </Link>
         </div>
       )}
 
       {/* Primary Actions */}
+      <h3 className="section-kicker">Active Sales Counters</h3>
       <div className="primary-modules">
         {hasPermission('wholesale') && (
           <Link to="/wholesale" className="primary-card wholesale-card">
             <div className="card-content">
-              <Building2 size={40} className="card-icon" />
+              <div className="card-top-row">
+                <span className="counter-badge">Bulk Operations</span>
+                <Building2 size={24} className="card-icon" />
+              </div>
               <div className="text-content">
                 <h3>Wholesale</h3>
-                <p>Bulk orders & Stock management</p>
+                <p>Bulk orders, factory dispatches &amp; stock control</p>
               </div>
-              <ArrowRight className="arrow" />
+              <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
             </div>
           </Link>
         )}
@@ -207,12 +201,15 @@ export default function Dashboard() {
         {hasPermission('retail1') && (
           <Link to="/retail1" className="primary-card retail-card retail1">
             <div className="card-content">
-              <Store size={40} className="card-icon" />
+              <div className="card-top-row">
+                <span className="counter-badge">Counter 01</span>
+                <Store size={24} className="card-icon" />
+              </div>
               <div className="text-content">
                 <h3>Retail 1</h3>
-                <p>Quick POS Billing - Counter 1</p>
+                <p>Fast POS billing &amp; walk-in sales — Counter 1</p>
               </div>
-              <ArrowRight className="arrow" />
+              <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
             </div>
           </Link>
         )}
@@ -220,12 +217,15 @@ export default function Dashboard() {
         {hasPermission('retail2') && (
           <Link to="/retail2" className="primary-card retail-card retail2">
             <div className="card-content">
-              <Store size={40} className="card-icon" />
+              <div className="card-top-row">
+                <span className="counter-badge">Counter 02</span>
+                <Store size={24} className="card-icon" />
+              </div>
               <div className="text-content">
                 <h3>Retail 2</h3>
-                <p>Quick POS Billing - Counter 2</p>
+                <p>Fast POS billing &amp; branch sales — Counter 2</p>
               </div>
-              <ArrowRight className="arrow" />
+              <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
             </div>
           </Link>
         )}
@@ -233,12 +233,15 @@ export default function Dashboard() {
         {/* {hasPermission('retail3') && (
           <Link to="/retail3" className="primary-card retail-card retail3">
             <div className="card-content">
-              <Store size={40} className="card-icon" />
+              <div className="card-top-row">
+                <span className="counter-badge">Counter 03</span>
+                <Store size={24} className="card-icon" />
+              </div>
               <div className="text-content">
                 <h3>Retail 3</h3>
                 <p>Quick POS Billing - Counter 3</p>
               </div>
-              <ArrowRight className="arrow" />
+              <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
             </div>
           </Link>
         )} */}
@@ -250,13 +253,16 @@ export default function Dashboard() {
         <div className="secondary-modules">
           {modules.filter(mod => hasPermission(mod.id)).map((mod, idx) => (
             <Link to={mod.path} key={idx} className="secondary-card">
-              <div className="icon-wrapper" style={{ backgroundColor: `${mod.color}15`, color: mod.color }}>
-                {mod.icon}
+              <div className="mod-left">
+                <div className="icon-wrapper" style={{ backgroundColor: `${mod.color}18`, color: mod.color, border: `1px solid ${mod.color}35` }}>
+                  {mod.icon}
+                </div>
+                <div className="mod-info">
+                  <h4>{mod.name}</h4>
+                  <p>{mod.desc}</p>
+                </div>
               </div>
-              <div className="mod-info">
-                <h4>{mod.name}</h4>
-                <p>{mod.desc}</p>
-              </div>
+              <ArrowRight size={16} className="mod-arrow" />
             </Link>
           ))}
         </div>

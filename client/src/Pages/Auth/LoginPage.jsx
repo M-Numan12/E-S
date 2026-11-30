@@ -90,7 +90,7 @@ const LoginPage = () => {
       <div className="login-box">
         <div className="login-header">
           <div className="logo-icon">
-            <Building2 size={40} color="#2563eb" />
+            <Building2 size={36} color="#047857" />
           </div>
           <h2>Haji Tariq Cement</h2>
           <p>Welcome back! Sign in to your ERP workspace.</p>
@@ -101,7 +101,7 @@ const LoginPage = () => {
             {error}
             {error.includes('admin portal') && (
               <div style={{ marginTop: '8px' }}>
-                <Link to="/portal-admin" style={{ color: '#2563eb', fontWeight: 600, textDecoration: 'underline' }}>
+                <Link to="/portal-admin" style={{ color: '#047857', fontWeight: 700, textDecoration: 'underline' }}>
                   Go to Admin Portal Login →
                 </Link>
               </div>
@@ -164,7 +164,7 @@ const LoginPage = () => {
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
-                    color: showPassword ? '#2563eb' : '#64748b',
+                    color: showPassword ? '#047857' : '#5c6b63',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -172,7 +172,7 @@ const LoginPage = () => {
                     zIndex: 10
                   }}
                 >
-                  {showPassword ? <EyeOff size={20} color="#2563eb" /> : <Eye size={20} color="#64748b" />}
+                  {showPassword ? <EyeOff size={20} color="#047857" /> : <Eye size={20} color="#5c6b63" />}
                 </button>
               </div>
             </div>
