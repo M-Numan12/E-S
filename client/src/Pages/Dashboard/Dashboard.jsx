@@ -115,8 +115,8 @@ export default function Dashboard() {
     { id: "expenses", name: "Expenses", path: "/expenses", icon: <Wallet size={24} />, desc: "Daily Costs", color: "#9f1239" },
     { id: "salary", name: "Salary", path: "/salary", icon: <Banknote size={24} />, desc: "Payroll", color: "#3f6212" },
     { id: "profit", name: "Profit", path: "/profit", icon: <LineChart size={24} />, desc: "Analytics", color: "#d97706" },
-    { id: "rent", name: "Rent", path: "/rent", icon: <Home size={24} />, desc: "Property", color: "#78350f" },
-    { id: "investment", name: "Investment", path: "/investment", icon: <TrendingUp size={24} />, desc: "Track ROI", color: "#065f46" },
+    // { id: "rent", name: "Rent", path: "/rent", icon: <Home size={24} />, desc: "Property", color: "#78350f" },
+    // { id: "investment", name: "Investment", path: "/investment", icon: <TrendingUp size={24} />, desc: "Track ROI", color: "#065f46" },
     { id: "other-expenses", name: "Other Expenses", path: "/other-expenses", icon: <MoreHorizontal size={24} />, desc: "Misc.", color: "#57534e" }
   ];
 

@@ -127,11 +127,11 @@ export default function Profit() {
     { key: 'sales',     label: 'Sales',           icon: <ShoppingBag size={15}/> },
     { key: 'expenses',  label: 'Expenses',         icon: <Wallet size={15}/> },
     { key: 'supply',    label: 'Supplier Pay',     icon: <Briefcase size={15}/> },
-    { key: 'rent',      label: 'Rent',             icon: <Home size={15}/> },
+    // { key: 'rent',      label: 'Rent',             icon: <Home size={15}/> },
     { key: 'salary',    label: 'Salary',           icon: <Users size={15}/> },
     { key: 'other',     label: 'Other Exp.',       icon: <MoreHorizontal size={15}/> },
     { key: 'products',  label: 'All Products',     icon: <Package size={15}/> },
-    { key: 'invest',    label: 'Investments',      icon: <TrendingUp size={15}/> },
+    // { key: 'invest',    label: 'Investments',      icon: <TrendingUp size={15}/> },
   ];
 
   return (
@@ -252,7 +252,7 @@ export default function Profit() {
                   { label: 'Total Sales',  val: stats.sales,    cls: 'plus'  },
                   { label: 'Expenses',     val: stats.expenses, cls: 'minus' },
                   { label: 'Supply Pay',   val: stats.supply,   cls: 'minus' },
-                  { label: 'Rent',         val: stats.rent,     cls: 'minus' },
+                  // { label: 'Rent',         val: stats.rent,     cls: 'minus' },
                   { label: 'Salaries',     val: stats.salary,   cls: 'minus' },
                   { label: 'Other Costs',  val: stats.other,    cls: 'minus' },
                 ].map(row => (

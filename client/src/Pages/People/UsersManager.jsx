@@ -18,10 +18,10 @@ const availableModules = [
   { id: 'salary', label: 'Salary' },
   { id: 'profit', label: 'Profit' },
   { id: 'accounts', label: 'Accounts' },
-  { id: 'rent', label: 'Rent' },
-  { id: 'investment', label: 'Investment' },
+  // { id: 'rent', label: 'Rent' },
+  // { id: 'investment', label: 'Investment' },
   { id: 'staff', label: 'Staff Ledger' },
-  { id: 'labours', label: 'Labour Tracking' }
+  // { id: 'labours', label: 'Labour Tracking' }
 ];
 
 export default function UsersManager() {
