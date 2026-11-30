@@ -4,6 +4,29 @@ const { isBcryptHash, verifyPassword, hashPassword, credentialVersion } = requir
 const pool = require('../config/db');
 const axios = require('axios');
 
+let userDevicesSchemaReady = false;
+const ensureUserDevicesSchema = async () => {
+  if (userDevicesSchemaReady) return;
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS user_devices (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      ip_address VARCHAR(100),
+      user_agent TEXT,
+      device_name VARCHAR(255),
+      is_approved BOOLEAN DEFAULT false,
+      device_key_hash TEXT,
+      location TEXT,
+      latitude DOUBLE PRECISION,
+      longitude DOUBLE PRECISION,
+      last_login_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE (user_id, ip_address, user_agent)
+    )
+  `);
+  await pool.query(`ALTER TABLE user_devices ADD COLUMN IF NOT EXISTS device_key_hash TEXT`);
+  userDevicesSchemaReady = true;
+};
+
 const normalizeUserAgent = (ua) => {
   if (!ua) return 'Unknown';
   return ua
@@ -200,6 +223,8 @@ exports.login = async (req, res) => {
       const browser = ua.includes('Firefox') ? 'Firefox' : ua.includes('Chrome') ? 'Chrome' : ua.includes('Safari') ? 'Safari' : 'Browser';
       deviceName = `${os} / ${browser}`;
     } catch (e) {}
+
+    await ensureUserDevicesSchema();
 
     // Reuse the same trusted device even if its IP address changes.
     const knownDevice = await pool.query(
