@@ -50,6 +50,14 @@
         justify-content: center;
         margin: 0 auto 16px auto;
         box-shadow: 0 8px 20px rgba(4, 120, 87, 0.12);
+
+        &.brand-logo-wrap {
+          background: transparent !important;
+          border: none !important;
+          box-shadow: 0 12px 28px rgba(9, 33, 25, 0.28) !important;
+          width: auto;
+          height: auto;
+        }
       }
 
       h2 {

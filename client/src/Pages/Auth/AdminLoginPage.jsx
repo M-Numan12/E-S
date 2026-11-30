@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../services/api';
 import { getDeviceId } from '../../services/deviceIdentity';
-import { ShieldCheck, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import BrandLogo from '../../components/BrandLogo';
 import '../../Styles/LoginPage.scss';
 
 const AdminLoginPage = () => {
@@ -82,8 +83,8 @@ const AdminLoginPage = () => {
     <div className="login-container admin-theme">
       <div className="login-box">
         <div className="login-header">
-          <div className="logo-icon admin-logo">
-            <ShieldCheck size={38} color="#f97316" />
+          <div className="logo-icon admin-logo brand-logo-wrap">
+            <BrandLogo size={74} variant="admin" />
           </div>
           <h2>Haji Tariq Cement</h2>
           <p>Secure Administrative Portal. Enter credentials below.</p>

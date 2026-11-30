@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../services/api';
 import { getDeviceId } from '../../services/deviceIdentity';
-import { Building2, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import BrandLogo from '../../components/BrandLogo';
 import '../../Styles/LoginPage.scss';
 
 const LoginPage = () => {
@@ -89,8 +90,8 @@ const LoginPage = () => {
     <div className="login-container">
       <div className="login-box">
         <div className="login-header">
-          <div className="logo-icon">
-            <Building2 size={36} color="#047857" />
+          <div className="logo-icon brand-logo-wrap">
+            <BrandLogo size={72} />
           </div>
           <h2>Haji Tariq Cement</h2>
           <p>Welcome back! Sign in to your ERP workspace.</p>

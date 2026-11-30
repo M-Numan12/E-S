@@ -21,6 +21,7 @@ import {
   X
 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import BrandLogo from './BrandLogo';
 import '../Styles/Sidebar.scss';
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -66,7 +67,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       <div className="sidebar-header">
         <div className="brand-header-row">
           <div className="brand-logo">
-             <span className="brand-icon-box"><Building2 size={20} /></span>
+             <BrandLogo size={40} />
              <h2>Haji Tariq</h2>
           </div>
           <button className="sidebar-close-btn" onClick={onClose}>
