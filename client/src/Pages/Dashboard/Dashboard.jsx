@@ -214,7 +214,7 @@ export default function Dashboard() {
           </Link>
         )}
 
-        {hasPermission('retail2') && (
+        {/* {hasPermission('retail2') && (
           <Link to="/retail2" className="primary-card retail-card retail2">
             <div className="card-content">
               <div className="card-top-row">
@@ -228,7 +228,7 @@ export default function Dashboard() {
               <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
             </div>
           </Link>
-        )}
+        )} */}
 
         {/* {hasPermission('retail3') && (
           <Link to="/retail3" className="primary-card retail-card retail3">

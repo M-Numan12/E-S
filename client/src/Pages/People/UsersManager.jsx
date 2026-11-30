@@ -225,8 +225,8 @@ export default function UsersManager() {
               <option value="admin">Admin Role</option>
               <option value="Wholesale">Wholesale Role</option>
               <option value="Retail 1">Retail 1 Role</option>
-              <option value="Retail 2">Retail 2 Role</option>
-              <option value="Retail 3">Retail 3 Role</option>
+              {/* <option value="Retail 2">Retail 2 Role</option> */}
+              {/* <option value="Retail 3">Retail 3 Role</option> */}
               <option value="user">User Role</option>
             </select>
             <select 
@@ -253,8 +253,8 @@ export default function UsersManager() {
               <option value="admin">Admin Module</option>
               <option value="Wholesale">Wholesale Module</option>
               <option value="Retail 1">Retail 1 Module</option>
-              <option value="Retail 2">Retail 2 Module</option>
-              <option value="Retail 3">Retail 3 Module</option>
+              {/* <option value="Retail 2">Retail 2 Module</option> */}
+              {/* <option value="Retail 3">Retail 3 Module</option> */}
             </select>
           </div>
 

@@ -1415,7 +1415,7 @@ export default function Accounts() {
           <div className="counter-switcher">
             <button className={activeTab === 'Wholesale' ? 'active' : ''} onClick={() => setActiveTab('Wholesale')}>Wholesale</button>
             <button className={activeTab === 'Retail 1' ? 'active' : ''} onClick={() => setActiveTab('Retail 1')}>Retail 1</button>
-            <button className={activeTab === 'Retail 2' ? 'active' : ''} onClick={() => setActiveTab('Retail 2')}>Retail 2</button>
+            {/* <button className={activeTab === 'Retail 2' ? 'active' : ''} onClick={() => setActiveTab('Retail 2')}>Retail 2</button> */}
           </div>
         )}
 
@@ -1771,7 +1771,7 @@ export default function Accounts() {
         {selectedBill && (
           <div className="thermal-receipt" style={{ padding: '0 10px', color: '#000', fontFamily: 'monospace' }}>
             <div style={{ textAlign: 'center', marginBottom: '10px' }}>
-              <h2 style={{ margin: '0', fontSize: '22px' }}>DATA WALEY</h2>
+              <h2 style={{ margin: '0', fontSize: '22px' }}>HAJI TARIQ CEMENT</h2>
               {selectedBill?.sale_type === 'Retail 2' || selectedBill?.module_type === 'Retail 2' ? (
                 <>
                   <h3 style={{ margin: '2px 0', fontSize: '14px', fontWeight: 'normal' }}>RETAIL 2</h3>

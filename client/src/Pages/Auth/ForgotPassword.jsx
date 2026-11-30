@@ -143,7 +143,7 @@ export default function ForgotPassword() {
                   >
                     <option value="Wholesale">Wholesale</option>
                     <option value="Retail 1">Retail 1</option>
-                    <option value="Retail 2">Retail 2</option>
+                    {/* <option value="Retail 2">Retail 2</option> */}
                     <option value="admin">Admin</option>
                   </select>
                 </div>

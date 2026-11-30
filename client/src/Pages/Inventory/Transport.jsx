@@ -475,11 +475,11 @@ export default function Transport({ type }) {
             <h3>Retail 1</h3>
             <span>Local Delivery</span>
           </div>
-          <div className="selection-card retail2" onClick={() => setActiveCounter('Retail 2')}>
+          {/* <div className="selection-card retail2" onClick={() => setActiveCounter('Retail 2')}>
             <div className="icon-box">🛵</div>
             <h3>Retail 2</h3>
             <span>Small Loader</span>
-          </div>
+          </div> */}
           {/* <div className="selection-card retail3" onClick={() => setActiveCounter('Retail 3')}>
             <div className="icon-box">🛺</div>
             <h3>Retail 3</h3>
@@ -505,7 +505,7 @@ export default function Transport({ type }) {
           <div className="counter-switcher">
             <button className={activeCounter === 'Wholesale' ? 'active' : ''} onClick={() => setActiveCounter('Wholesale')}>Wholesale</button>
             <button className={activeCounter === 'Retail 1' ? 'active' : ''} onClick={() => setActiveCounter('Retail 1')}>Retail 1</button>
-            <button className={activeCounter === 'Retail 2' ? 'active' : ''} onClick={() => setActiveCounter('Retail 2')}>Retail 2</button>
+            {/* <button className={activeCounter === 'Retail 2' ? 'active' : ''} onClick={() => setActiveCounter('Retail 2')}>Retail 2</button> */}
             {/* <button className={activeCounter === 'Retail 3' ? 'active' : ''} onClick={() => setActiveCounter('Retail 3')}>Retail 3</button> */}
           </div>
         )}

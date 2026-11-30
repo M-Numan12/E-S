@@ -487,7 +487,7 @@ export default function Salary({ type }) {
         <h2>Select Counter</h2>
         <p>Choose which counter's staff & payroll records you want to manage</p>
         <div className="selection-grid">
-          {['Wholesale', 'Retail 1', 'Retail 2'].map(tab => (
+          {['Wholesale', 'Retail 1' /*, 'Retail 2'*/].map(tab => (
             <div key={tab} className="selection-card" onClick={() => setActiveTab(tab)}>
                 <div className="icon-box">{tab === 'Wholesale' ? '👷' : '👨‍💼'}</div>
                 <h3>{tab}</h3>
@@ -513,7 +513,7 @@ export default function Salary({ type }) {
         <div style={{display:'flex', gap: '12px', alignItems:'center'}}>
             {user?.role === 'admin' && (!user?.module_type || user?.module_type === 'admin') && !type && (
             <div className="counter-switcher">
-                {['Wholesale', 'Retail 1', 'Retail 2'].map(tab => (
+                {['Wholesale', 'Retail 1' /*, 'Retail 2'*/].map(tab => (
                     <button key={tab} className={activeTab === tab ? 'active' : ''} onClick={() => setActiveTab(tab)}>{tab}</button>
                 ))}
             </div>

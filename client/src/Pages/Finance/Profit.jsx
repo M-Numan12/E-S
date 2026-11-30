@@ -18,10 +18,10 @@ const SUMMARY_API = (API_BASE_URL + "/profit/summary");
 const DETAIL_API  = (API_BASE_URL + "/profit/detail");
 
 const COUNTER_COLORS = {
-  Wholesale: { bg: '#eff6ff', border: '#3b82f6', icon: '#3b82f6', label: 'Wholesale' },
-  'Retail 1': { bg: '#fdf4ff', border: '#a855f7', icon: '#a855f7', label: 'Retail 1' },
-  'Retail 2': { bg: '#fff7ed', border: '#f97316', icon: '#f97316', label: 'Retail 2' },
-  'Retail 3': { bg: '#f0fdf4', border: '#10b981', icon: '#10b981', label: 'Retail 3' },
+  Wholesale: { bg: '#ecfdf5', border: '#047857', icon: '#047857', label: 'Wholesale' },
+  'Retail 1': { bg: '#fff7ed', border: '#c2410c', icon: '#c2410c', label: 'Retail 1' },
+  // 'Retail 2': { bg: '#f0fdfa', border: '#0f766e', icon: '#0f766e', label: 'Retail 2' },
+  // 'Retail 3': { bg: '#fef3c7', border: '#b45309', icon: '#b45309', label: 'Retail 3' },
 };
 
 const fmt = (n) => `Rs. ${parseFloat(n || 0).toLocaleString()}`;
@@ -108,14 +108,19 @@ export default function Profit() {
 
   if (loading) return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', flexDirection: 'column', gap: '16px' }}>
-      <div style={{ width: 48, height: 48, border: '4px solid #e2e8f0', borderTopColor: '#3b82f6', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-      <p style={{ color: '#64748b', fontWeight: 600 }}>Calculating Financials...</p>
+      <div style={{ width: 48, height: 48, border: '4px solid #dfd7c8', borderTopColor: '#047857', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+      <p style={{ color: '#5c6b63', fontWeight: 600 }}>Calculating Financials...</p>
     </div>
   );
 
-  const totalSales       = Object.values(summary).reduce((s, c) => s + c.sales, 0);
-  const totalSalesProfit = Object.values(summary).reduce((s, c) => s + (c.salesProfit || 0), 0);
-  const totalExpenses    = Object.values(summary).reduce((s, c) => s + c.totalExpenses, 0);
+  // Retail 2 and Retail 3 hidden from active UI
+  const visibleSummary = Object.fromEntries(
+    Object.entries(summary || {}).filter(([name]) => name !== 'Retail 2' && name !== 'Retail 3')
+  );
+
+  const totalSales       = Object.values(visibleSummary).reduce((s, c) => s + c.sales, 0);
+  const totalSalesProfit = Object.values(visibleSummary).reduce((s, c) => s + (c.salesProfit || 0), 0);
+  const totalExpenses    = Object.values(visibleSummary).reduce((s, c) => s + c.totalExpenses, 0);
   const netProfit        = totalSales - totalExpenses;
 
   const TABS = [
@@ -220,7 +225,7 @@ export default function Profit() {
 
       {/* ── Counter Cards ── */}
       <div className="counter-cards-grid">
-        {Object.entries(summary).map(([name, stats]) => {
+        {Object.entries(visibleSummary).map(([name, stats]) => {
           const col = COUNTER_COLORS[name] || COUNTER_COLORS['Wholesale'];
           const margin = stats.sales > 0 ? ((stats.netProfit / stats.sales) * 100).toFixed(1) : '0.0';
           const cardClass = name === 'Wholesale' ? 'wholesale' : name === 'Retail 1' ? 'retail1' : name === 'Retail 2' ? 'retail2' : 'retail3';
@@ -511,9 +516,9 @@ export default function Profit() {
           <div className="card-title"><PieChart size={18}/> Expense Distribution</div>
           <div className="distribution-list">
             {[
-              { label: 'Operational', color: 'blue',   val: Object.values(summary).reduce((s, c) => s + c.expenses, 0) },
-              { label: 'Rent & Salary', color: 'orange', val: Object.values(summary).reduce((s, c) => s + c.rent + c.salary, 0) },
-              { label: 'Other',       color: 'red',    val: Object.values(summary).reduce((s, c) => s + c.other, 0) },
+              { label: 'Operational', color: 'blue',   val: Object.values(visibleSummary).reduce((s, c) => s + c.expenses, 0) },
+              { label: 'Rent & Salary', color: 'orange', val: Object.values(visibleSummary).reduce((s, c) => s + c.rent + c.salary, 0) },
+              { label: 'Other',       color: 'red',    val: Object.values(visibleSummary).reduce((s, c) => s + c.other, 0) },
             ].map(d => (
               <div key={d.label} className="dist-item">
                 <div className="info"><div className={`dot ${d.color}`}/> {d.label}</div>

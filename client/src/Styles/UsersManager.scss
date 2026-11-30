@@ -1,16 +1,24 @@
 .users-manager {
-  padding: 20px;
-  
+  padding: 20px 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 30px;
-    
+    margin-bottom: 24px;
+    padding: 20px 26px;
+    background: linear-gradient(125deg, #0b231b 0%, #143d2f 100%);
+    border-radius: 14px;
+    border-bottom: 3px solid #ea580c;
+
     h2 {
-      font-size: 2rem;
-      color: #1e293b;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.7rem;
+      color: #fffdf8;
       margin: 0;
+      letter-spacing: -0.02em;
     }
   }
 
@@ -18,85 +26,115 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #2563eb;
-    color: white;
+    background: linear-gradient(135deg, #ea580c, #c2410c);
+    color: #fffdf8;
     border: none;
-    padding: 10px 20px;
-    border-radius: 8px;
+    padding: 11px 20px;
+    border-radius: 10px;
     cursor: pointer;
-    font-weight: 600;
-    transition: 0.3s;
-    
-    &:hover { background: #1d4ed8; }
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(194, 65, 12, 0.3);
+    transition: all 0.25s;
+
+    &:hover {
+      background: linear-gradient(135deg, #f97316, #9a3412);
+      transform: translateY(-1px);
+    }
   }
 
   .btn-success {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #059669;
-    color: white;
+    background: linear-gradient(135deg, #047857, #065f46);
+    color: #fffdf8;
     border: none;
-    padding: 10px 20px;
-    border-radius: 8px;
+    padding: 11px 22px;
+    border-radius: 10px;
     cursor: pointer;
-    font-weight: 600;
+    font-weight: 700;
     margin-top: 20px;
-    transition: 0.3s;
+    transition: all 0.25s;
 
-    &:hover { background: #047857; }
+    &:hover {
+      background: linear-gradient(135deg, #065f46, #064e3b);
+      transform: translateY(-1px);
+    }
   }
 
   .user-form {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-    margin-bottom: 30px;
+    background: #fffdf8;
+    padding: 26px;
+    border-radius: 14px;
+    border: 1.5px solid #dfd7c8;
+    border-top: 4px solid #047857;
+    box-shadow: 0 6px 18px rgba(16, 36, 29, 0.06);
+    margin-bottom: 26px;
 
-    h3, h4 { margin-top: 0; color: #1e293b; }
+    h3, h4 {
+      margin-top: 0;
+      color: #14241d;
+      font-family: 'Space Grotesk', sans-serif;
+    }
 
     .form-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 15px;
-      margin-bottom: 25px;
+      margin-bottom: 24px;
 
       input {
-        padding: 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 1rem;
+        padding: 12px 14px;
+        border: 1.5px solid #d6ccba;
+        border-radius: 10px;
+        background: #faf7f0;
+        color: #14241d;
+        font-size: 0.95rem;
+        outline: none;
+
+        &:focus {
+          background: #ffffff;
+          border-color: #047857;
+          box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+        }
       }
     }
 
     .permissions-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
 
       .permission-item {
         display: flex;
         align-items: center;
         gap: 8px;
         cursor: pointer;
-        padding: 8px;
-        border-radius: 6px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: #f5f1e8;
+        border: 1px solid #dfd7c8;
+        color: #14241d;
+        font-weight: 600;
+        transition: all 0.2s;
+
+        input[type="checkbox"] {
+          accent-color: #047857;
+        }
 
         &:hover {
-          background: #eff6ff;
-          border-color: #bfdbfe;
+          background: #ecfdf5;
+          border-color: #6ee7b7;
         }
       }
     }
   }
 
   .table-container {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    background: #fffdf8;
+    border-radius: 14px;
+    border: 1.5px solid #dfd7c8;
+    box-shadow: 0 6px 18px rgba(16, 36, 29, 0.06);
     overflow-x: auto;
 
     table {
@@ -106,24 +144,32 @@
       th, td {
         padding: 15px 20px;
         text-align: left;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid #ece5d8;
       }
 
       th {
-        background: #f8fafc;
-        color: #475569;
-        font-weight: 600;
+        background: #f5f1e8;
+        color: #2f4239;
+        font-weight: 800;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      tr:hover td {
+        background: #faf6ee;
       }
 
       .badge {
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        text-transform: capitalize;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
 
-        &.admin { background: #fee2e2; color: #b91c1c; }
-        &.user { background: #e0e7ff; color: #4338ca; }
+        &.admin { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+        &.user { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
       }
 
       .perms-cell {
@@ -131,18 +177,21 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: #64748b;
-        font-size: 0.9rem;
+        color: #5c6b63;
+        font-size: 0.88rem;
       }
 
       .btn-icon {
         background: none;
         border: none;
         cursor: pointer;
-        padding: 5px;
-        border-radius: 6px;
+        padding: 6px;
+        border-radius: 8px;
 
-        &.danger { color: #ef4444; &:hover { background: #fef2f2; } }
+        &.danger {
+          color: #be123c;
+          &:hover { background: #fff1f2; }
+        }
       }
     }
   }
