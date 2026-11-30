@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="%PUBLIC_URL%/logo.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Web site created using create-react-app" />
+  <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo.png" />
+  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+  <script>
+    window.onerror = function (msg, url, line, col, error) {
+      var err = document.createElement('div');
+      err.style.cssText = 'background:red;color:white;padding:20px;z-index:9999;position:fixed;top:0;left:0;width:100%;';
+      err.innerHTML = '<h2>Global Error:</h2>' + msg + '<br/>Line: ' + line;
+      document.body.appendChild(err);
+    };
+    window.onunhandledrejection = function (e) {
+      var err = document.createElement('div');
+      err.style.cssText = 'background:red;color:white;padding:20px;z-index:9999;position:fixed;top:0;left:0;width:100%;';
+      err.innerHTML = '<h2>Promise Error:</h2>' + (e.reason ? e.reason.toString() : 'Unknown');
+      document.body.appendChild(err);
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <title>Data Waley Cement</title>
+</head>
+
+<body>
+  <noscript>You need to enable JavaScript to run this app.</noscript>
+  <div id="root"></div>
+  <!--
+      This HTML file is a template.
+      If you open it directly in the browser, you will see an empty page.
+
+      You can add webfonts, meta tags, or analytics to this file.
+      The build step will place the bundled scripts into the <body> tag.
+
+      To begin the development, run `npm start` or `yarn start`.
+      To create a production bundle, use `npm run build` or `yarn build`.
+    -->
+</body>
+
+</html>
