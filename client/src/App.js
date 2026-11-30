@@ -1,14 +1,12 @@
 import React from "react";
 import "./Styles/global.scss";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import PrivateRoute from "./components/PrivateRoute";
 import MainLayout from "./components/MainLayout";
-import AiChatbot from "./components/AiChatbot";
 import LoginPage from "./Pages/Auth/LoginPage.jsx";
 import AdminLoginPage from "./Pages/Auth/AdminLoginPage.jsx";
 import ForgotPassword from "./Pages/Auth/ForgotPassword.jsx";
-import LandingPage from "./Pages/Home/LandingPage.jsx";
 import Dashboard from "./Pages/Dashboard/Dashboard.jsx";
 import Products from "./Pages/Inventory/Products.jsx";
 import Stock from "./Pages/Inventory/Stock.jsx";
@@ -120,8 +118,8 @@ function App() {
       <AuthProvider>
         <Router>
         <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<LandingPage />} />
+          {/* Public Auth Routes (Direct ERP Login — No Website) */}
+          <Route path="/" element={<LoginPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/portal-admin" element={<AdminLoginPage />} />
           <Route path="/forgot" element={<ForgotPassword />} />
@@ -148,10 +146,8 @@ function App() {
           <Route path="/staff" element={<PrivateRoute><MainLayout><Staff /></MainLayout></PrivateRoute>} />
           <Route path="/accounts" element={<PrivateRoute><MainLayout><Accounts /></MainLayout></PrivateRoute>} />
           <Route path="/labours" element={<PrivateRoute><MainLayout><Labours /></MainLayout></PrivateRoute>} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
-        
-        {/* Global ERP Guidance Chatbot Widget (Applies to Home Landing Page, Login, Dashboard, POS) */}
-        <AiChatbot />
       </Router>
     </AuthProvider>
     </ErrorBoundary>
