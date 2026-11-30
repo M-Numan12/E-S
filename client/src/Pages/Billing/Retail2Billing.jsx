@@ -1432,7 +1432,7 @@ export default function Retail2Billing({ type }) {
                     </div>
                   </div>
 
-                  {/* Assign Labour Loading Group */}
+                  {/* Assign Labour Loading Group (Hidden)
                   {!isRetail && (
                     <div className="input-box mt-2" style={{ borderTop: '1px solid #e2e8f0', paddingTop: '8px', paddingBottom: '4px' }}>
                       <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#475569', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
@@ -1448,7 +1448,7 @@ export default function Retail2Billing({ type }) {
                         />
                       </div>
                     </div>
-                  )}
+                  )} */}
 
                   <Button label={loading ? "Processing..." : "Complete Sale"} icon="pi pi-check" onClick={handleCheckout}
                     disabled={loading || cart.length === 0 || cart.some(item => parseFloat(item.qty || 0) > getEffectiveStock(item.id))} className="w-full mt-3 p-button-lg shadow-2" />
@@ -1802,7 +1802,7 @@ export default function Retail2Billing({ type }) {
             {receiptData.customerAddress && <div className="info-row"><span>Address</span> <span>: {receiptData.customerAddress}</span></div>}
             {receiptData.vehicleType && <div className="info-row"><span>Vehicle Type</span> <span>: {receiptData.vehicleType}</span></div>}
             {receiptData.vehicleId && <div className="info-row"><span>Vehicle No</span> <span>: {receiptData.vehicleId}</span></div>}
-            <div className="info-row"><span>Labour Group</span> <span>: {receiptData.selectedLabourGroup || "No"}</span></div>
+            {/* <div className="info-row"><span>Labour Group</span> <span>: {receiptData.selectedLabourGroup || "No"}</span></div> */}
             {receiptData.paymentMethod && <div className="info-row"><span>Payment Type</span> <span>: {receiptData.paymentMethod}</span></div>}
           </div>
 
