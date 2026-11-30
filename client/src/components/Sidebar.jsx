@@ -52,8 +52,10 @@ const Sidebar = ({ isOpen, onClose }) => {
 
   // Filter menu items based on Permissions
   const filteredMenuItems = menuItems.filter(item => {
-    // Master Admin sees EVERYTHING
-    if (user?.role === 'admin') return true;
+    // Hide Wholesale Counter and Retail 1 Counter from Admin sidebar
+    if (user?.role === 'admin') {
+      return item.id !== 'wholesale' && item.id !== 'retail1';
+    }
 
     // Dashboard is always visible for everyone
     if (item.id === 'dashboard') return true;
