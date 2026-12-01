@@ -14,8 +14,8 @@ body {
 }
 
 @keyframes pulse-green {
-  0%, 100% { box-shadow: 0 2px 8px rgba(4, 120, 87, 0.25); }
-  50% { box-shadow: 0 2px 16px rgba(4, 120, 87, 0.55); }
+  0%, 100% { box-shadow: 0 2px 8px rgba(180, 83, 9, 0.25); }
+  50% { box-shadow: 0 2px 16px rgba(217, 119, 6, 0.5); }
 }
 
 input, select, textarea {
@@ -31,7 +31,7 @@ input {
 button {
   padding: 12px;
   background: $dark;
-  color: #faf7f2;
+  color: #ffffff;
   border: none;
   border-radius: 10px;
   cursor: pointer;

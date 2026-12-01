@@ -18,10 +18,10 @@ const SUMMARY_API = (API_BASE_URL + "/profit/summary");
 const DETAIL_API  = (API_BASE_URL + "/profit/detail");
 
 const COUNTER_COLORS = {
-  Wholesale: { bg: '#ecfdf5', border: '#047857', icon: '#047857', label: 'Wholesale' },
-  'Retail 1': { bg: '#fff7ed', border: '#c2410c', icon: '#c2410c', label: 'Retail 1' },
-  // 'Retail 2': { bg: '#f0fdfa', border: '#0f766e', icon: '#0f766e', label: 'Retail 2' },
-  // 'Retail 3': { bg: '#fef3c7', border: '#b45309', icon: '#b45309', label: 'Retail 3' },
+  Wholesale: { bg: '#f4f4f5', border: '#18181b', icon: '#18181b', label: 'Wholesale' },
+  'Retail 1': { bg: '#fffbeb', border: '#b45309', icon: '#b45309', label: 'Retail 1' },
+  // 'Retail 2': { bg: '#f4f4f5', border: '#3f3f46', icon: '#3f3f46', label: 'Retail 2' },
+  // 'Retail 3': { bg: '#fffbeb', border: '#92400e', icon: '#92400e', label: 'Retail 3' },
 };
 
 const fmt = (n) => `Rs. ${parseFloat(n || 0).toLocaleString()}`;
@@ -108,8 +108,8 @@ export default function Profit() {
 
   if (loading) return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', flexDirection: 'column', gap: '16px' }}>
-      <div style={{ width: 48, height: 48, border: '4px solid #dfd7c8', borderTopColor: '#047857', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-      <p style={{ color: '#5c6b63', fontWeight: 600 }}>Calculating Financials...</p>
+      <div style={{ width: 48, height: 48, border: '4px solid #e4e4e7', borderTopColor: '#b45309', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+      <p style={{ color: '#52525b', fontWeight: 600 }}>Calculating Financials...</p>
     </div>
   );
 

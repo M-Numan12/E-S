@@ -92,7 +92,7 @@ export default function ForgotPassword() {
           <>
             <div className="fp-header">
               <div className="logo-icon">
-                <KeyRound size={40} color="#047857" />
+                <KeyRound size={40} color="#b45309" />
               </div>
               <h2>Forgot Password</h2>
               <p>Verify your account details to receive a reset code.</p>
@@ -160,7 +160,7 @@ export default function ForgotPassword() {
           <>
             <div className="fp-header">
               <div className="logo-icon">
-                <Mail size={40} color="#047857" />
+                <Mail size={40} color="#b45309" />
               </div>
               <h2>Enter Code</h2>
               <p>We've sent a 6-digit verification code to <br /><strong>{formData.email}</strong></p>
@@ -199,7 +199,7 @@ export default function ForgotPassword() {
           <>
             <div className="fp-header">
               <div className="logo-icon">
-                <Lock size={40} color="#047857" />
+                <Lock size={40} color="#b45309" />
               </div>
               <h2>New Password</h2>
               <p>Set a secure new password for your account.</p>

@@ -1296,7 +1296,7 @@ export default function Retail1Billing({ type }) {
                       </div>
                       <div className="item-bottom">
                         <div className="p-inputgroup" style={{ flex: '1', minWidth: '85px', maxWidth: '130px' }}>
-                          <span className="p-inputgroup-addon" style={{ fontWeight: '800', color: '#047857', background: '#ecfdf5', fontSize: '0.75rem', padding: '0 4px' }}>Rs</span>
+                          <span className="p-inputgroup-addon" style={{ fontWeight: '800', color: '#b45309', background: '#fffbeb', fontSize: '0.75rem', padding: '0 4px' }}>Rs</span>
                           <InputText type="text" inputMode="decimal"
                             value={item.price}
                             onChange={(e) => {
@@ -1348,7 +1348,7 @@ export default function Retail1Billing({ type }) {
                     <div className="calc-row">
                       <span>Delivery</span>
                       <div className="p-inputgroup p-inputgroup-sm" style={{ width: String(delivery || '').length > 5 ? '140px' : '110px', transition: 'width 0.2s' }}>
-                        <span className="p-inputgroup-addon font-bold" style={{ color: '#047857', fontSize: '0.75rem', padding: '0 4px' }}>Rs</span>
+                        <span className="p-inputgroup-addon font-bold" style={{ color: '#b45309', fontSize: '0.75rem', padding: '0 4px' }}>Rs</span>
                         <InputText type="text" inputMode="decimal"
                           value={delivery}
                           onChange={(e) => {

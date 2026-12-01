@@ -95,7 +95,7 @@ const AdminLoginPage = () => {
             {error}
             {(error.includes('admin portal') || error.includes('Regular users')) && (
               <div style={{ marginTop: '8px' }}>
-                <Link to="/login" style={{ color: '#fb923c', fontWeight: 700, textDecoration: 'underline' }}>
+                <Link to="/login" style={{ color: '#fbbf24', fontWeight: 700, textDecoration: 'underline' }}>
                   Go to Staff / Counter Login →
                 </Link>
               </div>
@@ -158,7 +158,7 @@ const AdminLoginPage = () => {
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
-                    color: showPassword ? '#fb923c' : '#b8a898',
+                    color: showPassword ? '#fbbf24' : '#b8a898',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -166,7 +166,7 @@ const AdminLoginPage = () => {
                     zIndex: 10
                   }}
                 >
-                  {showPassword ? <EyeOff size={20} color="#fb923c" /> : <Eye size={20} color="#b8a898" />}
+                  {showPassword ? <EyeOff size={20} color="#fbbf24" /> : <Eye size={20} color="#b8a898" />}
                 </button>
               </div>
             </div>

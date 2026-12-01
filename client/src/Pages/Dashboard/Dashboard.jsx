@@ -106,18 +106,18 @@ export default function Dashboard() {
   }, [user]);
 
   const modules = [
-    { id: "products", name: "Products", path: "/products", icon: <Package size={24} />, desc: "Manage Items", color: "#047857" },
-    { id: "stock", name: "Stock", path: "/stock", icon: <Boxes size={24} />, desc: "Inventory", color: "#0f766e" },
-    { id: "billing", name: "Billing", path: "/billing", icon: <Receipt size={24} />, desc: "Invoices", color: "#c2410c" },
-    { id: "customers", name: "Customers", path: "/customers", icon: <UsersIcon size={24} />, desc: "CRM", color: "#b45309" },
-    { id: "suppliers", name: "Suppliers", path: "/suppliers", icon: <UserSquare2 size={24} />, desc: "Vendors", color: "#9a3412" },
-    { id: "transport", name: "Transport", path: "/transport", icon: <Truck size={24} />, desc: "Fleet", color: "#155e75" },
+    { id: "products", name: "Products", path: "/products", icon: <Package size={24} />, desc: "Manage Items", color: "#18181b" },
+    { id: "stock", name: "Stock", path: "/stock", icon: <Boxes size={24} />, desc: "Inventory", color: "#b45309" },
+    { id: "billing", name: "Billing", path: "/billing", icon: <Receipt size={24} />, desc: "Invoices", color: "#3f3f46" },
+    { id: "customers", name: "Customers", path: "/customers", icon: <UsersIcon size={24} />, desc: "CRM", color: "#92400e" },
+    { id: "suppliers", name: "Suppliers", path: "/suppliers", icon: <UserSquare2 size={24} />, desc: "Vendors", color: "#27272a" },
+    { id: "transport", name: "Transport", path: "/transport", icon: <Truck size={24} />, desc: "Fleet", color: "#b45309" },
     { id: "expenses", name: "Expenses", path: "/expenses", icon: <Wallet size={24} />, desc: "Daily Costs", color: "#9f1239" },
-    { id: "salary", name: "Salary", path: "/salary", icon: <Banknote size={24} />, desc: "Payroll", color: "#3f6212" },
-    { id: "profit", name: "Profit", path: "/profit", icon: <LineChart size={24} />, desc: "Analytics", color: "#d97706" },
+    { id: "salary", name: "Salary", path: "/salary", icon: <Banknote size={24} />, desc: "Payroll", color: "#3f3f46" },
+    { id: "profit", name: "Profit", path: "/profit", icon: <LineChart size={24} />, desc: "Analytics", color: "#15803d" },
     // { id: "rent", name: "Rent", path: "/rent", icon: <Home size={24} />, desc: "Property", color: "#78350f" },
-    // { id: "investment", name: "Investment", path: "/investment", icon: <TrendingUp size={24} />, desc: "Track ROI", color: "#065f46" },
-    { id: "other-expenses", name: "Other Expenses", path: "/other-expenses", icon: <MoreHorizontal size={24} />, desc: "Misc.", color: "#57534e" }
+    // { id: "investment", name: "Investment", path: "/investment", icon: <TrendingUp size={24} />, desc: "Track ROI", color: "#18181b" },
+    { id: "other-expenses", name: "Other Expenses", path: "/other-expenses", icon: <MoreHorizontal size={24} />, desc: "Misc.", color: "#52525b" }
   ];
 
   const hasPermission = (moduleId) => {

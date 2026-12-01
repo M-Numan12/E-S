@@ -102,7 +102,7 @@ const LoginPage = () => {
             {error}
             {error.includes('admin portal') && (
               <div style={{ marginTop: '8px' }}>
-                <Link to="/portal-admin" style={{ color: '#047857', fontWeight: 700, textDecoration: 'underline' }}>
+                <Link to="/portal-admin" style={{ color: '#b45309', fontWeight: 700, textDecoration: 'underline' }}>
                   Go to Admin Portal Login →
                 </Link>
               </div>
@@ -165,7 +165,7 @@ const LoginPage = () => {
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
-                    color: showPassword ? '#047857' : '#5c6b63',
+                    color: showPassword ? '#b45309' : '#5c6b63',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -173,7 +173,7 @@ const LoginPage = () => {
                     zIndex: 10
                   }}
                 >
-                  {showPassword ? <EyeOff size={20} color="#047857" /> : <Eye size={20} color="#5c6b63" />}
+                  {showPassword ? <EyeOff size={20} color="#b45309" /> : <Eye size={20} color="#5c6b63" />}
                 </button>
               </div>
             </div>

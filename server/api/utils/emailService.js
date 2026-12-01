@@ -47,7 +47,7 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
     : 'Pending Geolocation Lookup';
 
   if (latitude && longitude) {
-    geoStr += ` (<a href="https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}" target="_blank" style="color: #047857; font-weight: 600; text-decoration: underline;">Open on Google Maps 📍</a>)`;
+    geoStr += ` (<a href="https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}" target="_blank" style="color: #b45309; font-weight: 600; text-decoration: underline;">Open on Google Maps 📍</a>)`;
   }
 
   const htmlContent = `
@@ -60,7 +60,7 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
       <div class="container" style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); overflow: hidden;">
         
         <!-- Header -->
-        <div class="header" style="background: linear-gradient(135deg, #059669 0%, #065f46 100%); padding: 24px; text-align: center; color: #ffffff;">
+        <div class="header" style="background: linear-gradient(135deg, #18181b 0%, #27272a 100%); padding: 24px; text-align: center; color: #ffffff;">
           <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">🔑 ERP System Login Notification</h1>
         </div>
         
@@ -164,7 +164,7 @@ exports.sendResetCode = async (email, username, code) => {
       <div class="container" style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); overflow: hidden;">
         
         <!-- Header -->
-        <div class="header" style="background: linear-gradient(135deg, #047857 0%, #064e3b 100%); padding: 24px; text-align: center; color: #ffffff;">
+        <div class="header" style="background: linear-gradient(135deg, #18181b 0%, #b45309 100%); padding: 24px; text-align: center; color: #ffffff;">
           <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">🔑 Password Reset Verification Code</h1>
         </div>
         
@@ -190,7 +190,7 @@ exports.sendResetCode = async (email, username, code) => {
             Please share the verification code below with the user to allow them to reset their password:
           </p>
           
-          <div class="code-box" style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #047857; background: #ecfdf5; padding: 16px 32px; border-radius: 8px; border: 2px dashed #6ee7b7; margin: 12px 0 24px 0; text-align: center;">${code}</div>
+          <div class="code-box" style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #b45309; background: #fffbeb; padding: 16px 32px; border-radius: 8px; border: 2px dashed #fde68a; margin: 12px 0 24px 0; text-align: center;">${code}</div>
           
           <p class="expiry-warning" style="font-size: 13.5px; color: #ef4444; font-weight: 600; margin: 0 0 16px 0;">
             This verification code is valid for 15 minutes.
@@ -272,7 +272,7 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
     : 'Pending Geolocation Lookup';
 
   if (latitude && longitude) {
-    geoStr += ` (<a href="https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}" target="_blank" style="color: #047857; font-weight: 600; text-decoration: underline;">Open on Google Maps 📍</a>)`;
+    geoStr += ` (<a href="https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}" target="_blank" style="color: #b45309; font-weight: 600; text-decoration: underline;">Open on Google Maps 📍</a>)`;
   }
 
   // Approval links must open authenticated administration, not a public GET mutation.
@@ -335,7 +335,7 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
             approve the matching pending device. Never approve an unknown request.
           </p>
           ${adminPortalUrl ? `<p style="text-align:center;padding:18px">
-            <a href="${adminPortalUrl}" style="background:#047857;color:white;padding:14px 20px;border-radius:8px;text-decoration:none">
+            <a href="${adminPortalUrl}" style="background:#b45309;color:white;padding:14px 20px;border-radius:8px;text-decoration:none">
               Open Admin Portal to Review
             </a>
           </p>` : '<p>Open your ERP Admin Portal and review this pending device in Users Manager.</p>'}

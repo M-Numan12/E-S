@@ -15,13 +15,13 @@ const PrivateRoute = ({ children }) => {
         alignItems: 'center',
         gap: '14px',
         height: '100vh',
-        background: 'linear-gradient(135deg, #0a1f18 0%, #14362a 100%)',
-        color: '#faf7f2',
+        background: 'linear-gradient(135deg, #111113 0%, #27272a 100%)',
+        color: '#ffffff',
         fontFamily: "'Space Grotesk', sans-serif"
       }}>
         <BrandLogo size={68} />
         <h2 style={{ margin: 0, letterSpacing: '-0.02em' }}>Haji Tariq Cement ERP</h2>
-        <span style={{ fontSize: '0.85rem', color: '#9ab3a7' }}>Loading your workspace...</span>
+        <span style={{ fontSize: '0.85rem', color: '#a1a1aa' }}>Loading your workspace...</span>
       </div>
     );
   }
