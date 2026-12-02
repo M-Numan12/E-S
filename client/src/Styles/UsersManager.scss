@@ -1,102 +1,103 @@
+/* Haji Tariq Cement — Executive Admin Control (UsersManager v2) */
 .users-manager {
-  padding: 20px 24px;
-  max-width: 1400px;
+  padding: 4px 0 28px 0;
+  max-width: 100%;
   margin: 0 auto;
 
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
-    padding: 20px 26px;
-    background: linear-gradient(125deg, #111113 0%, #27272a 100%);
-    border-radius: 14px;
-    border-bottom: 3px solid #d97706;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+    margin-bottom: 22px;
+    padding: 0 0 18px 0;
+    background: transparent;
+    border-bottom: 1px solid #e5e7eb;
 
     h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.7rem;
-      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #111827;
       margin: 0;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
   }
 
   .btn-primary {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, #d97706, #b45309);
+    background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
     color: #ffffff;
-    border: none;
-    padding: 11px 20px;
-    border-radius: 10px;
+    border: 1px solid #b45309;
+    padding: 9px 16px;
+    border-radius: 8px;
     cursor: pointer;
-    font-weight: 700;
-    box-shadow: 0 4px 12px rgba(180, 83, 9, 0.3);
-    transition: all 0.25s;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(180, 83, 9, 0.24);
+    transition: all 0.15s ease;
 
     &:hover {
-      background: linear-gradient(135deg, #f59e0b, #92400e);
-      transform: translateY(-1px);
+      background: linear-gradient(135deg, #92400e 0%, #b45309 100%);
+      border-color: #92400e;
     }
   }
 
   .btn-success {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, #18181b, #27272a);
+    background: #111827;
     color: #ffffff;
-    border: none;
-    padding: 11px 22px;
-    border-radius: 10px;
+    border: 1px solid #111827;
+    padding: 10px 18px;
+    border-radius: 8px;
     cursor: pointer;
-    font-weight: 700;
+    font-size: 0.86rem;
+    font-weight: 600;
     margin-top: 20px;
-    transition: all 0.25s;
+    transition: all 0.15s ease;
 
     &:hover {
-      background: linear-gradient(135deg, #b45309, #92400e);
-      transform: translateY(-1px);
+      background: #b45309;
+      border-color: #b45309;
     }
   }
 
   .user-form {
     background: #ffffff;
-    padding: 26px;
-    border-radius: 14px;
-    border: 1px solid #e4e4e7;
-    border-top: 4px solid #d97706;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-    margin-bottom: 26px;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+    margin-bottom: 22px;
 
     h3, h4 {
       margin-top: 0;
-      color: #18181b;
-      font-family: 'Space Grotesk', sans-serif;
+      color: #111827;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
     }
 
     .form-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-      margin-bottom: 24px;
+      gap: 14px;
+      margin-bottom: 20px;
 
       input {
-        padding: 12px 14px;
-        border: 1.5px solid #d4d4d8;
-        border-radius: 10px;
-        background: #f9fafb;
-        color: #18181b;
-        font-size: 0.95rem;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #111827;
+        font-size: 0.88rem;
         outline: none;
 
         &:focus {
-          background: #ffffff;
-          border-color: #d97706;
-          box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+          border-color: #b45309;
+          box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
         }
       }
     }
@@ -104,7 +105,7 @@
     .permissions-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 10px;
+      gap: 8px;
 
       .permission-item {
         display: flex;
@@ -114,10 +115,11 @@
         padding: 9px 12px;
         border-radius: 8px;
         background: #f9fafb;
-        border: 1px solid #e4e4e7;
-        color: #18181b;
+        border: 1px solid #e5e7eb;
+        color: #111827;
+        font-size: 0.82rem;
         font-weight: 600;
-        transition: all 0.2s;
+        transition: all 0.15s ease;
 
         input[type="checkbox"] {
           accent-color: #b45309;
@@ -133,9 +135,9 @@
 
   .table-container {
     background: #ffffff;
-    border-radius: 14px;
-    border: 1px solid #e4e4e7;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
     overflow-x: auto;
 
     table {
@@ -143,34 +145,35 @@
       border-collapse: collapse;
 
       th, td {
-        padding: 15px 20px;
+        padding: 13px 16px;
         text-align: left;
-        border-bottom: 1px solid #f4f4f5;
+        border-bottom: 1px solid #f1f5f9;
       }
 
       th {
         background: #f9fafb;
-        color: #3f3f46;
-        font-weight: 800;
-        font-size: 0.8rem;
+        color: #6b7280;
+        font-weight: 700;
+        font-size: 0.72rem;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
+        border-bottom: 1px solid #e5e7eb;
       }
 
       tr:hover td {
-        background: #fafafa;
+        background: #fafbfc;
       }
 
       .badge {
-        padding: 4px 12px;
-        border-radius: 6px;
-        font-size: 0.78rem;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.72rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
 
         &.admin { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
-        &.user { background: #f4f4f5; color: #27272a; border: 1px solid #d4d4d8; }
+        &.user { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
       }
 
       .perms-cell {
@@ -178,8 +181,8 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: #52525b;
-        font-size: 0.88rem;
+        color: #6b7280;
+        font-size: 0.82rem;
       }
 
       .btn-icon {

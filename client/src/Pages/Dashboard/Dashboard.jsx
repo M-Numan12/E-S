@@ -5,16 +5,28 @@ import React, { useContext, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Building2, Store, Package, Boxes, Receipt, Users as UsersIcon,
-  Truck, Wallet, Banknote, LineChart, UserSquare2, Home,
-  TrendingUp, MoreHorizontal, ArrowRight, AlertTriangle
+  Truck, Wallet, Banknote, UserSquare2, MoreHorizontal,
+  ArrowUpRight, ShieldAlert, Landmark, Plus,
+  TrendingUp, CheckCircle2, FileText
 } from "lucide-react";
 import { AuthContext } from '../../context/AuthContext';
 import "../../Styles/Dashboard.scss";
 
 export default function Dashboard() {
   const { user } = useContext(AuthContext);
-  const [stats, setStats] = useState({ products: 0, lowStock: 0, customers: 0, monthlyExpenses: 0 });
-
+  const [stats, setStats] = useState({
+    products: 0,
+    lowStock: 0,
+    customers: 0,
+    monthlyExpenses: 0,
+    todaySales: 0,
+    todayCount: 0,
+    monthlySales: 0,
+    monthlySalesCount: 0
+  });
+  const [recentSales, setRecentSales] = useState([]);
+  const [lowStockItems, setLowStockItems] = useState([]);
+  const [loadingTelemetry, setLoadingTelemetry] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
@@ -28,74 +40,112 @@ export default function Dashboard() {
     const fetchStats = async () => {
       try {
         const headers = { "Authorization": `Bearer ${localStorage.getItem('token')}` };
-
         const counterQuery = user?.role === 'admin' ? '' : `?type=${user?.module_type}`;
+        const salesQuery = user?.role === 'admin'
+          ? '?limit=250'
+          : `?type=${encodeURIComponent(user?.module_type || '')}&limit=250`;
 
-        // Only request datasets needed to render the four dashboard counters.
-        const [prodRes, expRes, custRes] = await Promise.all([
+        const [prodRes, expRes, custRes, salesRes] = await Promise.all([
           fetch(`${API_BASE_URL}/products${counterQuery}`, { headers }),
           fetch(`${API_BASE_URL}/expenses${counterQuery}`, { headers }),
-          fetch(`${API_BASE_URL}/customers${counterQuery}`, { headers })
+          fetch(`${API_BASE_URL}/customers${counterQuery}`, { headers }),
+          fetch(`${API_BASE_URL}/sales${salesQuery}`, { headers })
         ]);
-        const [products, expenses, customers] = await Promise.all([
+
+        const [products, expenses, customers, sales] = await Promise.all([
           prodRes.ok ? prodRes.json() : [],
           expRes.ok ? expRes.json() : [],
-          custRes.ok ? custRes.json() : []
+          custRes.ok ? custRes.json() : [],
+          salesRes.ok ? salesRes.json() : []
         ]);
 
-        // Extract standard stats for Dashboard view rendering
-        if (Array.isArray(products) && Array.isArray(expenses) && Array.isArray(customers)) {
-          const now = new Date();
-          const currentYear = now.getFullYear();
-          const currentMonth = now.getMonth();
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+        const todayStr = now.toLocaleDateString('en-CA');
 
-          const isCurrentMonth = (dateStr) => {
-            if (!dateStr) return false;
-            if (typeof dateStr === 'string') {
-              const cleanStr = dateStr.split('T')[0];
-              const parts = cleanStr.split('-');
-              if (parts.length >= 2) {
-                const y = parseInt(parts[0], 10);
-                const m = parseInt(parts[1], 10) - 1;
-                return y === currentYear && m === currentMonth;
-              }
+        const isCurrentMonth = (dateStr) => {
+          if (!dateStr) return false;
+          if (typeof dateStr === 'string') {
+            const cleanStr = dateStr.split('T')[0];
+            const parts = cleanStr.split('-');
+            if (parts.length >= 2) {
+              const y = parseInt(parts[0], 10);
+              const m = parseInt(parts[1], 10) - 1;
+              return y === currentYear && m === currentMonth;
             }
-            const d = new Date(dateStr);
-            return !isNaN(d.getTime()) && d.getFullYear() === currentYear && d.getMonth() === currentMonth;
-          };
+          }
+          const d = new Date(dateStr);
+          return !isNaN(d.getTime()) && d.getFullYear() === currentYear && d.getMonth() === currentMonth;
+        };
 
-          const newStats = {
-            products: products.length,
-            lowStock: products.filter(p => parseFloat(p.stock_quantity || 0) <= parseFloat(p.minimum_stock || 0)).length,
-            customers: customers.length,
-            monthlyExpenses: Array.isArray(expenses)
-              ? expenses.reduce((sum, e) => {
-                  const dateVal = e.expense_date || e.created_at;
-                  if (isCurrentMonth(dateVal)) {
-                    return sum + parseFloat(e.amount || 0);
-                  }
-                  return sum;
-                }, 0)
-              : 0
-          };
-          setStats(newStats);
+        const isToday = (dateStr) => {
+          if (!dateStr) return false;
+          const d = new Date(dateStr);
+          return !isNaN(d.getTime()) && d.toLocaleDateString('en-CA') === todayStr;
+        };
+
+        const prodArr = Array.isArray(products) ? products : [];
+        const expArr = Array.isArray(expenses) ? expenses : [];
+        const custArr = Array.isArray(customers) ? customers : [];
+        const salesArr = Array.isArray(sales) ? sales : [];
+
+        const lowList = prodArr
+          .filter(p => parseFloat(p.stock_quantity || 0) <= parseFloat(p.minimum_stock || 0))
+          .sort((a, b) => parseFloat(a.stock_quantity || 0) - parseFloat(b.stock_quantity || 0));
+
+        let todaySalesTotal = 0;
+        let todaySalesCount = 0;
+        let monthlySalesTotal = 0;
+        let monthlySalesCount = 0;
+
+        for (let i = 0; i < salesArr.length; i++) {
+          const s = salesArr[i];
+          const amt = parseFloat(s.net_amount ?? s.total_amount ?? 0) || 0;
+          if (isCurrentMonth(s.created_at)) {
+            monthlySalesTotal += amt;
+            monthlySalesCount += 1;
+          }
+          if (isToday(s.created_at)) {
+            todaySalesTotal += amt;
+            todaySalesCount += 1;
+          }
         }
+
+        const monthlyExpTotal = expArr.reduce((sum, e) => {
+          const dateVal = e.expense_date || e.created_at;
+          if (isCurrentMonth(dateVal)) {
+            return sum + (parseFloat(e.amount || 0) || 0);
+          }
+          return sum;
+        }, 0);
+
+        setStats({
+          products: prodArr.length,
+          lowStock: lowList.length,
+          customers: custArr.length,
+          monthlyExpenses: monthlyExpTotal,
+          todaySales: todaySalesTotal,
+          todayCount: todaySalesCount,
+          monthlySales: monthlySalesTotal,
+          monthlySalesCount
+        });
+        setLowStockItems(lowList.slice(0, 5));
+        setRecentSales(salesArr.slice(0, 6));
       } catch (err) {
         console.error("Dashboard stats fetching failed", err);
+      } finally {
+        setLoadingTelemetry(false);
       }
     };
+
     fetchStats();
-    // Smart polling: only when tab is visible
     const interval = setInterval(() => {
-      if (!document.hidden) {
-        fetchStats();
-      }
+      if (!document.hidden) fetchStats();
     }, 90000);
 
     const handleVisibilityChange = () => {
-      if (!document.hidden) {
-        fetchStats();
-      }
+      if (!document.hidden) fetchStats();
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
@@ -105,19 +155,22 @@ export default function Dashboard() {
     };
   }, [user]);
 
-  const modules = [
-    { id: "products", name: "Products", path: "/products", icon: <Package size={24} />, desc: "Manage Items", color: "#18181b" },
-    { id: "stock", name: "Stock", path: "/stock", icon: <Boxes size={24} />, desc: "Inventory", color: "#b45309" },
-    { id: "billing", name: "Billing", path: "/billing", icon: <Receipt size={24} />, desc: "Invoices", color: "#3f3f46" },
-    { id: "customers", name: "Customers", path: "/customers", icon: <UsersIcon size={24} />, desc: "CRM", color: "#92400e" },
-    { id: "suppliers", name: "Suppliers", path: "/suppliers", icon: <UserSquare2 size={24} />, desc: "Vendors", color: "#27272a" },
-    { id: "transport", name: "Transport", path: "/transport", icon: <Truck size={24} />, desc: "Fleet", color: "#b45309" },
-    { id: "expenses", name: "Expenses", path: "/expenses", icon: <Wallet size={24} />, desc: "Daily Costs", color: "#9f1239" },
-    { id: "salary", name: "Salary", path: "/salary", icon: <Banknote size={24} />, desc: "Payroll", color: "#3f3f46" },
-    // { id: "profit", name: "Profit", path: "/profit", icon: <LineChart size={24} />, desc: "Analytics", color: "#15803d" },
-    // { id: "rent", name: "Rent", path: "/rent", icon: <Home size={24} />, desc: "Property", color: "#78350f" },
-    // { id: "investment", name: "Investment", path: "/investment", icon: <TrendingUp size={24} />, desc: "Track ROI", color: "#18181b" },
-    { id: "other-expenses", name: "Other Expenses", path: "/other-expenses", icon: <MoreHorizontal size={24} />, desc: "Misc.", color: "#52525b" }
+  const allModules = [
+    { id: "products", name: "Product Catalog", path: "/products", icon: <Package size={16} />, desc: "Pricing & SKUs", tone: "amber" },
+    { id: "stock", name: "Stock Inventory", path: "/stock", icon: <Boxes size={16} />, desc: "Warehouse levels", tone: "amber" },
+    { id: "billing", name: "Billing POS", path: "/billing", icon: <Receipt size={16} />, desc: "Invoices & returns", tone: "emerald" },
+    { id: "customers", name: "Customers CRM", path: "/customers", icon: <UsersIcon size={16} />, desc: "Accounts & credit", tone: "teal" },
+    { id: "suppliers", name: "Suppliers / Factory", path: "/suppliers", icon: <UserSquare2 size={16} />, desc: "Factory payables", tone: "teal" },
+    { id: "transport", name: "Transport Fleet", path: "/transport", icon: <Truck size={16} />, desc: "Vehicles & freight", tone: "teal" },
+    { id: "expenses", name: "Daily Expenses", path: "/expenses", icon: <Wallet size={16} />, desc: "Overheads & fleet", tone: "rose" },
+    { id: "salary", name: "Employee Salary", path: "/salary", icon: <Banknote size={16} />, desc: "Payroll & payouts", tone: "emerald" },
+    // { id: "profit", name: "Profit & Loss", path: "/profit", icon: <LineChart size={16} />, desc: "Analytics", tone: "emerald" },
+    // { id: "rent", name: "Rent Tracking", path: "/rent", icon: <Home size={16} />, desc: "Property", tone: "amber" },
+    // { id: "investment", name: "Investments", path: "/investment", icon: <TrendingUp size={16} />, desc: "Track ROI", tone: "amber" },
+    { id: "accounts", name: "Bank Accounts", path: "/accounts", icon: <Landmark size={16} />, desc: "Cash & bank flow", tone: "emerald" },
+    { id: "staff", name: "Staff Ledger", path: "/staff", icon: <UsersIcon size={16} />, desc: "Staff advances", tone: "copper" },
+    { id: "other-expenses", name: "Misc Expenses", path: "/other-expenses", icon: <MoreHorizontal size={16} />, desc: "Other vouchers", tone: "rose" },
+    { id: "users", name: "Admin Control", path: "/users", icon: <ShieldAlert size={16} />, desc: "Users & devices", tone: "obsidian" }
   ];
 
   const hasPermission = (moduleId) => {
@@ -125,147 +178,317 @@ export default function Dashboard() {
     return user?.permissions?.includes(moduleId);
   };
 
+  const greeting = (() => {
+    const h = currentTime.getHours();
+    if (h < 12) return "Good morning";
+    if (h < 17) return "Good afternoon";
+    return "Good evening";
+  })();
+
+  const visibleModules = allModules.filter(m => hasPermission(m.id));
+
+  const getPaymentBadge = (sale) => {
+    const bal = parseFloat(sale.balance_amount || 0);
+    const paid = parseFloat(sale.paid_amount || 0);
+    if (bal <= 0.5) return { label: "Paid", cls: "paid" };
+    if (paid > 0) return { label: "Partial", cls: "partial" };
+    return { label: "Credit", cls: "credit" };
+  };
+
   return (
-    <div className="dashboard-container">
-      <header className="dashboard-header">
-        <div className="welcome-section">
-          <span className="brand-eyebrow">Haji Tariq Cement • Command Center</span>
-          <h1>Welcome back, <span className="user-name">{user?.name || 'User'}</span></h1>
-          <p className="subtitle">Live operations overview for Haji Tariq Cement &amp; Building Materials.</p>
+    <div className="dashboard-container exec-dashboard">
+      {/* Crisp Executive Page Title Bar */}
+      <header className="exec-header">
+        <div className="exec-header-left">
+          <h1>
+            {greeting}, <span>{user?.name || 'Administrator'}</span>
+          </h1>
+          <p className="exec-sub">
+            {currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+            {' · '}
+            {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            {' — Live operations & financial overview'}
+          </p>
         </div>
-        <div className="current-time">
-          <span className="clock-dot" />
-          <span>
-            {currentTime.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })} &nbsp;|&nbsp; {currentTime.toLocaleTimeString()}
-          </span>
+
+        <div className="exec-header-actions">
+          {hasPermission('expenses') && (
+            <Link to="/expenses" className="exec-btn-secondary">
+              <Wallet size={15} />
+              <span>Record Expense</span>
+            </Link>
+          )}
+          {hasPermission('billing') && (
+            <Link to="/billing" className="exec-btn-primary">
+              <Plus size={15} />
+              <span>New POS Invoice</span>
+            </Link>
+          )}
         </div>
       </header>
 
-      {/* Stats Grid - ONLY for Master Admin */}
+      {/* Unified 4-Column Financial Telemetry Strip */}
       {user?.role === 'admin' && (
-        <div className="stats-grid">
-          <Link to="/products" className="stat-card">
-            <div className="stat-icon emerald"><Package size={24} /></div>
-            <div className="stat-info">
-              <span className="stat-label">Inventory</span>
-              <span className="stat-value">{stats.products} Items</span>
+        <section className="kpi-ledger-strip" aria-label="Financial Telemetry">
+          <Link to="/billing" className="kpi-cell tone-emerald">
+            <div className="kpi-top">
+              <span className="kpi-label">Today&apos;s Revenue</span>
+              <span className="kpi-tag emerald">Today</span>
             </div>
-            <div className="stat-chart mini-line emerald"></div>
-          </Link>
-          <Link to="/stock" className="stat-card">
-            <div className="stat-icon copper"><AlertTriangle size={24} /></div>
-            <div className="stat-info">
-              <span className="stat-label">Low Stock</span>
-              <span className="stat-value">{stats.lowStock} Alerts</span>
+            <div className="kpi-value mono tabular-nums">
+              Rs. {Math.round(stats.todaySales).toLocaleString()}
             </div>
-            <div className="stat-chart mini-line copper"></div>
-          </Link>
-          <Link to="/customers" className="stat-card">
-            <div className="stat-icon teal"><UsersIcon size={24} /></div>
-            <div className="stat-info">
-              <span className="stat-label">Partners</span>
-              <span className="stat-value">{stats.customers} Contacts</span>
+            <div className="kpi-foot">
+              <span>{stats.todayCount} invoice{stats.todayCount === 1 ? '' : 's'} issued today</span>
+              <ArrowUpRight size={13} />
             </div>
-            <div className="stat-chart mini-line teal"></div>
           </Link>
-          <Link to="/expenses" className="stat-card">
-            <div className="stat-icon wine"><Wallet size={24} /></div>
-            <div className="stat-info">
-              <span className="stat-label">Expense Flow</span>
-              <span className="stat-value">Rs. {stats.monthlyExpenses.toLocaleString()}</span>
+
+          <Link to="/billing" className="kpi-cell tone-amber">
+            <div className="kpi-top">
+              <span className="kpi-label">Monthly Sales</span>
+              <span className="kpi-icon-badge amber"><TrendingUp size={14} /></span>
             </div>
-            <div className="stat-chart mini-line wine"></div>
+            <div className="kpi-value mono tabular-nums">
+              Rs. {Math.round(stats.monthlySales).toLocaleString()}
+            </div>
+            <div className="kpi-foot">
+              <span>{stats.monthlySalesCount} bills this month</span>
+              <ArrowUpRight size={13} />
+            </div>
           </Link>
-        </div>
+
+          <Link to="/expenses" className="kpi-cell tone-rose">
+            <div className="kpi-top">
+              <span className="kpi-label">Monthly Expenses</span>
+              <span className="kpi-icon-badge rose"><Wallet size={14} /></span>
+            </div>
+            <div className="kpi-value mono tabular-nums">
+              Rs. {Math.round(stats.monthlyExpenses).toLocaleString()}
+            </div>
+            <div className="kpi-foot">
+              <span>{stats.customers.toLocaleString()} registered partners</span>
+              <ArrowUpRight size={13} />
+            </div>
+          </Link>
+
+          <Link to="/stock" className="kpi-cell tone-teal">
+            <div className="kpi-top">
+              <span className="kpi-label">Inventory Health</span>
+              {stats.lowStock > 0 ? (
+                <span className="kpi-tag warn">{stats.lowStock} Low</span>
+              ) : (
+                <span className="kpi-tag emerald">Healthy</span>
+              )}
+            </div>
+            <div className="kpi-value tabular-nums">
+              {stats.products.toLocaleString()} <small>SKUs</small>
+            </div>
+            <div className="kpi-foot">
+              <span>{stats.lowStock > 0 ? `${stats.lowStock} item(s) below minimum` : 'All stock above threshold'}</span>
+              <ArrowUpRight size={13} />
+            </div>
+          </Link>
+        </section>
       )}
 
-      {/* Primary Actions */}
-      <h3 className="section-kicker">Active Sales Counters</h3>
-      <div className="primary-modules">
-        {hasPermission('wholesale') && (
-          <Link to="/wholesale" className="primary-card wholesale-card">
-            <div className="card-content">
-              <div className="card-top-row">
-                <span className="counter-badge">Bulk Operations</span>
-                <Building2 size={24} className="card-icon" />
-              </div>
-              <div className="text-content">
-                <h3>Wholesale</h3>
-                <p>Bulk orders, factory dispatches &amp; stock control</p>
-              </div>
-              <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
-            </div>
-          </Link>
-        )}
-
-        {hasPermission('retail1') && (
-          <Link to="/retail1" className="primary-card retail-card retail1">
-            <div className="card-content">
-              <div className="card-top-row">
-                <span className="counter-badge">Counter 01</span>
-                <Store size={24} className="card-icon" />
-              </div>
-              <div className="text-content">
-                <h3>Retail 1</h3>
-                <p>Fast POS billing &amp; walk-in sales — Counter 1</p>
-              </div>
-              <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
-            </div>
-          </Link>
-        )}
-
-        {/* {hasPermission('retail2') && (
-          <Link to="/retail2" className="primary-card retail-card retail2">
-            <div className="card-content">
-              <div className="card-top-row">
-                <span className="counter-badge">Counter 02</span>
-                <Store size={24} className="card-icon" />
-              </div>
-              <div className="text-content">
-                <h3>Retail 2</h3>
-                <p>Fast POS billing &amp; branch sales — Counter 2</p>
-              </div>
-              <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
-            </div>
-          </Link>
-        )} */}
-
-        {/* {hasPermission('retail3') && (
-          <Link to="/retail3" className="primary-card retail-card retail3">
-            <div className="card-content">
-              <div className="card-top-row">
-                <span className="counter-badge">Counter 03</span>
-                <Store size={24} className="card-icon" />
-              </div>
-              <div className="text-content">
-                <h3>Retail 3</h3>
-                <p>Quick POS Billing - Counter 3</p>
-              </div>
-              <span className="cta-pill">Open Counter <ArrowRight size={15} /></span>
-            </div>
-          </Link>
-        )} */}
-      </div>
-
-      {/* Module Navigation Grid */}
-      <div className="module-navigation">
-        <h3 className="section-title">Business Modules</h3>
-        <div className="secondary-modules">
-          {modules.filter(mod => hasPermission(mod.id)).map((mod, idx) => (
-            <Link to={mod.path} key={idx} className="secondary-card">
-              <div className="mod-left">
-                <div className="icon-wrapper" style={{ backgroundColor: `${mod.color}18`, color: mod.color, border: `1px solid ${mod.color}35` }}>
-                  {mod.icon}
+      {/* Asymmetric 2-Column Executive Workspace */}
+      <div className="exec-workspace-grid">
+        {/* Left Main Column: Live Invoices Ledger + Compact Modules Matrix */}
+        <div className="exec-main-col">
+          {/* Live Recent Invoices Ledger */}
+          {hasPermission('billing') && (
+            <section className="ledger-panel">
+              <div className="panel-head">
+                <div>
+                  <h2>Recent Sales Ledger</h2>
+                  <p>Latest invoices issued across active sales counters</p>
                 </div>
-                <div className="mod-info">
-                  <h4>{mod.name}</h4>
-                  <p>{mod.desc}</p>
-                </div>
+                <Link to="/billing" className="panel-link">
+                  <span>View all invoices</span>
+                  <ArrowUpRight size={14} />
+                </Link>
               </div>
-              <ArrowRight size={16} className="mod-arrow" />
-            </Link>
-          ))}
+
+              {loadingTelemetry ? (
+                <div className="ledger-empty">Loading live sales ledger...</div>
+              ) : recentSales.length === 0 ? (
+                <div className="ledger-empty">
+                  <FileText size={24} />
+                  <div>
+                    <strong>No invoices recorded yet</strong>
+                    <span>Create your first Wholesale or Retail 1 invoice to see live revenue activity here.</span>
+                  </div>
+                  <Link to="/billing" className="empty-cta">Open Billing POS</Link>
+                </div>
+              ) : (
+                <div className="ledger-table-wrap">
+                  <table className="exec-mini-table">
+                    <thead>
+                      <tr>
+                        <th>Invoice</th>
+                        <th>Customer</th>
+                        <th>Counter</th>
+                        <th>Status</th>
+                        <th className="num">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentSales.map((s) => {
+                        const badge = getPaymentBadge(s);
+                        return (
+                          <tr key={s.id}>
+                            <td className="mono id-cell">#{s.id}</td>
+                            <td className="cust-cell">
+                              <strong>{s.customer_name || 'Walk-in Customer'}</strong>
+                              <span>
+                                {s.created_at
+                                  ? new Date(s.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+                                  : '—'}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="counter-chip">{s.sale_type || 'Wholesale'}</span>
+                            </td>
+                            <td>
+                              <span className={`pay-badge ${badge.cls}`}>{badge.label}</span>
+                            </td>
+                            <td className="num mono amt-cell">
+                              Rs. {Math.round(parseFloat(s.net_amount ?? s.total_amount ?? 0)).toLocaleString()}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Compact Structured Modules Directory */}
+          {visibleModules.length > 0 && (
+            <section className="directory-panel">
+              <div className="panel-head">
+                <div>
+                  <h2>Enterprise Modules</h2>
+                  <p>Direct access to inventory, CRM, finance, and system administration</p>
+                </div>
+                <span className="panel-count">{visibleModules.length} active</span>
+              </div>
+              <div className="directory-grid three-col">
+                {visibleModules.map((mod) => (
+                  <Link to={mod.path} key={mod.id} className="dir-item">
+                    <div className={`dir-icon tone-${mod.tone}`}>{mod.icon}</div>
+                    <div className="dir-copy">
+                      <span className="dir-name">{mod.name}</span>
+                      <span className="dir-desc">{mod.desc}</span>
+                    </div>
+                    <ArrowUpRight size={14} className="dir-arrow" />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
+
+        {/* Right Executive Rail: Sales Counters + Low Stock Watchlist */}
+        <aside className="exec-side-col">
+          {/* Active Sales Counters */}
+          <section className="counters-rail-panel">
+            <div className="panel-head">
+              <div>
+                <h2>Sales Counters</h2>
+                <p>Dedicated counter POS &amp; stock desks</p>
+              </div>
+              <span className="live-pill">Active</span>
+            </div>
+
+            <div className="counter-stack">
+              {hasPermission('wholesale') && (
+                <Link to="/wholesale" className="counter-launch-card wholesale">
+                  <div className="cl-top">
+                    <span className="cl-tag">Bulk Dispatch</span>
+                    <div className="cl-icon"><Building2 size={17} /></div>
+                  </div>
+                  <h3>Wholesale Counter</h3>
+                  <p>Dealer orders, credit ledgers, factory dispatches, and bulk inventory.</p>
+                  <div className="cl-action">
+                    <span>Open Wholesale Desk</span>
+                    <ArrowUpRight size={15} />
+                  </div>
+                </Link>
+              )}
+
+              {hasPermission('retail1') && (
+                <Link to="/retail1" className="counter-launch-card retail1">
+                  <div className="cl-top">
+                    <span className="cl-tag">Counter 01</span>
+                    <div className="cl-icon"><Store size={17} /></div>
+                  </div>
+                  <h3>Retail 1 Counter</h3>
+                  <p>Walk-in POS invoicing, thermal receipts, and daily cash galla tracking.</p>
+                  <div className="cl-action">
+                    <span>Open Retail 1 Desk</span>
+                    <ArrowUpRight size={15} />
+                  </div>
+                </Link>
+              )}
+
+              {/* {hasPermission('retail2') && (
+                <Link to="/retail2" className="counter-launch-card retail2">
+                  <div className="cl-top">
+                    <span className="cl-tag">Counter 02</span>
+                    <div className="cl-icon"><Store size={17} /></div>
+                  </div>
+                  <h3>Retail 2 Counter</h3>
+                  <p>Fast POS billing &amp; branch sales — Counter 2</p>
+                  <div className="cl-action">
+                    <span>Open Retail 2 Desk</span>
+                    <ArrowUpRight size={15} />
+                  </div>
+                </Link>
+              )} */}
+            </div>
+          </section>
+
+          {/* Live Low Stock Watchlist */}
+          {hasPermission('stock') && (
+            <section className="watchlist-panel">
+              <div className="panel-head">
+                <div>
+                  <h2>Stock Watchlist</h2>
+                  <p>Items at or below minimum threshold</p>
+                </div>
+                <Link to="/stock" className="panel-link">
+                  <span>Stock</span>
+                  <ArrowUpRight size={13} />
+                </Link>
+              </div>
+
+              {lowStockItems.length === 0 ? (
+                <div className="watchlist-healthy">
+                  <CheckCircle2 size={18} />
+                  <span>All warehouse stock levels are healthy.</span>
+                </div>
+              ) : (
+                <div className="watchlist-rows">
+                  {lowStockItems.map((item) => (
+                    <Link to="/stock" key={item.id} className="watch-row">
+                      <div className="watch-left">
+                        <span className="watch-name">{item.name}</span>
+                        <span className="watch-meta">{item.module_type || 'Wholesale'} · Min {item.minimum_stock || 0}</span>
+                      </div>
+                      <span className="watch-qty mono">
+                        {parseFloat(item.stock_quantity || 0).toLocaleString()} left
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+        </aside>
       </div>
     </div>
   );

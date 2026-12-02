@@ -18,14 +18,14 @@ import "../../Styles/ModulePages.scss";
 const API = (API_BASE_URL + "/products");
 
 const CATEGORIES = [
-  { name: "Cement", icon: "🧱" },
-  { name: "Steel", icon: "🏗️" },
-  { name: "Crush", icon: "🪨" },
-  { name: "Bricks", icon: "🧱" },
-  { name: "Sand", icon: "🏖️" },
-  { name: "Tiles Bond", icon: "🔗" },
-  { name: "Chips", icon: "⚪" },
-  { name: "Other", icon: "📦" }
+  { name: "Cement", icon: <Layers size={20} /> },
+  { name: "Steel", icon: <ShieldCheck size={20} /> },
+  { name: "Crush", icon: <Database size={20} /> },
+  { name: "Bricks", icon: <ClipboardList size={20} /> },
+  { name: "Sand", icon: <Weight size={20} /> },
+  { name: "Tiles Bond", icon: <Tag size={20} /> },
+  { name: "Chips", icon: <BarChart3 size={20} /> },
+  { name: "Other", icon: <Package size={20} /> }
 ];
 
 const emptyForm = {

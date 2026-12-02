@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../services/api';
 import { getDeviceId } from '../../services/deviceIdentity';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, Layers, Receipt, ArrowRight } from 'lucide-react';
 import BrandLogo from '../../components/BrandLogo';
 import '../../Styles/LoginPage.scss';
 
@@ -45,7 +45,7 @@ const LoginPage = () => {
       if (!navigator.geolocation) {
         return resolve(null);
       }
-      
+
       const timer = setTimeout(() => {
         console.log("Geolocation permission prompt timed out. Continuing login...");
         resolve(null);
@@ -87,109 +87,155 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-box">
-        <div className="login-header">
-          <div className="logo-icon brand-logo-wrap">
-            <BrandLogo size={72} />
+    <div className="login-container split-exec">
+      {/* Left Architectural Showcase */}
+      <div className="auth-showcase">
+        <div className="showcase-top">
+          <BrandLogo size={42} />
+          <div className="showcase-brand-copy">
+            <span className="sb-name">Haji Tariq Cement</span>
+            <span className="sb-tag">Enterprise ERP</span>
           </div>
-          <h2>Haji Tariq Cement</h2>
-          <p>Welcome back! Sign in to your ERP workspace.</p>
         </div>
 
-        {error && (
-          <div className="error-message">
-            {error}
-            {error.includes('admin portal') && (
-              <div style={{ marginTop: '8px' }}>
-                <Link to="/portal-admin" style={{ color: '#b45309', fontWeight: 700, textDecoration: 'underline' }}>
-                  Go to Admin Portal Login →
-                </Link>
-              </div>
-            )}
-          </div>
-        )}
+        <div className="showcase-body">
+          <span className="showcase-kicker">Operations Platform</span>
+          <h1>Precision control for cement &amp; building material trade.</h1>
+          <p>
+            Unified counter invoicing, live warehouse inventory, supplier accounts, and financial ledgers built for daily high-volume operations.
+          </p>
 
-        {isPendingApproval ? (
-          <div className="pending-approval-box" style={{ textAlign: 'center', padding: '10px 0' }}>
-            <div className="spinner-container">
-              <div className="premium-spinner" />
-            </div>
-            <h3 style={{ marginBottom: '10px', color: '#1e293b' }}>Waiting for Admin Approval</h3>
-            <p style={{ fontSize: '0.88rem', color: '#64748b', marginBottom: '25px', lineHeight: '1.6' }}>
-              Your device details have been submitted. Once the administrator approves this device, please sign in again with your password.
-            </p>
-            <button 
-              onClick={() => {
-                setIsPendingApproval(false);
-                setPollEmail('');
-                setError('');
-              }} 
-              className="login-btn" 
-              style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1' }}
-            >
-              Go Back
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="login-form">
-            <div className="form-group">
-              <label>Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@erp.com"
-                required
-              />
-            </div>
-            <div className="form-group">
-              <label>Password</label>
-              <div className="password-input-wrapper" style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%' }}>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  style={{ width: '100%', paddingRight: '40px' }}
-                />
-                <button
-                  type="button"
-                  className="toggle-password-btn"
-                  onClick={() => setShowPassword(!showPassword)}
-                  tabIndex="-1"
-                  style={{
-                    position: 'absolute',
-                    right: '10px',
-                    background: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: showPassword ? '#b45309' : '#5c6b63',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '6px',
-                    zIndex: 10
-                  }}
-                >
-                  {showPassword ? <EyeOff size={20} color="#b45309" /> : <Eye size={20} color="#5c6b63" />}
-                </button>
+          <div className="showcase-specs">
+            <div className="spec-row">
+              <div className="spec-icon"><Receipt size={16} /></div>
+              <div>
+                <strong>Instant Thermal POS</strong>
+                <span>Wholesale &amp; Retail counter billing with live ledger sync</span>
               </div>
             </div>
-            <div className="form-options">
-              <label className="remember-me">
-                <input 
-                  type="checkbox" 
-                  checked={rememberMe} 
-                  onChange={(e) => setRememberMe(e.target.checked)} 
-                /> Remember me
-              </label>
-              <Link to="/forgot" className="forgot-link">Forgot Password?</Link>
+            <div className="spec-row">
+              <div className="spec-icon"><Layers size={16} /></div>
+              <div>
+                <strong>Multi-Counter Stock Control</strong>
+                <span>Automated stock deductions, returns, and factory dispatches</span>
+              </div>
             </div>
-            <button type="submit" className="login-btn">Sign In</button>
-          </form>
-        )}
+            <div className="spec-row">
+              <div className="spec-icon"><ShieldCheck size={16} /></div>
+              <div>
+                <strong>Device-Verified Access</strong>
+                <span>Hardware session tracking with administrator approval</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="showcase-foot">
+          <span>© {new Date().getFullYear()} Haji Tariq Cement</span>
+          <span>Secure Workspace</span>
+        </div>
+      </div>
+
+      {/* Right Clean Form Workspace */}
+      <div className="auth-form-stage">
+        <div className="login-box">
+          <div className="mobile-brand-bar">
+            <BrandLogo size={36} />
+            <span>Haji Tariq Cement</span>
+          </div>
+
+          <div className="login-header">
+            <span className="portal-chip">Staff &amp; Counter Portal</span>
+            <h2>Sign in to workspace</h2>
+            <p>Enter your assigned operator credentials to continue.</p>
+          </div>
+
+          {error && (
+            <div className="error-message">
+              {error}
+              {error.includes('admin portal') && (
+                <div style={{ marginTop: '8px' }}>
+                  <Link to="/portal-admin" style={{ color: '#b45309', fontWeight: 700, textDecoration: 'underline' }}>
+                    Go to Admin Portal Login →
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+
+          {isPendingApproval ? (
+            <div className="pending-approval-box" style={{ textAlign: 'center', padding: '12px 0' }}>
+              <div className="spinner-container">
+                <div className="premium-spinner" />
+              </div>
+              <h3 style={{ marginBottom: '10px', color: '#111827' }}>Waiting for Admin Approval</h3>
+              <p style={{ fontSize: '0.86rem', color: '#6b7280', marginBottom: '22px', lineHeight: '1.6' }}>
+                Your device details have been submitted. Once the administrator approves this device, sign in again with your password.
+              </p>
+              <button
+                onClick={() => {
+                  setIsPendingApproval(false);
+                  setPollEmail('');
+                  setError('');
+                }}
+                className="login-btn secondary-back"
+              >
+                Back to Sign In
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="login-form">
+              <div className="form-group">
+                <label>Email Address</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="operator@hajitariqcement.com"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Password</label>
+                <div className="password-input-wrapper">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="toggle-password-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    tabIndex="-1"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="form-options">
+                <label className="remember-me">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                  />
+                  Remember this browser
+                </label>
+                <Link to="/forgot" className="forgot-link">Forgot password?</Link>
+              </div>
+
+              <button type="submit" className="login-btn">
+                <span>Sign In</span>
+                <ArrowRight size={16} />
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

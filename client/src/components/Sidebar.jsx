@@ -1,114 +1,347 @@
-import React, { useContext } from 'react';
-import { NavLink } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
+import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import { NavLink, useLocation, useNavigate, Link } from 'react-router-dom';
+import {
+  LayoutDashboard,
   Building2,
   Store,
-  Package, 
-  Boxes, 
-  Users as UsersIcon, 
-  UserSquare2, 
-  Truck, 
-  Wallet, 
-  Banknote, 
-  LineChart,
+  Package,
+  Boxes,
+  Users as UsersIcon,
+  UserSquare2,
+  Truck,
+  Wallet,
+  Banknote,
   ShieldAlert,
   LogOut,
-  Home,
-  TrendingUp,
   MoreHorizontal,
   ShoppingCart,
-  X
+  Search,
+  Menu,
+  X,
+  Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronRight
 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import BrandLogo from './BrandLogo';
 import '../Styles/Sidebar.scss';
 
-const Sidebar = ({ isOpen, onClose }) => {
+const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse }) => {
   const { user, logout } = useContext(AuthContext);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const menuItems = [
-    { id: 'dashboard', name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={20} /> },
-    { id: 'wholesale', name: 'Wholesale Counter', path: '/wholesale', icon: <Building2 size={20} /> },
-    { id: 'retail1', name: 'Retail 1 Counter', path: '/retail1', icon: <Store size={20} /> },
-    // { id: 'retail2', name: 'Retail 2 Counter', path: '/retail2', icon: <Store size={20} /> },
-    // { id: 'retail3', name: 'Retail 3 Counter', path: '/retail3', icon: <Store size={20} /> },
-    { id: 'products', name: 'Product Catalog', path: '/products', icon: <Package size={20} /> },
-    { id: 'stock', name: 'Stock Inventory', path: '/stock', icon: <Boxes size={20} /> },
-    { id: 'billing', name: 'Billing POS', path: '/billing', icon: <ShoppingCart size={20} /> },
-    { id: 'customers', name: 'Customers CRM', path: '/customers', icon: <UsersIcon size={20} /> },
-    { id: 'suppliers', name: 'Suppliers/Factory', path: '/suppliers', icon: <UserSquare2 size={20} /> },
-    { id: 'transport', name: 'Transport Logistics', path: '/transport', icon: <Truck size={20} /> },
-    { id: 'expenses', name: 'Daily Expenses', path: '/expenses', icon: <Wallet size={20} /> },
-    { id: 'salary', name: 'Employee Salary', path: '/salary', icon: <Banknote size={20} /> },
-    // { id: 'labours', name: 'Labour Tracking', path: '/labours', icon: <UsersIcon size={20} /> },
-    // { id: 'profit', name: 'Profit & Loss', path: '/profit', icon: <LineChart size={20} /> },
-    // { id: 'rent', name: 'Rent Tracking', path: '/rent', icon: <Home size={20} /> },
-    // { id: 'investment', name: 'Investments', path: '/investment', icon: <TrendingUp size={20} /> },
-    { id: 'staff', name: 'Staff Ledger', path: '/staff', icon: <MoreHorizontal size={20} /> },
-    { id: 'accounts', name: 'Bank Accounts', path: '/accounts', icon: <Wallet size={20} /> },
-    { id: 'users', name: 'Admin Control', path: '/users', icon: <ShieldAlert size={20} /> }
-  ];
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState('');
+  const cmdInputRef = useRef(null);
 
-  // Filter menu items based on Permissions
-  const filteredMenuItems = menuItems.filter(item => {
-    // Hide Wholesale Counter and Retail 1 Counter from Admin sidebar
+  const navSections = useMemo(() => [
+    {
+      label: 'Workspace',
+      items: [
+        { id: 'dashboard', name: 'Overview', path: '/dashboard', icon: <LayoutDashboard size={17} /> },
+        { id: 'wholesale', name: 'Wholesale Counter', path: '/wholesale', icon: <Building2 size={17} /> },
+        { id: 'retail1', name: 'Retail 1 Counter', path: '/retail1', icon: <Store size={17} /> }
+        // { id: 'retail2', name: 'Retail 2 Counter', path: '/retail2', icon: <Store size={17} /> },
+        // { id: 'retail3', name: 'Retail 3 Counter', path: '/retail3', icon: <Store size={17} /> },
+      ]
+    },
+    {
+      label: 'Inventory & Sales',
+      items: [
+        { id: 'products', name: 'Product Catalog', path: '/products', icon: <Package size={17} /> },
+        { id: 'stock', name: 'Stock Inventory', path: '/stock', icon: <Boxes size={17} /> },
+        { id: 'billing', name: 'Billing POS', path: '/billing', icon: <ShoppingCart size={17} /> }
+      ]
+    },
+    {
+      label: 'Partners & Fleet',
+      items: [
+        { id: 'customers', name: 'Customers CRM', path: '/customers', icon: <UsersIcon size={17} /> },
+        { id: 'suppliers', name: 'Suppliers / Factory', path: '/suppliers', icon: <UserSquare2 size={17} /> },
+        { id: 'transport', name: 'Transport Fleet', path: '/transport', icon: <Truck size={17} /> }
+      ]
+    },
+    {
+      label: 'Finance & People',
+      items: [
+        { id: 'expenses', name: 'Daily Expenses', path: '/expenses', icon: <Wallet size={17} /> },
+        { id: 'salary', name: 'Employee Salary', path: '/salary', icon: <Banknote size={17} /> },
+        // { id: 'labours', name: 'Labour Tracking', path: '/labours', icon: <UsersIcon size={17} /> },
+        // { id: 'profit', name: 'Profit & Loss', path: '/profit', icon: <LineChart size={17} /> },
+        // { id: 'rent', name: 'Rent Tracking', path: '/rent', icon: <Home size={17} /> },
+        // { id: 'investment', name: 'Investments', path: '/investment', icon: <TrendingUp size={17} /> },
+        { id: 'staff', name: 'Staff Ledger', path: '/staff', icon: <MoreHorizontal size={17} /> },
+        { id: 'accounts', name: 'Bank Accounts', path: '/accounts', icon: <Wallet size={17} /> }
+      ]
+    },
+    {
+      label: 'Administration',
+      items: [
+        { id: 'users', name: 'Admin Control', path: '/users', icon: <ShieldAlert size={17} /> }
+      ]
+    }
+  ], []);
+
+  const canSeeNav = (item) => {
     if (user?.role === 'admin') {
       return item.id !== 'wholesale' && item.id !== 'retail1';
     }
-
-    // Dashboard is always visible for everyone
     if (item.id === 'dashboard') return true;
-
-    // For everyone else, strictly follow the permissions array
     return user?.permissions?.includes(item.id);
-  });
+  };
+
+  const visibleSections = useMemo(() => {
+    return navSections
+      .map(section => ({
+        ...section,
+        items: section.items.filter(canSeeNav)
+      }))
+      .filter(section => section.items.length > 0);
+  }, [navSections, user]);
+
+  const allFlatItems = useMemo(() => {
+    const list = [];
+    navSections.forEach(sec => {
+      sec.items.forEach(item => {
+        const permitted = user?.role === 'admin' || item.id === 'dashboard' || user?.permissions?.includes(item.id);
+        if (permitted) list.push({ ...item, group: sec.label });
+      });
+    });
+    return list;
+  }, [navSections, user]);
+
+  const commandItems = useMemo(() => {
+    if (!cmdQuery.trim()) return allFlatItems;
+    const q = cmdQuery.toLowerCase().trim();
+    return allFlatItems.filter(
+      item => item.name.toLowerCase().includes(q) || item.group.toLowerCase().includes(q)
+    );
+  }, [allFlatItems, cmdQuery]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen(prev => !prev);
+      } else if (e.key === 'Escape' && cmdOpen) {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cmdOpen]);
+
+  useEffect(() => {
+    if (cmdOpen) {
+      setCmdQuery('');
+      setTimeout(() => cmdInputRef.current?.focus(), 40);
+    }
+  }, [cmdOpen]);
+
+  const currentPageMeta = useMemo(() => {
+    const found = allFlatItems.find(item => location.pathname === item.path);
+    if (found) return { title: found.name, group: found.group };
+    if (location.pathname === '/other-expenses') return { title: 'Misc Expenses', group: 'Finance & People' };
+    return { title: 'Overview', group: 'Workspace' };
+  }, [allFlatItems, location.pathname]);
+
+  const userInitials = useMemo(() => {
+    if (!user?.name) return 'HT';
+    return user.name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(part => part[0].toUpperCase())
+      .join('');
+  }, [user?.name]);
+
+  const canBill = user?.role === 'admin' || user?.permissions?.includes('billing');
+
+  const handleJump = (path) => {
+    setCmdOpen(false);
+    navigate(path);
+  };
 
   return (
-    <div className={`sidebar ${isOpen ? 'open' : ''}`}>
-      <div className="sidebar-header">
-        <div className="brand-header-row">
-          <div className="brand-logo">
-             <BrandLogo size={40} />
-             <h2>Haji Tariq</h2>
-          </div>
-          <button className="sidebar-close-btn" onClick={onClose}>
-            <X size={20} />
+    <>
+      {/* Sleek Light-Rail Left Workspace Navigation (Stripe / Mercury Style) */}
+      <aside className={`exec-rail no-print ${collapsed ? 'collapsed' : ''} ${isOpen ? 'open' : ''}`}>
+        <div className="rail-header">
+          <NavLink to="/dashboard" className="rail-brand" onClick={onClose}>
+            <BrandLogo size={32} />
+            {!collapsed && (
+              <div className="rail-brand-copy">
+                <span className="rb-title">Haji Tariq</span>
+                <span className="rb-sub">Cement ERP</span>
+              </div>
+            )}
+          </NavLink>
+
+          <button
+            type="button"
+            className="rail-collapse-btn"
+            onClick={onToggleCollapse}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          </button>
+
+          <button
+            type="button"
+            className="rail-mobile-close"
+            onClick={onClose}
+            aria-label="Close navigation"
+          >
+            <X size={18} />
           </button>
         </div>
-        <p className="brand-sub">Cement ERP</p>
-        
-        {user && (
-          <div className="user-badge">
-            <div className="user-info">
-              <span className="user-name">{user.name}</span>
-              <span className="user-role">{user.role === 'admin' ? 'System Administrator' : `${user.module_type} Operator`}</span>
+
+        {/* Grouped Enterprise Sections */}
+        <nav className="rail-nav" aria-label="Main navigation">
+          {visibleSections.map((section) => (
+            <div key={section.label} className="rail-section">
+              {!collapsed && <div className="rail-section-label">{section.label}</div>}
+              <div className="rail-section-list">
+                {section.items.map((item) => (
+                  <NavLink
+                    key={item.id}
+                    to={item.path}
+                    className={({ isActive }) => `rail-item ${isActive ? 'active' : ''}`}
+                    onClick={onClose}
+                    title={collapsed ? item.name : undefined}
+                  >
+                    <span className="rail-item-icon">{item.icon}</span>
+                    {!collapsed && <span className="rail-item-text">{item.name}</span>}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* Compact Account Footer */}
+        <div className="rail-footer">
+          {user && !collapsed && (
+            <div className="rail-user-card">
+              <div className="rail-avatar">{userInitials}</div>
+              <div className="rail-user-info">
+                <span className="ru-name">{user.name}</span>
+                <span className="ru-role">
+                  {user.role === 'admin' ? 'Administrator' : `${user.module_type} Desk`}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="rail-logout-btn"
+            onClick={() => {
+              logout();
+              onClose?.();
+            }}
+            title="Sign Out"
+          >
+            <LogOut size={15} />
+            {!collapsed && <span>Sign Out</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* Clean Sticky Top App Header (Mercury / Linear Style) */}
+      <header className={`exec-topbar no-print ${collapsed ? 'rail-collapsed' : ''}`}>
+        <div className="topbar-left">
+          <button
+            type="button"
+            className="topbar-mobile-toggle"
+            onClick={onOpenMobile}
+            aria-label="Open menu"
+          >
+            <Menu size={19} />
+          </button>
+
+          <div className="topbar-breadcrumbs">
+            <span className="bc-group">{currentPageMeta.group}</span>
+            <ChevronRight size={14} className="bc-chevron" />
+            <span className="bc-title">{currentPageMeta.title}</span>
+          </div>
+        </div>
+
+        <div className="topbar-center">
+          <button
+            type="button"
+            className="topbar-search-btn"
+            onClick={() => setCmdOpen(true)}
+          >
+            <Search size={14} className="search-ic" />
+            <span>Search modules, counters, ledgers...</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+        </div>
+
+        <div className="topbar-right">
+          <span className="topbar-live-badge">
+            <span className="live-dot" />
+            Online
+          </span>
+
+          {canBill && (
+            <Link to="/billing" className="topbar-cta-btn">
+              <Plus size={14} />
+              <span>New Bill</span>
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {/* Quick Command Palette Modal (Ctrl+K) */}
+      {cmdOpen && (
+        <div className="cmd-palette-overlay no-print" onClick={() => setCmdOpen(false)}>
+          <div className="cmd-palette" onClick={(e) => e.stopPropagation()}>
+            <div className="cmd-input-row">
+              <Search size={16} />
+              <input
+                ref={cmdInputRef}
+                type="text"
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Jump to module, counter, or ledger..."
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && commandItems.length > 0) {
+                    handleJump(commandItems[0].path);
+                  }
+                }}
+              />
+              <button type="button" className="cmd-esc" onClick={() => setCmdOpen(false)}>
+                ESC
+              </button>
+            </div>
+            <div className="cmd-results">
+              {commandItems.length === 0 ? (
+                <div className="cmd-empty">No matching module found.</div>
+              ) : (
+                commandItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`cmd-item ${location.pathname === item.path ? 'is-current' : ''}`}
+                    onClick={() => handleJump(item.path)}
+                  >
+                    <div className="cmd-item-left">
+                      <span className="cmd-item-icon">{item.icon}</span>
+                      <span className="cmd-item-name">{item.name}</span>
+                    </div>
+                    <span className="cmd-item-group">{item.group}</span>
+                  </button>
+                ))
+              )}
             </div>
           </div>
-        )}
-      </div>
-
-      <nav className="sidebar-nav">
-        {filteredMenuItems.map((item, idx) => (
-          <NavLink 
-            key={idx} 
-            to={item.path} 
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            onClick={onClose}
-          >
-            <div className="nav-icon">{item.icon}</div>
-            <span>{item.name}</span>
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="sidebar-footer">
-        <button className="logout-btn" onClick={() => { logout(); onClose(); }}>
-          <LogOut size={20} />
-          <span>Exit System</span>
-        </button>
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 };
 

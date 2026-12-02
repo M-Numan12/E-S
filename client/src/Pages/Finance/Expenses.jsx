@@ -469,15 +469,15 @@ export default function Expenses({ type }) {
                  className={`tab-btn ${dateFilter === d ? 'active' : ''}`} 
                  onClick={() => setDateFilter(d)}
                  style={{
-                   padding: '6px 16px',
-                   borderRadius: '8px',
-                   fontSize: '0.85rem',
-                   fontWeight: 700,
-                   background: dateFilter === d ? '#3b82f6' : 'transparent',
-                   color: dateFilter === d ? 'white' : '#64748b',
+                   padding: '6px 14px',
+                   borderRadius: '7px',
+                   fontSize: '0.8rem',
+                   fontWeight: 600,
+                   background: dateFilter === d ? '#111827' : 'transparent',
+                   color: dateFilter === d ? '#ffffff' : '#6b7280',
                    border: 'none',
                    cursor: 'pointer',
-                   transition: 'all 0.2s'
+                   transition: 'all 0.15s'
                  }}
                >
                  {d}
@@ -860,7 +860,7 @@ export default function Expenses({ type }) {
                   <select 
                     value={payForm.bank} 
                     onChange={(e) => setPayForm({...payForm, bank: e.target.value})} 
-                    style={{width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', outline: 'none', background: '#f0f9ff', borderColor: '#3b82f6'}}
+                    style={{width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #d97706', outline: 'none', background: '#fffbeb'}}
                     required
                   >
                     <option value="">-- Choose Account --</option>

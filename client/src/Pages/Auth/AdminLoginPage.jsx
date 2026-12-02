@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../services/api';
 import { getDeviceId } from '../../services/deviceIdentity';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, ShieldAlert, Lock, Activity, ArrowRight } from 'lucide-react';
 import BrandLogo from '../../components/BrandLogo';
 import '../../Styles/LoginPage.scss';
 
@@ -65,7 +65,6 @@ const AdminLoginPage = () => {
     setError('');
     const coords = await getCoordinates();
     try {
-      // Call login with isAdminLogin = true and coords
       await login(email, password, rememberMe, true, coords);
       navigate('/dashboard');
     } catch (err) {
@@ -80,109 +79,155 @@ const AdminLoginPage = () => {
   };
 
   return (
-    <div className="login-container admin-theme">
-      <div className="login-box">
-        <div className="login-header">
-          <div className="logo-icon admin-logo brand-logo-wrap">
-            <BrandLogo size={74} variant="admin" />
+    <div className="login-container split-exec admin-theme">
+      {/* Left Executive Admin Showcase */}
+      <div className="auth-showcase admin-showcase">
+        <div className="showcase-top">
+          <BrandLogo size={42} variant="admin" />
+          <div className="showcase-brand-copy">
+            <span className="sb-name">Haji Tariq Cement</span>
+            <span className="sb-tag">Executive Control</span>
           </div>
-          <h2>Haji Tariq Cement</h2>
-          <p>Secure Administrative Portal. Enter credentials below.</p>
         </div>
 
-        {error && (
-          <div className="error-message">
-            {error}
-            {(error.includes('admin portal') || error.includes('Regular users')) && (
-              <div style={{ marginTop: '8px' }}>
-                <Link to="/login" style={{ color: '#fbbf24', fontWeight: 700, textDecoration: 'underline' }}>
-                  Go to Staff / Counter Login →
-                </Link>
-              </div>
-            )}
-          </div>
-        )}
+        <div className="showcase-body">
+          <span className="showcase-kicker admin-kicker">Restricted Console</span>
+          <h1>Master administrative oversight &amp; security governance.</h1>
+          <p>
+            Authorize counter devices, audit cash &amp; bank accounts, oversee payroll, and control enterprise permissions across all active branches.
+          </p>
 
-        {isPendingApproval ? (
-          <div className="pending-approval-box" style={{ textAlign: 'center', padding: '10px 0' }}>
-            <div className="spinner-container">
-              <div className="premium-spinner" />
-            </div>
-            <h3 style={{ marginBottom: '10px', color: '#f8fafc' }}>Waiting for Admin Approval</h3>
-            <p style={{ fontSize: '0.88rem', color: '#94a3b8', marginBottom: '25px', lineHeight: '1.6' }}>
-              Your device details have been submitted. Once the administrator approves this device, please sign in again with your password.
-            </p>
-            <button 
-              onClick={() => {
-                setIsPendingApproval(false);
-                setPollEmail('');
-                setError('');
-              }} 
-              className="login-btn admin-btn" 
-              style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1' }}
-            >
-              Go Back
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="login-form">
-            <div className="form-group">
-              <label>Admin Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter admin email"
-                required
-              />
-            </div>
-            <div className="form-group">
-              <label>Password</label>
-              <div className="password-input-wrapper" style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%' }}>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  style={{ width: '100%', paddingRight: '40px' }}
-                />
-                <button
-                  type="button"
-                  className="toggle-password-btn"
-                  onClick={() => setShowPassword(!showPassword)}
-                  tabIndex="-1"
-                  style={{
-                    position: 'absolute',
-                    right: '10px',
-                    background: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: showPassword ? '#fbbf24' : '#b8a898',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '6px',
-                    zIndex: 10
-                  }}
-                >
-                  {showPassword ? <EyeOff size={20} color="#fbbf24" /> : <Eye size={20} color="#b8a898" />}
-                </button>
+          <div className="showcase-specs">
+            <div className="spec-row">
+              <div className="spec-icon"><ShieldAlert size={16} /></div>
+              <div>
+                <strong>Role &amp; Device Authorization</strong>
+                <span>Approve or revoke operator hardware sessions in real time</span>
               </div>
             </div>
-            <div className="form-options">
-              <label className="remember-me">
-                <input 
-                  type="checkbox" 
-                  checked={rememberMe} 
-                  onChange={(e) => setRememberMe(e.target.checked)} 
-                /> Remember me
-              </label>
-              <Link to="/forgot" className="forgot-link">Forgot Password?</Link>
+            <div className="spec-row">
+              <div className="spec-icon"><Activity size={16} /></div>
+              <div>
+                <strong>Centralized Ledger Visibility</strong>
+                <span>Cross-counter stock, daily expenses, and vendor balances</span>
+              </div>
             </div>
-            <button type="submit" className="login-btn admin-btn">Access Dashboard</button>
-          </form>
-        )}
+            <div className="spec-row">
+              <div className="spec-icon"><Lock size={16} /></div>
+              <div>
+                <strong>Encrypted Audit Trail</strong>
+                <span>Protected administrative access with instant email alerts</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="showcase-foot">
+          <span>© {new Date().getFullYear()} Haji Tariq Cement</span>
+          <span>Admin Authentication</span>
+        </div>
+      </div>
+
+      {/* Right Clean Admin Form Workspace */}
+      <div className="auth-form-stage">
+        <div className="login-box">
+          <div className="mobile-brand-bar">
+            <BrandLogo size={36} variant="admin" />
+            <span>Haji Tariq Cement · Admin</span>
+          </div>
+
+          <div className="login-header">
+            <span className="portal-chip admin-chip">Executive Admin Portal</span>
+            <h2>Administrator sign in</h2>
+            <p>Authenticate with master administrator credentials.</p>
+          </div>
+
+          {error && (
+            <div className="error-message">
+              {error}
+              {(error.includes('admin portal') || error.includes('Regular users')) && (
+                <div style={{ marginTop: '8px' }}>
+                  <Link to="/login" style={{ color: '#b45309', fontWeight: 700, textDecoration: 'underline' }}>
+                    Go to Staff / Counter Login →
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+
+          {isPendingApproval ? (
+            <div className="pending-approval-box" style={{ textAlign: 'center', padding: '12px 0' }}>
+              <div className="spinner-container">
+                <div className="premium-spinner" />
+              </div>
+              <h3 style={{ marginBottom: '10px', color: '#111827' }}>Waiting for Admin Approval</h3>
+              <p style={{ fontSize: '0.86rem', color: '#6b7280', marginBottom: '22px', lineHeight: '1.6' }}>
+                Your device details have been submitted. Once approved, sign in again with your password.
+              </p>
+              <button
+                onClick={() => {
+                  setIsPendingApproval(false);
+                  setPollEmail('');
+                  setError('');
+                }}
+                className="login-btn secondary-back"
+              >
+                Go Back
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="login-form">
+              <div className="form-group">
+                <label>Admin Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter admin email"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Password</label>
+                <div className="password-input-wrapper">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter administrator password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="toggle-password-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    tabIndex="-1"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="form-options">
+                <label className="remember-me">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                  />
+                  Keep session active
+                </label>
+                <Link to="/forgot" className="forgot-link">Forgot password?</Link>
+              </div>
+
+              <button type="submit" className="login-btn admin-btn">
+                <span>Access Command Center</span>
+                <ArrowRight size={16} />
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

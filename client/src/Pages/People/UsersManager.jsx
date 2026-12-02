@@ -305,7 +305,7 @@ export default function UsersManager() {
                       <td style={{ padding: '14px 16px', color: '#475569', fontSize: '13.5px', fontFamily: 'monospace' }}>{d.ip_address}</td>
                       <td style={{ padding: '14px 16px', color: '#0f172a', fontSize: '13.5px' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', background: '#fffbeb', color: '#92400e', border: '1px solid #fde68a', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                             📍 {d.location || 'Local / Unknown'}
                           </span>
                           {d.latitude && d.longitude && (
@@ -313,7 +313,7 @@ export default function UsersManager() {
                               href={`https://www.google.com/maps/search/?api=1&query=${d.latitude},${d.longitude}`} 
                               target="_blank" 
                               rel="noopener noreferrer" 
-                              style={{ color: '#2563eb', textDecoration: 'underline', fontSize: '11px', fontWeight: '600', marginLeft: '4px' }}
+                              style={{ color: '#b45309', textDecoration: 'underline', fontSize: '11px', fontWeight: '600', marginLeft: '4px' }}
                             >
                               Open in Maps 🗺️
                             </a>

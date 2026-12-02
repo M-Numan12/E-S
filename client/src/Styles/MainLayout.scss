@@ -1,84 +1,95 @@
-.main-layout {
+/* =========================================================
+   Haji Tariq Cement — Executive Shell Layout (Mercury / Stripe)
+   Light Collapsible Rail + Sticky Top Header + Clean Stage
+   ========================================================= */
+
+.main-layout.exec-shell {
   display: flex;
   min-height: 100vh;
-  background-color: #f3f4f6;
-
-  .mobile-header {
-    display: none;
-  }
+  background-color: #f8f9fb;
+  color: #0f172a;
 
   .sidebar-overlay {
     display: none;
   }
 
+  .main-stage {
+    flex: 1;
+    min-width: 0;
+    margin-left: 244px;
+    padding-top: 56px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: margin-left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &.rail-is-collapsed .main-stage {
+    margin-left: 72px;
+  }
+
   .content-area {
     flex: 1;
-    margin-left: 276px;
-    padding: 26px 30px;
-    overflow-y: auto;
-    transition: all 0.3s ease;
+    padding: 24px 32px 36px 32px;
+    width: 100%;
+
+    .workspace-frame {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+  }
+
+  .exec-footer {
+    border-top: 1px solid #e5e7eb;
+    background: #ffffff;
+    padding: 10px 32px;
+    font-size: 0.72rem;
+    color: #64748b;
+
+    .exec-footer-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-left,
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .footer-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .footer-sep {
+      color: #cbd5e1;
+    }
   }
 }
 
 @media (max-width: 991px) {
-  .main-layout {
-    flex-direction: column;
-
-    .mobile-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      height: 64px;
-      background: #141417;
-      border-bottom: 2px solid #d97706;
-      color: #ffffff;
-      padding: 0 20px;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      z-index: 999;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-
-      .menu-toggle {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        color: #ffffff;
-        cursor: pointer;
-        padding: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        transition: background 0.2s;
-
-        &:hover {
-          background: rgba(217, 119, 6, 0.22);
-        }
-      }
-
-      .mobile-brand {
-        font-family: 'Space Grotesk', sans-serif;
-        font-weight: 800;
-        font-size: 1.15rem;
-        letter-spacing: -0.02em;
-        color: #ffffff;
-      }
-    }
-
+  .main-layout.exec-shell {
     .sidebar-overlay {
       display: block;
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(9, 9, 11, 0.65);
-      backdrop-filter: blur(4px);
-      z-index: 1001;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 1090;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.22s ease;
 
       &.active {
         opacity: 1;
@@ -86,47 +97,18 @@
       }
     }
 
-    .sidebar {
-      transform: translateX(-100%);
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 1002;
-      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.35);
-
-      &.open {
-        transform: translateX(0);
-      }
-
-      .brand-header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-
-        .sidebar-close-btn {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          color: #a1a1aa;
-          border-radius: 8px;
-          width: 36px;
-          height: 36px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.2s;
-
-          &:hover {
-            background: rgba(217, 119, 6, 0.22);
-            color: #ffffff;
-          }
-        }
-      }
+    .main-stage,
+    &.rail-is-collapsed .main-stage {
+      margin-left: 0;
+      padding-top: 56px;
     }
 
     .content-area {
-      margin-left: 0;
-      margin-top: 64px;
-      padding: 16px;
+      padding: 16px 14px 28px 14px;
+    }
+
+    .exec-footer {
+      padding: 10px 14px;
     }
   }
 }
