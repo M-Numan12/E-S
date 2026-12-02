@@ -1866,8 +1866,8 @@ export default function Retail2Billing({ type }) {
             <p>For Any Query:</p>
             <p>0300-8485288 / 0304-4556294</p>
             <div className="dashed-line mt-10"></div>
-            <p className="terms" style={{ fontWeight: 'bold', fontSize: '11px', textTransform: 'uppercase', marginTop: '5px' }}>Thank you for coming</p>
-            <p className="terms" style={{ fontWeight: 'bold', fontSize: '11px', textTransform: 'uppercase' }}>have a good day sir</p>
+            <p className="terms" style={{ fontWeight: 'bold', fontSize: '11px', textTransform: 'uppercase', marginTop: '5px' }}>Thank you for your trust</p>
+            <p className="terms" style={{ fontWeight: 'bold', fontSize: '11px', textTransform: 'uppercase' }}>We appreciate your business</p>
             <div className="dashed-line"></div>
           </div>
         </div>

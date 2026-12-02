@@ -1780,8 +1780,8 @@ export default function Customers({ type }) {
                 <p style={{ margin: '2px 0' }}>For Any Query:</p>
                 <p style={{ margin: '2px 0', fontWeight: 'bold' }}>0300-8485288 / 0304-4556294</p>
                 <div style={{ borderTop: '1px dashed #000', margin: '8px 0' }}></div>
-                <p style={{ fontWeight: 'bold', fontSize: '10px', textTransform: 'uppercase', marginTop: '5px' }}>Thank you for coming</p>
-                <p style={{ fontWeight: 'bold', fontSize: '10px', textTransform: 'uppercase' }}>have a good day sir</p>
+                <p style={{ fontWeight: 'bold', fontSize: '10px', textTransform: 'uppercase', marginTop: '5px' }}>Thank you for your trust</p>
+                <p style={{ fontWeight: 'bold', fontSize: '10px', textTransform: 'uppercase' }}>We appreciate your business</p>
                 <div style={{ borderTop: '1px dashed #000', margin: '8px 0' }}></div>
               </div>
             </div>
