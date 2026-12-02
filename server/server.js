@@ -30,6 +30,14 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
+// Health check endpoint for Render
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', service: 'Haji Tariq Cement ERP API' });
+});
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
 // Define Routes
 app.use('/api/auth', require('./api/routes/authRoutes'));
 app.use('/api/users', require('./api/routes/userRoutes'));
