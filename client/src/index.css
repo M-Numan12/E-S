@@ -221,19 +221,25 @@ code {
   }
 
   /* Inline Print Targets Isolation:
-     If a receipt, return slip, print bill box, or ledger report is present inside #root, 
-     hide other page containers to avoid printing any background page sections.
-     Include .modal-overlay and .modal in the exclusion list so we don't hide the containers of these reports. */
-  body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .main-layout > *:not(.content-area) {
+     If a receipt, return slip, print bill box, or ledger report is present inside #root,
+     preserve the layout ancestor chain (.main-stage -> .content-area -> .workspace-frame)
+     while hiding unrelated sibling UI so receipts & ledgers print cleanly. */
+  body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .main-layout > *:not(.main-stage):not(.content-area) {
     display: none !important;
   }
-  body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .content-area > *:not(.module-page, .counter-hub-page, .admin-billing-wrapper) {
+  body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .main-stage > *:not(.content-area) {
+    display: none !important;
+  }
+  body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .content-area > *:not(.workspace-frame):not(.module-page):not(.counter-hub-page):not(.admin-billing-wrapper) {
+    display: none !important;
+  }
+  body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .workspace-frame > *:not(.module-page):not(.counter-hub-page):not(.admin-billing-wrapper) {
     display: none !important;
   }
   body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .admin-billing-wrapper > *:not(.admin-billing-content) {
     display: none !important;
   }
-  body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .module-page > *:not(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report, .modal-overlay, .modal) {
+  body:has(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report) .module-page > *:not(.thermal-receipt, #return-slip-print, .print-bill-box, .ledger-report, .modal-overlay, .modal, .receipt-preview-overlay) {
     display: none !important;
   }
 
