@@ -26,7 +26,7 @@ const emptyForm = {
 
 const CATEGORIES = {
   Office: ["Rent", "Electricity", "Staff Tea", "Stationery", "Internet", "Maintenance", "Other"],
-  House: ["MIAN HOUSE", "BEGUM KOT HOUSE", "KHOHKAR ROAD HOUSE", "FEE SABEELALLAH", "Grocery", "Personal Withdrawal", "Utility Bills", "Education", "Travel", "Other"]
+  House: ["FEE SABEELALLAH", "Grocery", "Personal Withdrawal", "Utility Bills", "Education", "Travel", "Other"]
 };
 
 export default function Expenses({ type }) {
@@ -262,17 +262,9 @@ export default function Expenses({ type }) {
         matchType = true;
       } else if (filterType === "Pending Only") {
         matchType = r.payment_type === 'Pending';
-      } else if (["MIAN HOUSE", "BEGUM KOT HOUSE", "KHOHKAR ROAD HOUSE", "FEE SABEELALLAH"].includes(filterType)) {
+      } else if (filterType === "FEE SABEELALLAH") {
         const cat = (r.category || "").toUpperCase().trim();
-        if (filterType === "MIAN HOUSE") {
-          matchType = r.expense_type === "House" && (cat === "MIAN HOUSE" || cat === "MAIN HOUSE");
-        } else if (filterType === "BEGUM KOT HOUSE") {
-          matchType = r.expense_type === "House" && (cat === "BEGUM KOT HOUSE" || cat === "KAM HOUSE");
-        } else if (filterType === "KHOHKAR ROAD HOUSE") {
-          matchType = r.expense_type === "House" && (cat === "KHOHKAR ROAD HOUSE" || cat === "KR HOUSE");
-        } else if (filterType === "FEE SABEELALLAH") {
-          matchType = r.expense_type === "House" && cat === "FEE SABEELALLAH";
-        }
+        matchType = r.expense_type === "House" && cat === "FEE SABEELALLAH";
       } else {
         matchType = r.expense_type === filterType;
       }
@@ -424,27 +416,7 @@ export default function Expenses({ type }) {
             <span className="value">Rs. {stats.houseTotal.toLocaleString()}</span>
           </div>
         </div>
-        <div className="pos-stat-card">
-          <div className="icon orange" style={{ background: '#fffbeb', color: '#d97706' }}><Home size={24} /></div>
-          <div className="info">
-            <span className="label">Mian House</span>
-            <span className="value">Rs. {stats.mainHouseTotal.toLocaleString()}</span>
-          </div>
-        </div>
-        <div className="pos-stat-card">
-          <div className="icon orange" style={{ background: '#fef3c7', color: '#b45309' }}><Home size={24} /></div>
-          <div className="info">
-            <span className="label">Begum Kot House</span>
-            <span className="value">Rs. {stats.begumKotHouseTotal.toLocaleString()}</span>
-          </div>
-        </div>
-        <div className="pos-stat-card">
-          <div className="icon orange" style={{ background: '#fffbeb', color: '#92400e' }}><Home size={24} /></div>
-          <div className="info">
-            <span className="label">Khohkar Road House</span>
-            <span className="value">Rs. {stats.khohkarRoadHouseTotal.toLocaleString()}</span>
-          </div>
-        </div>
+        {/* Removed legacy house cards: Mian House, Begum Kot House, Khohkar Road House */}
         <div className="pos-stat-card">
           <div className="icon green" style={{ background: '#f0fdf4', color: '#16a34a' }}><Wallet size={24} /></div>
           <div className="info">
@@ -532,7 +504,7 @@ export default function Expenses({ type }) {
         </div>
         
         <div className="filter-group">
-           {["All", "Pending Only", "Supplier Vehicle", "Personal Vehicle", "Office", "House", "MIAN HOUSE", "BEGUM KOT HOUSE", "KHOHKAR ROAD HOUSE", "FEE SABEELALLAH", "Galla Closeout", "Admin Payment"].map(t => (
+           {["All", "Pending Only", "Supplier Vehicle", "Personal Vehicle", "Office", "House", "FEE SABEELALLAH", "Galla Closeout", "Admin Payment"].map(t => (
              <button key={t} className={`tab-btn ${filterType === t ? 'active' : ''}`} onClick={() => setFilterType(t)}>{t}</button>
            ))}
         </div>
@@ -713,7 +685,6 @@ export default function Expenses({ type }) {
                       <option value="Office">Office Expense</option>
                       <option value="House">House Expense</option>
                       <option value="Personal Vehicle">Personal Vehicle</option>
-                      <option value="Supplier Vehicle">Supplier Vehicle</option>
                       <option value="Supplier Vehicle">Supplier Vehicle</option>
                     </select>
                   </div>

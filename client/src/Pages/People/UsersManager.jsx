@@ -16,7 +16,7 @@ const availableModules = [
   { id: 'transport', label: 'Transport' },
   { id: 'expenses', label: 'Expenses' },
   { id: 'salary', label: 'Salary' },
-  { id: 'profit', label: 'Profit' },
+  // { id: 'profit', label: 'Profit' },
   { id: 'accounts', label: 'Accounts' },
   // { id: 'rent', label: 'Rent' },
   // { id: 'investment', label: 'Investment' },
