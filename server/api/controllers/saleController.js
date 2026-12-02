@@ -352,7 +352,7 @@ exports.receivePayment = async (req, res) => {
       `-----------------------------------------\n\n` +
       `THANK YOU FOR YOURS KINDNESS ❤️`;
 
-    const adminPhone = (process.env.ADMIN_PHONE || '923259773697').trim();
+    const adminPhone = (process.env.ADMIN_PHONE || '923259773687').trim();
     const adminMessage = `🚨 *ADMIN COPY: PAYMENT RECEIPT*\n\n${paymentMessage}`;
     (async () => {
       if (custPhone) await sendWhatsAppMessage(custPhone, paymentMessage);

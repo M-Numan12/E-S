@@ -385,7 +385,7 @@ async function sendWhatsAppDocument(to, base64Data, filename = 'Ledger.pdf') {
  * Formats and triggers billing receipts for both the Customer and Admin
  */
 async function sendWhatsAppBill(sale, items) {
-  const adminPhone = (process.env.ADMIN_PHONE || '923259773697').trim();
+  const adminPhone = (process.env.ADMIN_PHONE || '923259773687').trim();
   const isWholesale = !sale.sale_type || String(sale.sale_type).toLowerCase() === 'wholesale';
 
   // Format Date and Time (Pakistan Standard Time)
