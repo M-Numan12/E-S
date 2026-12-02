@@ -943,7 +943,7 @@ exports.sendCustomDocument = async (req, res) => {
       try { fs.unlinkSync(tempFilePath); } catch (e) { }
     }, 10 * 60 * 1000);
 
-    const backendUrl = process.env.BACKEND_URL || 'https://erp-backend-3rf8.onrender.com';
+    const backendUrl = (process.env.BACKEND_URL || 'https://e-s-gsag.onrender.com').replace(/\/$/, '');
     const fileUrl = `${backendUrl}/temp/${uniqueName}`;
 
     return res.json({ success: true, fileUrl });

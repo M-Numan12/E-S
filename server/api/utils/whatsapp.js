@@ -1,6 +1,12 @@
 const axios = require('axios');
 const https = require('https');
 const querystring = require('querystring');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const DEFAULT_BACKEND_URL = 'https://e-s-gsag.onrender.com';
+const WASENDER_ENDPOINT = 'https://www.wasenderapi.com/api/send-message';
 
 /**
  * Sanitizes a phone number for WhatsApp (specifically handles Pakistani numbers robustly).
@@ -84,12 +90,13 @@ function extractWhatsAppPhones(phoneStr) {
  * Automatically handles multiple recipient phone numbers.
  */
 async function sendWhatsAppMessage(to, body) {
+  const wasenderKey = (process.env.WASENDER_API_KEY || '').trim();
   const twilioSid = process.env.TWILIO_ACCOUNT_SID;
   const twilioToken = process.env.TWILIO_AUTH_TOKEN;
-  const twilioFrom = process.env.TWILIO_FROM || 'whatsapp:+14155238886'; // Twilio's official shared sandbox number
+  const twilioFrom = process.env.TWILIO_FROM || 'whatsapp:+14155238886';
 
-  const apiUrl = process.env.WHATSAPP_API_URL || 'https://api.ultramsg.com/instance174172/messages/chat';
-  const token = process.env.WHATSAPP_TOKEN || '4722xwbvpu3mdq18';
+  const apiUrl = (process.env.WHATSAPP_API_URL || '').trim();
+  const token = (process.env.WHATSAPP_TOKEN || '').trim();
 
   const cleanPhones = extractWhatsAppPhones(to);
   if (cleanPhones.length === 0) {
@@ -99,7 +106,33 @@ async function sendWhatsAppMessage(to, body) {
 
   // Loop and send to each valid recipient phone number
   for (const cleanPhone of cleanPhones) {
-    // OPTION A: Twilio (No personal phone needed, sends from Twilio's system number)
+    // OPTION 1: WaSenderAPI (Budget-friendly ~$6/mo unlimited messages & PDFs)
+    if (wasenderKey || apiUrl.includes('wasenderapi')) {
+      try {
+        const key = wasenderKey || token;
+        const endpoint = apiUrl.includes('wasenderapi') ? apiUrl : WASENDER_ENDPOINT;
+        await axios.post(
+          endpoint,
+          {
+            to: `+${cleanPhone}`,
+            text: body
+          },
+          {
+            headers: {
+              'Authorization': `Bearer ${key}`,
+              'Content-Type': 'application/json'
+            },
+            timeout: 15000
+          }
+        );
+        console.log(`✅ WaSenderAPI WhatsApp sent successfully to +${cleanPhone}`);
+      } catch (err) {
+        console.error(`❌ WaSenderAPI WhatsApp failed to +${cleanPhone}:`, err.response?.data || err.message);
+      }
+      continue;
+    }
+
+    // OPTION 2: Twilio
     if (twilioSid && twilioToken) {
       try {
         const formattedTo = `whatsapp:+${cleanPhone}`;
@@ -127,9 +160,9 @@ async function sendWhatsAppMessage(to, body) {
       continue;
     }
 
-    // OPTION B: Scanned Gateways (UltraMsg / Green-API)
+    // OPTION 3: Other Gateways (UltraMsg / Green-API)
     if (!apiUrl) {
-      console.log(`[WhatsApp Logger] Message to ${cleanPhone}:\n${body}\n(Set TWILIO or WHATSAPP credentials in Render to send live)`);
+      console.log(`[WhatsApp Logger] Message to ${cleanPhone}:\n${body}\n(Set WASENDER_API_KEY in Render to send live WhatsApp messages)`);
       continue;
     }
 
@@ -160,17 +193,74 @@ async function sendWhatsAppMessage(to, body) {
 }
 
 /**
- * Sends a PDF/Document via WhatsApp scan gateways (like UltraMsg) using base64.
+ * Sends a PDF/Document via WaSenderAPI (preferred) or UltraMsg gateway.
  * Automatically handles multiple recipient phone numbers.
  */
 async function sendWhatsAppDocument(to, base64Data, filename = 'Ledger.pdf') {
-  const instanceUrl = process.env.WHATSAPP_API_URL || 'https://api.ultramsg.com/instance174172/messages/chat';
-  const token = process.env.WHATSAPP_TOKEN || '4722xwbvpu3mdq18';
+  const wasenderKey = (process.env.WASENDER_API_KEY || '').trim();
+  const instanceUrl = (process.env.WHATSAPP_API_URL || '').trim();
+  const token = (process.env.WHATSAPP_TOKEN || '').trim();
 
   const cleanPhones = extractWhatsAppPhones(to);
   if (cleanPhones.length === 0) {
     console.log(`❌ Invalid or empty recipient phone number provided for WhatsApp Document: "${to}"`);
     return;
+  }
+
+  // OPTION 1: WaSenderAPI document delivery via public temp URL
+  if (wasenderKey || instanceUrl.includes('wasenderapi')) {
+    const key = wasenderKey || token;
+    const endpoint = instanceUrl.includes('wasenderapi') ? instanceUrl : WASENDER_ENDPOINT;
+    let documentUrl = base64Data;
+
+    if (!/^https?:\/\//i.test(String(base64Data || ''))) {
+      const rawBase64 = String(base64Data || '').includes(',') ? String(base64Data).split(',')[1] : String(base64Data || '');
+      const uniqueName = `doc_${crypto.randomBytes(8).toString('hex')}.pdf`;
+      const tempDir = path.join(__dirname, '..', '..', 'public', 'temp');
+      if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
+      const tempFilePath = path.join(tempDir, uniqueName);
+      fs.writeFileSync(tempFilePath, Buffer.from(rawBase64, 'base64'));
+      setTimeout(() => {
+        try { fs.unlinkSync(tempFilePath); } catch (e) {}
+      }, 10 * 60 * 1000);
+      const backendUrl = (process.env.BACKEND_URL || DEFAULT_BACKEND_URL).replace(/\/$/, '');
+      documentUrl = `${backendUrl}/temp/${uniqueName}`;
+    }
+
+    const results = [];
+    for (const cleanPhone of cleanPhones) {
+      try {
+        const res = await axios.post(
+          endpoint,
+          {
+            to: `+${cleanPhone}`,
+            text: `Haji Tariq Cement — ${filename}`,
+            documentUrl,
+            fileName: filename
+          },
+          {
+            headers: {
+              'Authorization': `Bearer ${key}`,
+              'Content-Type': 'application/json'
+            },
+            timeout: 20000
+          }
+        );
+        console.log(`✅ WaSenderAPI PDF sent to +${cleanPhone}`);
+        results.push(res.data);
+      } catch (err) {
+        console.error(`❌ WaSenderAPI PDF failed to +${cleanPhone}:`, err.response?.data || err.message);
+      }
+    }
+
+    if (results.length === 0) {
+      throw new Error('Failed to send WhatsApp document via WaSenderAPI.');
+    }
+    return results[0];
+  }
+
+  if (!instanceUrl || !token) {
+    throw new Error('WhatsApp gateway is not configured (set WASENDER_API_KEY in Render).');
   }
 
   // Ensure document has the correct data URI prefix for UltraMsg
@@ -253,7 +343,7 @@ async function sendWhatsAppDocument(to, base64Data, filename = 'Ledger.pdf') {
  * Formats and triggers billing receipts for both the Customer and Admin
  */
 async function sendWhatsAppBill(sale, items) {
-  const adminPhone = process.env.ADMIN_PHONE || '923214294301'; // Default fallback admin phone
+  const adminPhone = (process.env.ADMIN_PHONE || '923259773697').trim();
   const isWholesale = !sale.sale_type || String(sale.sale_type).toLowerCase() === 'wholesale';
 
   // Format Date and Time (Pakistan Standard Time)
