@@ -1772,29 +1772,13 @@ export default function Accounts() {
           <div className="thermal-receipt" style={{ padding: '0 10px', color: '#000', fontFamily: 'monospace' }}>
             <div style={{ textAlign: 'center', marginBottom: '10px' }}>
               <h2 style={{ margin: '0', fontSize: '22px' }}>HAJI TARIQ CEMENT</h2>
-              {selectedBill?.sale_type === 'Retail 2' || selectedBill?.module_type === 'Retail 2' ? (
-                <>
-                  <h3 style={{ margin: '2px 0', fontSize: '14px', fontWeight: 'normal' }}>RETAIL 2</h3>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Waqar Butt: 0311-4105840</p>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Mhd Aiss: 0335-1430216</p>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Saifullah: 0333-4714628</p>
-                  <p style={{ margin: '4px 0 0 0', fontSize: '11px', lineHeight: '1.3' }}>
-                    Ada Treadywali Stop Main Jaranwala Road,<br />
-                    District Sheikupura.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h3 style={{ margin: '2px 0', fontSize: '14px', fontWeight: 'normal' }}>CEMENT DEALER</h3>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Tariq Mehmood: 0300-4269347</p>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Mian Shehroz: 0335-4294300</p>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Ziaullah: 0322-4295106</p>
-                  <p style={{ margin: '4px 0 0 0', fontSize: '11px', lineHeight: '1.3' }}>
-                    12-KM Main Lahore Sheikhupura Road,<br />
-                    Ada Kot Abdul Malik.
-                  </p>
-                </>
-              )}
+              <h3 style={{ margin: '2px 0', fontSize: '14px', fontWeight: 'normal' }}>CEMENT DEALER</h3>
+              <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Tariq Mehmood: 0300-8485288</p>
+              <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Adeel: 0304-4556294</p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '11px', lineHeight: '1.3' }}>
+                Lahore - Sheikhupura - Faisalabad Rd,<br />
+                Kot Abdul Malik, 39250
+              </p>
             </div>
 
             {selectedBill && (selectedBill.net_amount !== undefined || Array.isArray(selectedBill.items)) ? (

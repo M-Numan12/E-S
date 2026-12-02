@@ -403,7 +403,7 @@ exports.undoPayment = async (req, res) => {
       `THANK YOU FOR YOURS KINDNESS ❤️`;
 
     if (custPhone) await sendWhatsAppMessage(custPhone, message);
-    const adminPhone = process.env.ADMIN_PHONE || '923214294301';
+    const adminPhone = process.env.ADMIN_PHONE || '923259773687';
     const adminMsg = `🚨 *ADMIN COPY: PAYMENT REVERSED*\n\n${message}`;
     await sendWhatsAppMessage(adminPhone, adminMsg);
 

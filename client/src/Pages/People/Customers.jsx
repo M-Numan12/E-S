@@ -1086,35 +1086,16 @@ export default function Customers({ type }) {
               {/* Print Only Ledger Report */}
               <div ref={ledgerReportRef} className="ledger-report print-only" style={{ padding: '20px', color: 'black' }}>
                 <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
-                  {activeTab === 'Retail 2' ? (
-                    <>
-                      <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
-                      <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>RETAIL 2</h3>
-                      <div style={{ fontSize: '12px', margin: '5px 0' }}>
-                        <p style={{ margin: '2px 0' }}>Waqar Butt: 0311-4105840</p>
-                        <p style={{ margin: '2px 0' }}>Mhd Aiss: 0335-1430216</p>
-                        <p style={{ margin: '2px 0' }}>Saifullah: 0333-4714628</p>
-                      </div>
-                      <p style={{ fontSize: '11px', margin: '5px 0' }}>
-                        Ada Treadywali Stop Main Jaranwala Road,<br />
-                        District Sheikupura.
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
-                      <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h3>
-                      <div style={{ fontSize: '12px', margin: '5px 0' }}>
-                        <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-4269347</p>
-                        <p style={{ margin: '2px 0' }}>Mian Shehroz: 0335-4294300</p>
-                        <p style={{ margin: '2px 0' }}>Ziaullah: 0322-4295106</p>
-                      </div>
-                      <p style={{ fontSize: '11px', margin: '5px 0' }}>
-                        12-KM Main Lahore Sheikhupura Road,<br />
-                        Ada Kot Abdul Malik.
-                      </p>
-                    </>
-                  )}
+                  <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
+                  <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h3>
+                  <div style={{ fontSize: '12px', margin: '5px 0' }}>
+                    <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-8485288</p>
+                    <p style={{ margin: '2px 0' }}>Adeel: 0304-4556294</p>
+                  </div>
+                  <p style={{ fontSize: '11px', margin: '5px 0' }}>
+                    Lahore - Sheikhupura - Faisalabad Rd,<br />
+                    Kot Abdul Malik, 39250
+                  </p>
                   <p style={{ margin: '10px 0 5px 0', borderTop: '1px dashed #cbd5e1', paddingTop: '5px' }}>Customer Financial Ledger Report</p>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '15px', fontSize: '14px' }}>
                     <span><strong>Customer:</strong> {selectedCustomer.name}</span>
@@ -1719,33 +1700,15 @@ export default function Customers({ type }) {
             <div className="print-bill-box" style={{ background: 'white', padding: '0', width: '100%', color: 'black', fontFamily: 'monospace' }}>
               <div style={{ textAlign: 'center' }}>
                 <h2>HAJI TARIQ CEMENT</h2>
-                {activeTab === 'Retail 2' ? (
-                  <>
-                    <h3 style={{ fontSize: '14px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>RETAIL 2</h3>
-                    <div style={{ fontSize: '11px', margin: '5px 0' }}>
-                      <p style={{ margin: '2px 0' }}>Waqar Butt: 0311-4105840</p>
-                      <p style={{ margin: '2px 0' }}>Mhd Aiss: 0335-1430216</p>
-                      <p style={{ margin: '2px 0' }}>Saifullah: 0333-4714628</p>
-                    </div>
-                    <p style={{ fontSize: '10px', margin: '5px 0' }}>
-                      Ada Treadywali Stop Main Jaranwala Road,<br />
-                      District Sheikupura.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <h3 style={{ fontSize: '14px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h3>
-                    <div style={{ fontSize: '11px', margin: '5px 0' }}>
-                      <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-4269347</p>
-                      <p style={{ margin: '2px 0' }}>Mian Shehroz: 0335-4294300</p>
-                      <p style={{ margin: '2px 0' }}>Ziaullah: 0322-4295106</p>
-                    </div>
-                    <p style={{ fontSize: '10px', margin: '5px 0' }}>
-                      12-KM Main Lahore Sheikhupura Road,<br />
-                      Ada Kot Abdul Malik.
-                    </p>
-                  </>
-                )}
+                <h3 style={{ fontSize: '14px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h3>
+                <div style={{ fontSize: '11px', margin: '5px 0' }}>
+                  <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-8485288</p>
+                  <p style={{ margin: '2px 0' }}>Adeel: 0304-4556294</p>
+                </div>
+                <p style={{ fontSize: '10px', margin: '5px 0' }}>
+                  Lahore - Sheikhupura - Faisalabad Rd,<br />
+                  Kot Abdul Malik, 39250
+                </p>
               </div>
 
               <div style={{ borderTop: '1.5px dashed #000', margin: '8px 0' }}></div>
@@ -1815,7 +1778,7 @@ export default function Customers({ type }) {
 
               <div style={{ textAlign: 'center', marginTop: '10px', fontSize: '11px' }}>
                 <p style={{ margin: '2px 0' }}>For Any Query:</p>
-                <p style={{ margin: '2px 0', fontWeight: 'bold' }}>{activeTab === 'Retail 2' ? '0311-4105840' : '0322-4295106'}</p>
+                <p style={{ margin: '2px 0', fontWeight: 'bold' }}>0300-8485288 / 0304-4556294</p>
                 <div style={{ borderTop: '1px dashed #000', margin: '8px 0' }}></div>
                 <p style={{ fontWeight: 'bold', fontSize: '10px', textTransform: 'uppercase', marginTop: '5px' }}>Thank you for coming</p>
                 <p style={{ fontWeight: 'bold', fontSize: '10px', textTransform: 'uppercase' }}>have a good day sir</p>

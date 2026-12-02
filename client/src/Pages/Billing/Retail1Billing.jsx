@@ -1762,33 +1762,15 @@ export default function Retail1Billing({ type }) {
         <div className="thermal-receipt print-only">
           <div className="receipt-header">
             <h2>HAJI TARIQ CEMENT</h2>
-            {receiptData.saleType === 'Retail 2' ? (
-              <>
-                <h2 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>RETAIL 2</h2>
-                <div className="contact-info">
-                  <p>Waqar Butt: 0311-4105840</p>
-                  <p>Mhd Aiss: 0335-1430216</p>
-                  <p>Main Hassam Ahmad: 0334-4294300</p>
-                </div>
-                <p className="address">
-                  Ada Treadywali Stop Main Jaranwala Road,<br />
-                  District Sheikupura.
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h2>
-                <div className="contact-info">
-                  <p>Tariq Mehmood: 0300-4269347</p>
-                  <p>Mian Shehroz: 0335-4294300</p>
-                  <p>Ziaullah: 0322-4295106</p>
-                </div>
-                <p className="address">
-                  12-KM Main Lahore Sheikhupura Road,<br />
-                  Ada Kot Abdul Malik.
-                </p>
-              </>
-            )}
+            <h2 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h2>
+            <div className="contact-info">
+              <p>Tariq Mehmood: 0300-8485288</p>
+              <p>Adeel: 0304-4556294</p>
+            </div>
+            <p className="address">
+              Lahore - Sheikhupura - Faisalabad Rd,<br />
+              Kot Abdul Malik, 39250
+            </p>
           </div>
 
           <div className="dashed-line"></div>
@@ -1883,7 +1865,7 @@ export default function Retail1Billing({ type }) {
 
           <div className="receipt-footer">
             <p>For Any Query:</p>
-            <p>{receiptData.saleType === 'Retail 2' ? '0311-4105840' : '0322-4295106'}</p>
+            <p>0300-8485288 / 0304-4556294</p>
             <div className="dashed-line mt-10"></div>
             <p className="terms" style={{ fontWeight: 'bold', fontSize: '11px', textTransform: 'uppercase', marginTop: '5px' }}>Thank you for coming</p>
             <p className="terms" style={{ fontWeight: 'bold', fontSize: '11px', textTransform: 'uppercase' }}>have a good day sir</p>
@@ -1910,35 +1892,16 @@ export default function Retail1Billing({ type }) {
 
             <div ref={ledgerReportRef} className="ledger-report print-only" style={{ padding: '20px', color: 'black' }}>
               <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
-                {activeTab === 'Retail 2' ? (
-                  <>
-                    <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
-                    <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>RETAIL 2</h3>
-                    <div style={{ fontSize: '12px', margin: '5px 0' }}>
-                      <p style={{ margin: '2px 0' }}>Waqar Butt: 0311-4105840</p>
-                      <p style={{ margin: '2px 0' }}>Mhd Aiss: 0335-1430216</p>
-                      <p style={{ margin: '2px 0' }}>Saifullah: 0333-4714628</p>
-                    </div>
-                    <p style={{ fontSize: '11px', margin: '5px 0' }}>
-                      Ada Treadywali Stop Main Jaranwala Road,<br />
-                      District Sheikupura.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
-                    <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h3>
-                    <div style={{ fontSize: '12px', margin: '5px 0' }}>
-                      <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-4269347</p>
-                      <p style={{ margin: '2px 0' }}>Mian Shehroz: 0335-4294300</p>
-                      <p style={{ margin: '2px 0' }}>Ziaullah: 0322-4295106</p>
-                    </div>
-                    <p style={{ fontSize: '11px', margin: '5px 0' }}>
-                      12-KM Main Lahore Sheikhupura Road,<br />
-                      Ada Kot Abdul Malik.
-                    </p>
-                  </>
-                )}
+                <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
+                <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h3>
+                <div style={{ fontSize: '12px', margin: '5px 0' }}>
+                  <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-8485288</p>
+                  <p style={{ margin: '2px 0' }}>Adeel: 0304-4556294</p>
+                </div>
+                <p style={{ fontSize: '11px', margin: '5px 0' }}>
+                  Lahore - Sheikhupura - Faisalabad Rd,<br />
+                  Kot Abdul Malik, 39250
+                </p>
                 <p style={{ margin: '10px 0 5px 0', borderTop: '1px dashed #cbd5e1', paddingTop: '5px' }}>Customer Sales Ledger Report</p>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '15px', fontSize: '14px' }}>
                   <span><strong>Customer:</strong> {selectedCustForLedger.name}</span>
