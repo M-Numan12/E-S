@@ -8,6 +8,60 @@ const crypto = require('crypto');
 const DEFAULT_BACKEND_URL = 'https://e-s-gsag.onrender.com';
 const WASENDER_ENDPOINT = 'https://www.wasenderapi.com/api/send-message';
 
+// Serialized WaSenderAPI queue with automatic 5.5s pacing & HTTP 429 retry_after handling.
+// Ensures both Customer and Admin copies always deliver (on both Trial 1/min and Paid 1/5s plans).
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let waQueueTail = Promise.resolve();
+let lastWaSenderSentAt = 0;
+
+function enqueueWaSender(taskFn) {
+  const next = waQueueTail.then(taskFn, taskFn);
+  waQueueTail = next.catch(() => {});
+  return next;
+}
+
+async function postToWaSender(endpoint, key, payload, label) {
+  return enqueueWaSender(async () => {
+    const minGapMs = 5500; // Respects WaSenderAPI 5-second Account Protection
+    const elapsed = Date.now() - lastWaSenderSentAt;
+    if (lastWaSenderSentAt > 0 && elapsed < minGapMs) {
+      await sleep(minGapMs - elapsed);
+    }
+
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const res = await axios.post(endpoint, payload, {
+          headers: {
+            'Authorization': `Bearer ${key}`,
+            'Content-Type': 'application/json'
+          },
+          timeout: 20000
+        });
+        lastWaSenderSentAt = Date.now();
+        console.log(`✅ WaSenderAPI ${label} sent successfully`);
+        return res.data;
+      } catch (err) {
+        const status = err.response?.status;
+        if (status === 429 && attempt < maxAttempts) {
+          const retrySec =
+            Number(err.response?.data?.retry_after) ||
+            Number(err.response?.headers?.['retry-after']) ||
+            62;
+          const waitMs = Math.min(Math.max(retrySec, 6), 90) * 1000 + 1500;
+          console.warn(
+            `⏳ WaSenderAPI rate limit (429) for ${label} — retrying in ${Math.round(waitMs / 1000)}s (attempt ${attempt}/${maxAttempts})`
+          );
+          await sleep(waitMs);
+          continue;
+        }
+        console.error(`❌ WaSenderAPI ${label} failed:`, err.response?.data || err.message);
+        throw err;
+      }
+    }
+  });
+}
+
 /**
  * Sanitizes a phone number for WhatsApp (specifically handles Pakistani numbers robustly).
  * Converts Urdu/Arabic digits, removes non-numeric chars, and corrects leading zero issues.
@@ -106,28 +160,22 @@ async function sendWhatsAppMessage(to, body) {
 
   // Loop and send to each valid recipient phone number
   for (const cleanPhone of cleanPhones) {
-    // OPTION 1: WaSenderAPI (Budget-friendly ~$6/mo unlimited messages & PDFs)
+    // OPTION 1: WaSenderAPI (Serialized queue + auto 429 retry for Trial & Paid plans)
     if (wasenderKey || apiUrl.includes('wasenderapi')) {
       try {
         const key = wasenderKey || token;
         const endpoint = apiUrl.includes('wasenderapi') ? apiUrl : WASENDER_ENDPOINT;
-        await axios.post(
+        await postToWaSender(
           endpoint,
+          key,
           {
             to: `+${cleanPhone}`,
             text: body
           },
-          {
-            headers: {
-              'Authorization': `Bearer ${key}`,
-              'Content-Type': 'application/json'
-            },
-            timeout: 15000
-          }
+          `WhatsApp to +${cleanPhone}`
         );
-        console.log(`✅ WaSenderAPI WhatsApp sent successfully to +${cleanPhone}`);
       } catch (err) {
-        console.error(`❌ WaSenderAPI WhatsApp failed to +${cleanPhone}:`, err.response?.data || err.message);
+        // Error already logged inside postToWaSender
       }
       continue;
     }
@@ -230,26 +278,20 @@ async function sendWhatsAppDocument(to, base64Data, filename = 'Ledger.pdf') {
     const results = [];
     for (const cleanPhone of cleanPhones) {
       try {
-        const res = await axios.post(
+        const data = await postToWaSender(
           endpoint,
+          key,
           {
             to: `+${cleanPhone}`,
             text: `Haji Tariq Cement — ${filename}`,
             documentUrl,
             fileName: filename
           },
-          {
-            headers: {
-              'Authorization': `Bearer ${key}`,
-              'Content-Type': 'application/json'
-            },
-            timeout: 20000
-          }
+          `PDF to +${cleanPhone}`
         );
-        console.log(`✅ WaSenderAPI PDF sent to +${cleanPhone}`);
-        results.push(res.data);
+        results.push(data);
       } catch (err) {
-        console.error(`❌ WaSenderAPI PDF failed to +${cleanPhone}:`, err.response?.data || err.message);
+        // Error already logged inside postToWaSender
       }
     }
 

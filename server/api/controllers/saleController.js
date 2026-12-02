@@ -352,10 +352,12 @@ exports.receivePayment = async (req, res) => {
       `-----------------------------------------\n\n` +
       `THANK YOU FOR YOURS KINDNESS ❤️`;
 
-    if (custPhone) await sendWhatsAppMessage(custPhone, paymentMessage);
-    const adminPhone = process.env.ADMIN_PHONE || '923214294301';
+    const adminPhone = (process.env.ADMIN_PHONE || '923259773697').trim();
     const adminMessage = `🚨 *ADMIN COPY: PAYMENT RECEIPT*\n\n${paymentMessage}`;
-    await sendWhatsAppMessage(adminPhone, adminMessage);
+    (async () => {
+      if (custPhone) await sendWhatsAppMessage(custPhone, paymentMessage);
+      if (adminPhone) await sendWhatsAppMessage(adminPhone, adminMessage);
+    })().catch(err => console.error('Payment WhatsApp failed:', err));
 
     res.json({ success: true, recordId: insertRes.rows[0].id });
   } catch (err) {
