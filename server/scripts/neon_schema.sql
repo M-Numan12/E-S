@@ -356,7 +356,7 @@ CREATE TABLE IF NOT EXISTS labour_work_history (
 -- ============================================================================
 INSERT INTO users (name, email, password, role, module_type, permissions)
 VALUES
-  ('Haji Tariq Admin', 'admin@hajitariqcement.com', 'Admin@1234', 'admin', 'admin', '[]'::jsonb),
+  ('Haji Tariq Admin', 'hajitariqcement@gmail.com', 'Hajitariqcement@@!!', 'admin', 'admin', '[]'::jsonb),
   ('Wholesale Operator', 'wholesale@hajitariqcement.com', 'Wholesale@123', 'Wholesale', 'Wholesale', '["wholesale","products","stock","billing","customers","suppliers","transport","expenses"]'::jsonb),
   ('Retail 1 Operator', 'retail1@hajitariqcement.com', 'Retail1@123', 'Retail 1', 'Retail 1', '["retail1","products","stock","billing","customers","suppliers","expenses"]'::jsonb)
 ON CONFLICT (email) DO NOTHING;

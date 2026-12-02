@@ -1,4 +1,74 @@
 const axios = require('axios');
+const nodemailer = require('nodemailer');
+
+const DEFAULT_ADMIN_EMAIL = 'hajitariqcement@gmail.com';
+
+const getAdminEmail = () => (process.env.EMAIL_USER || DEFAULT_ADMIN_EMAIL).trim();
+
+/**
+ * Delivers an email via Resend HTTP API (preferred on Render) or Gmail SMTP fallback (nodemailer).
+ */
+const deliverEmail = async ({ to, subject, html, throwOnFailure = false }) => {
+  const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
+  const gmailUser = (process.env.EMAIL_USER || DEFAULT_ADMIN_EMAIL).trim();
+  const gmailPass = (process.env.EMAIL_PASS || '').trim();
+  const fromAddress = (process.env.EMAIL_FROM || 'Haji Tariq Cement Security <onboarding@resend.dev>').trim();
+
+  if (resendApiKey) {
+    try {
+      const res = await axios.post('https://api.resend.com/emails', {
+        from: fromAddress,
+        to,
+        subject,
+        html
+      }, {
+        headers: {
+          'Authorization': `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 15000
+      });
+      console.log(`✉️ Resend email sent successfully to ${to} (Status: ${res.status})`);
+      return true;
+    } catch (err) {
+      const detail = err.response?.data?.message || err.response?.data?.error || err.message;
+      console.error('❌ Resend API failed:', err.response?.data || err.message);
+      if (!gmailPass) {
+        if (throwOnFailure) throw new Error(`Email delivery failed: ${detail}`);
+        return false;
+      }
+    }
+  }
+
+  if (gmailPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: gmailUser,
+          pass: gmailPass
+        }
+      });
+      await transporter.sendMail({
+        from: `"Haji Tariq Cement Security" <${gmailUser}>`,
+        to,
+        subject,
+        html
+      });
+      console.log(`✉️ Gmail SMTP email sent successfully to ${to}`);
+      return true;
+    } catch (err) {
+      console.error('❌ Gmail SMTP failed:', err.message);
+      if (throwOnFailure) throw new Error(`Gmail SMTP failed: ${err.message}`);
+      return false;
+    }
+  }
+
+  const missingMsg = 'Email service is not configured on the server (set RESEND_API_KEY or EMAIL_PASS on Render).';
+  console.warn(`⚠️ ${missingMsg}`);
+  if (throwOnFailure) throw new Error(missingMsg);
+  return false;
+};
 
 const normalizeUserAgent = (ua) => {
   if (!ua) return 'Unknown';
@@ -12,13 +82,7 @@ const normalizeUserAgent = (ua) => {
  * Sends a security email alert when a user logs in via Resend HTTP API.
  */
 exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, longitude }) => {
-  const apiKey = process.env.RESEND_API_KEY;
-  const adminEmail = process.env.EMAIL_USER || 'hajitariqcement.support@gmail.com';
-  
-  if (!apiKey) {
-    console.warn("⚠️ RESEND_API_KEY is not configured. Email alerts will be skipped.");
-    return;
-  }
+  const adminEmail = getAdminEmail();
 
   // Format device info from User-Agent string
   let deviceName = 'Unknown Device / Browser';
@@ -119,40 +183,18 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
     </html>
   `;
 
-  try {
-    const res = await axios.post('https://api.resend.com/emails', {
-      from: 'Haji Tariq Cement Security <onboarding@resend.dev>',
-      to: adminEmail,
-      subject: `🚨 Login Alert: ${user.name} (${user.role})`,
-      html: htmlContent
-    }, {
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    console.log(`✉️ Resend email sent successfully to ${adminEmail} (Status: ${res.status})`);
-  } catch (err) {
-    if (err.response) {
-      console.error("❌ Resend API failed:", err.response.data);
-    } else {
-      console.error("❌ Failed to send login alert email via Resend:", err.message);
-    }
-  }
+  await deliverEmail({
+    to: adminEmail,
+    subject: `🚨 Login Alert: ${user.name} (${user.role})`,
+    html: htmlContent
+  });
 };
 
 /**
  * Sends a password reset code to the user's email via Resend HTTP API.
  */
 exports.sendResetCode = async (email, username, code) => {
-  const apiKey = process.env.RESEND_API_KEY;
-  const adminEmail = process.env.EMAIL_USER || 'hajitariqcement.support@gmail.com';
-  
-  if (!apiKey) {
-    console.warn("⚠️ RESEND_API_KEY is not configured. Reset email skipped.");
-    return;
-  }
+  const adminEmail = getAdminEmail();
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -211,41 +253,20 @@ exports.sendResetCode = async (email, username, code) => {
     </html>
   `;
 
-  try {
-    const res = await axios.post('https://api.resend.com/emails', {
-      from: 'Haji Tariq Cement Security <onboarding@resend.dev>',
-      to: adminEmail,
-      subject: `🔑 Password Reset Code for ${username} (${code})`,
-      html: htmlContent
-    }, {
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    console.log(`✉️ Reset code email sent successfully to Admin at ${adminEmail} (Status: ${res.status})`);
-  } catch (err) {
-    if (err.response) {
-      console.error("❌ Resend API failed:", err.response.data);
-    } else {
-      console.error("❌ Failed to send reset code email via Resend:", err.message);
-    }
-  }
+  await deliverEmail({
+    to: adminEmail,
+    subject: `🔑 Password Reset Code for ${username} (${code})`,
+    html: htmlContent,
+    throwOnFailure: true
+  });
 };
 
 /**
  * Sends a security email alert requesting admin approval for a new device login.
  */
 exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, latitude, longitude, deviceId }) => {
-  const apiKey = process.env.RESEND_API_KEY;
-  const adminEmail = process.env.EMAIL_USER || 'hajitariqcement.support@gmail.com';
-  const backendUrl = process.env.BACKEND_URL || 'https://erp-backend-3rf8.onrender.com';
-  
-  if (!apiKey) {
-    console.warn("⚠️ RESEND_API_KEY is not configured. Device approval request email skipped.");
-    return;
-  }
+  const adminEmail = getAdminEmail();
+  const backendUrl = process.env.BACKEND_URL || 'https://e-s-gsag.onrender.com';
 
   // Parse device info from User-Agent string
   let deviceName = 'Unknown Device / Browser';
@@ -351,25 +372,9 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
     </html>
   `;
 
-  try {
-    const res = await axios.post('https://api.resend.com/emails', {
-      from: 'Haji Tariq Cement Security <onboarding@resend.dev>',
-      to: adminEmail,
-      subject: `🚨 Device Approval Request: ${user.name} (${user.role})`,
-      html: htmlContent
-    }, {
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    console.log(`✉️ Device approval request email sent successfully to ${adminEmail} (Status: ${res.status})`);
-  } catch (err) {
-    if (err.response) {
-      console.error("❌ Resend API failed:", err.response.data);
-    } else {
-      console.error("❌ Failed to send device approval request email:", err.message);
-    }
-  }
+  await deliverEmail({
+    to: adminEmail,
+    subject: `🚨 Device Approval Request: ${user.name} (${user.role})`,
+    html: htmlContent
+  });
 };

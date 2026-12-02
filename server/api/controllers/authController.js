@@ -147,7 +147,7 @@ exports.login = async (req, res) => {
     }
 
     const userRole = (user.role || '').toLowerCase().trim();
-    const isUserAdmin = userRole === 'admin' || userRole.includes('admin') || cleanEmail === 'datawaley.support@gmail.com' || cleanEmail === 'hassam4288@gmail.com';
+    const isUserAdmin = userRole === 'admin' || userRole.includes('admin') || cleanEmail === 'hajitariqcement@gmail.com';
 
     // Role validation based on login portal
     if (isUserAdmin) {
@@ -168,7 +168,7 @@ exports.login = async (req, res) => {
       if (r.includes('retail 1') || r.includes('retail1') || em.includes('retail1') || em.includes('retailsaller1')) return 'Retail 1';
       if (r.includes('retail 2') || r.includes('retail2') || em.includes('retail2') || em.includes('retailseller2') || em.includes('wali2022')) return 'Retail 2';
       if (r.includes('retail 3') || r.includes('retail3') || em.includes('retail3') || em.includes('retailseller3')) return 'Retail 3';
-      if (r.includes('admin') || em === 'datawaley.support@gmail.com') return 'admin';
+      if (r.includes('admin') || em === 'hajitariqcement@gmail.com') return 'admin';
       return null;
     };
 
@@ -350,11 +350,11 @@ exports.forgotPassword = async (req, res) => {
   }
 
   try {
-    // 1. Verify user exists with matching email, name/username, and role/module_type
+    // 1. Verify user exists with matching email, name/username (or email), and role/module_type
     const userResult = await pool.query(
       `SELECT * FROM users 
        WHERE LOWER(email) = LOWER($1) 
-         AND LOWER(name) = LOWER($2) 
+         AND (LOWER(name) = LOWER($2) OR LOWER(email) = LOWER($2))
          AND (LOWER(role) = LOWER($3) OR LOWER(module_type) = LOWER($3))`,
       [email.trim(), username.trim(), role.trim()]
     );
@@ -384,10 +384,10 @@ exports.forgotPassword = async (req, res) => {
     // 5. Always log the code to server console for testing/verification safety
     // Do not log password reset OTPs or authentication secrets.
 
-    res.json({ success: true, msg: 'Verification code sent to your email.' });
+    res.json({ success: true, msg: 'Verification code sent to admin email (hajitariqcement@gmail.com).' });
   } catch (err) {
     console.error('Error in forgotPassword:', err.message);
-    res.status(500).send('Server Error');
+    res.status(500).json({ msg: err.message || 'Server Error' });
   }
 };
 

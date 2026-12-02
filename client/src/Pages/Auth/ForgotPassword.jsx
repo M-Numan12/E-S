@@ -163,7 +163,7 @@ export default function ForgotPassword() {
                 <Mail size={40} color="#b45309" />
               </div>
               <h2>Enter Code</h2>
-              <p>We've sent a 6-digit verification code to <br /><strong>{formData.email}</strong></p>
+              <p>We've sent a 6-digit verification code for <br /><strong>{formData.email}</strong></p>
             </div>
 
             {error && <div className="error-message">{error}</div>}

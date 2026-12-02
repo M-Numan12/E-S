@@ -132,7 +132,7 @@ const AdminLoginPage = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@erp.com"
+                placeholder="Enter admin email"
                 required
               />
             </div>
