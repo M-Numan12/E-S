@@ -1761,7 +1761,6 @@ export default function Retail2Billing({ type }) {
         <div className="thermal-receipt print-only">
           <div className="receipt-header">
             <h2>HAJI TARIQ CEMENT</h2>
-            <h2 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h2>
             <div className="contact-info">
               <p>Tariq Mehmood: 0300-8485288</p>
               <p>Adeel: 0304-4556294</p>
@@ -1892,7 +1891,6 @@ export default function Retail2Billing({ type }) {
             <div ref={ledgerReportRef} className="ledger-report print-only" style={{ padding: '20px', color: 'black' }}>
               <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
                 <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
-                <h3 style={{ fontSize: '15px', fontWeight: 'normal', margin: '2px 0 8px 0' }}>CEMENT DEALER</h3>
                 <div style={{ fontSize: '12px', margin: '5px 0' }}>
                   <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-8485288</p>
                   <p style={{ margin: '2px 0' }}>Adeel: 0304-4556294</p>

@@ -431,7 +431,7 @@ async function sendWhatsAppBill(sale, items) {
     `💵 *Paid Amount:* Rs. ${parseFloat(sale.paid_amount).toLocaleString()}\n` +
     `💰 *Remaining Bill Balance:* Rs. ${parseFloat(sale.balance_amount).toLocaleString()}\n` +
     `👤 *Total Outstanding Balance:* Rs. ${parseFloat(sale.customer_balance || 0).toLocaleString()}\n\n` +
-    `THANK YOU FOR YOURS KINDNESS ❤️`;
+    `THANK YOU FOR YOUR TRUST ❤️`;
 
   // 4. Build Message Body for Customer
   let customerMessage = '';
@@ -448,7 +448,7 @@ async function sendWhatsAppBill(sale, items) {
       `*Module:* ${sale.sale_type || 'Wholesale'}\n\n` +
       `*Items Ordered:*\n${customerItemsList}\n` +
       `-----------------------------------------\n` +
-      `THANK YOU FOR YOURS KINDNESS ❤️`;
+      `THANK YOU FOR YOUR TRUST ❤️`;
   } else {
     customerMessage = `🌟 *HAJI TARIQ CEMENT ERP* 🌟\n` +
       `-----------------------------------------\n` +
@@ -469,7 +469,7 @@ async function sendWhatsAppBill(sale, items) {
       `💵 *Paid Amount:* Rs. ${parseFloat(sale.paid_amount).toLocaleString()}\n` +
       `💰 *Remaining Bill Balance:* Rs. ${parseFloat(sale.balance_amount).toLocaleString()}\n` +
       `👤 *Total Outstanding Balance:* Rs. ${parseFloat(sale.customer_balance || 0).toLocaleString()}\n\n` +
-      `THANK YOU FOR YOURS KINDNESS ❤️`;
+      `THANK YOU FOR YOUR TRUST ❤️`;
   }
 
   // 1. Send to Customer if valid phone is provided
