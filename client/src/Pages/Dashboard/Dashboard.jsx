@@ -156,21 +156,21 @@ export default function Dashboard() {
   }, [user]);
 
   const allModules = [
-    { id: "products", name: "Product Catalog", path: "/products", icon: <Package size={16} />, desc: "Pricing & SKUs", tone: "amber" },
-    { id: "stock", name: "Stock Inventory", path: "/stock", icon: <Boxes size={16} />, desc: "Warehouse levels", tone: "amber" },
-    { id: "billing", name: "Billing POS", path: "/billing", icon: <Receipt size={16} />, desc: "Invoices & returns", tone: "emerald" },
-    { id: "customers", name: "Customers CRM", path: "/customers", icon: <UsersIcon size={16} />, desc: "Accounts & credit", tone: "teal" },
-    { id: "suppliers", name: "Suppliers / Factory", path: "/suppliers", icon: <UserSquare2 size={16} />, desc: "Factory payables", tone: "teal" },
-    { id: "transport", name: "Transport Fleet", path: "/transport", icon: <Truck size={16} />, desc: "Vehicles & freight", tone: "teal" },
-    { id: "expenses", name: "Daily Expenses", path: "/expenses", icon: <Wallet size={16} />, desc: "Overheads & fleet", tone: "rose" },
-    { id: "salary", name: "Employee Salary", path: "/salary", icon: <Banknote size={16} />, desc: "Payroll & payouts", tone: "emerald" },
-    // { id: "profit", name: "Profit & Loss", path: "/profit", icon: <LineChart size={16} />, desc: "Analytics", tone: "emerald" },
-    // { id: "rent", name: "Rent Tracking", path: "/rent", icon: <Home size={16} />, desc: "Property", tone: "amber" },
-    // { id: "investment", name: "Investments", path: "/investment", icon: <TrendingUp size={16} />, desc: "Track ROI", tone: "amber" },
-    { id: "accounts", name: "Bank Accounts", path: "/accounts", icon: <Landmark size={16} />, desc: "Cash & bank flow", tone: "emerald" },
-    { id: "staff", name: "Staff Ledger", path: "/staff", icon: <UsersIcon size={16} />, desc: "Staff advances", tone: "copper" },
-    { id: "other-expenses", name: "Misc Expenses", path: "/other-expenses", icon: <MoreHorizontal size={16} />, desc: "Other vouchers", tone: "rose" },
-    { id: "users", name: "Admin Control", path: "/users", icon: <ShieldAlert size={16} />, desc: "Users & devices", tone: "obsidian" }
+    { id: "products", name: "Product Catalog", path: "/products", icon: <Package size={17} />, desc: "Pricing & SKUs", tone: "orange" },
+    { id: "stock", name: "Stock Inventory", path: "/stock", icon: <Boxes size={17} />, desc: "Warehouse levels", tone: "teal" },
+    { id: "billing", name: "Billing POS", path: "/billing", icon: <Receipt size={17} />, desc: "Invoices & returns", tone: "emerald" },
+    { id: "customers", name: "Customers CRM", path: "/customers", icon: <UsersIcon size={17} />, desc: "Accounts & credit", tone: "blue" },
+    { id: "suppliers", name: "Suppliers / Factory", path: "/suppliers", icon: <UserSquare2 size={17} />, desc: "Factory payables", tone: "violet" },
+    { id: "transport", name: "Transport Fleet", path: "/transport", icon: <Truck size={17} />, desc: "Vehicles & freight", tone: "cyan" },
+    { id: "expenses", name: "Daily Expenses", path: "/expenses", icon: <Wallet size={17} />, desc: "Overheads & fleet", tone: "rose" },
+    { id: "salary", name: "Employee Salary", path: "/salary", icon: <Banknote size={17} />, desc: "Payroll & payouts", tone: "emerald" },
+    // { id: "profit", name: "Profit & Loss", path: "/profit", icon: <LineChart size={17} />, desc: "Analytics", tone: "emerald" },
+    // { id: "rent", name: "Rent Tracking", path: "/rent", icon: <Home size={17} />, desc: "Property", tone: "amber" },
+    // { id: "investment", name: "Investments", path: "/investment", icon: <TrendingUp size={17} />, desc: "Track ROI", tone: "amber" },
+    { id: "accounts", name: "Bank Accounts", path: "/accounts", icon: <Landmark size={17} />, desc: "Cash & bank flow", tone: "indigo" },
+    { id: "staff", name: "Staff Ledger", path: "/staff", icon: <UsersIcon size={17} />, desc: "Staff advances", tone: "amber" },
+    { id: "other-expenses", name: "Misc Expenses", path: "/other-expenses", icon: <MoreHorizontal size={17} />, desc: "Other vouchers", tone: "rose" },
+    { id: "users", name: "Admin Control", path: "/users", icon: <ShieldAlert size={17} />, desc: "Users & devices", tone: "violet" }
   ];
 
   const hasPermission = (moduleId) => {
@@ -348,7 +348,9 @@ export default function Dashboard() {
                               </span>
                             </td>
                             <td>
-                              <span className="counter-chip">{s.sale_type || 'Wholesale'}</span>
+                              <span className={`counter-chip ${(s.sale_type || 'Wholesale').toLowerCase().includes('retail') ? 'retail' : 'wholesale'}`}>
+                                {s.sale_type || 'Wholesale'}
+                              </span>
                             </td>
                             <td>
                               <span className={`pay-badge ${badge.cls}`}>{badge.label}</span>
@@ -378,7 +380,7 @@ export default function Dashboard() {
               </div>
               <div className="directory-grid three-col">
                 {visibleModules.map((mod) => (
-                  <Link to={mod.path} key={mod.id} className="dir-item">
+                  <Link to={mod.path} key={mod.id} className={`dir-item tone-${mod.tone}`}>
                     <div className={`dir-icon tone-${mod.tone}`}>{mod.icon}</div>
                     <div className="dir-copy">
                       <span className="dir-name">{mod.name}</span>

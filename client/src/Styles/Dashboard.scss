@@ -96,18 +96,19 @@
         height: 38px;
         padding: 0 14px;
         border-radius: 8px;
-        background: #ffffff;
-        border: 1px solid #d1d5db;
-        color: #111827;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        color: #be123c;
         text-decoration: none;
         font-size: 0.82rem;
-        font-weight: 600;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        font-weight: 700;
+        box-shadow: 0 1px 2px rgba(190, 18, 60, 0.08);
         transition: all 0.15s ease;
 
         &:hover {
-          background: #f9fafb;
-          border-color: #9ca3af;
+          background: #ffe4e6;
+          border-color: #fda4af;
+          transform: translateY(-1px);
         }
       }
 
@@ -118,20 +119,20 @@
         height: 38px;
         padding: 0 16px;
         border-radius: 8px;
-        background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
-        border: 1px solid #b45309;
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        border: 1px solid #059669;
         color: #ffffff;
         text-decoration: none;
         font-size: 0.82rem;
-        font-weight: 600;
-        box-shadow: 0 2px 8px rgba(180, 83, 9, 0.24);
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
         transition: all 0.15s ease;
 
         &:hover {
-          background: linear-gradient(135deg, #92400e 0%, #b45309 100%);
-          border-color: #92400e;
+          background: linear-gradient(135deg, #047857 0%, #059669 100%);
+          border-color: #047857;
           transform: translateY(-1px);
-          box-shadow: 0 5px 14px rgba(180, 83, 9, 0.32);
+          box-shadow: 0 5px 14px rgba(5, 150, 105, 0.36);
         }
       }
     }
@@ -163,15 +164,40 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
-      border-right: 1px solid #f1f5f9;
-      border-top: 3px solid transparent;
+      border-right: 1px solid #e2e8f0;
+      border-top: 4px solid transparent;
       position: relative;
-      transition: background 0.15s ease;
+      transition: all 0.16s ease;
 
-      &.tone-emerald { border-top-color: #059669; }
-      &.tone-amber   { border-top-color: #d97706; }
-      &.tone-rose    { border-top-color: #e11d48; }
-      &.tone-teal    { border-top-color: #0f766e; }
+      &.tone-emerald {
+        border-top-color: #059669;
+        background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 78%);
+        .kpi-label { color: #047857; }
+        .kpi-value { color: #065f46; }
+        .kpi-foot { color: #059669; }
+      }
+      &.tone-amber {
+        border-top-color: #2563eb;
+        background: linear-gradient(180deg, #eff6ff 0%, #ffffff 78%);
+        .kpi-label { color: #1d4ed8; }
+        .kpi-value { color: #1e3a8a; }
+        .kpi-foot { color: #2563eb; }
+        .kpi-icon-badge.amber { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
+      }
+      &.tone-rose {
+        border-top-color: #e11d48;
+        background: linear-gradient(180deg, #fff1f2 0%, #ffffff 78%);
+        .kpi-label { color: #be123c; }
+        .kpi-value { color: #9f1239; }
+        .kpi-foot { color: #e11d48; }
+      }
+      &.tone-teal {
+        border-top-color: #0d9488;
+        background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 78%);
+        .kpi-label { color: #0f766e; }
+        .kpi-value { color: #115e59; }
+        .kpi-foot { color: #0d9488; }
+      }
 
       .kpi-icon-badge {
         width: 26px;
@@ -321,28 +347,29 @@
       justify-content: space-between;
       gap: 12px;
       padding: 15px 20px;
-      border-bottom: 1px solid #f1f5f9;
-      background: #fcfcfd;
+      border-bottom: 1px solid #e2e8f0;
+      background: linear-gradient(90deg, #f8fafc 0%, #ffffff 100%);
 
       h2 {
         margin: 0 0 2px 0;
-        font-size: 0.92rem;
-        font-weight: 700;
-        color: #111827;
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: #0f172a;
       }
 
       p {
         margin: 0;
-        font-size: 0.75rem;
-        color: #6b7280;
+        font-size: 0.76rem;
+        color: #475569;
       }
 
       .panel-count {
-        font-size: 0.7rem;
-        font-weight: 600;
-        color: #6b7280;
-        background: #f3f4f6;
-        padding: 3px 9px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #4338ca;
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        padding: 3px 10px;
         border-radius: 999px;
       }
 
@@ -386,14 +413,14 @@
 
     th {
       text-align: left;
-      padding: 10px 18px;
-      font-size: 0.69rem;
-      font-weight: 700;
+      padding: 11px 18px;
+      font-size: 0.71rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #6b7280;
-      background: #f9fafb;
-      border-bottom: 1px solid #e5e7eb;
+      color: #334155;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
 
       &.num {
         text-align: right;
@@ -402,8 +429,8 @@
 
     td {
       padding: 12px 18px;
-      font-size: 0.83rem;
-      color: #111827;
+      font-size: 0.84rem;
+      color: #0f172a;
       border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
 
@@ -418,26 +445,30 @@
 
       &.id-cell {
         font-size: 0.78rem;
-        font-weight: 700;
-        color: #6b7280;
+        font-weight: 800;
+        color: #4f46e5;
       }
 
       &.cust-cell {
         strong {
           display: block;
-          font-weight: 600;
-          color: #111827;
+          font-weight: 700;
+          color: #0f172a;
         }
         span {
           font-size: 0.72rem;
-          color: #9ca3af;
+          color: #64748b;
         }
       }
 
       &.amt-cell {
-        font-weight: 700;
-        color: #111827;
+        font-weight: 800;
+        color: #047857;
       }
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #f8fafc;
     }
 
     tbody tr:last-child td {
@@ -445,18 +476,27 @@
     }
 
     tbody tr:hover td {
-      background: #fafbfc;
+      background: #fffbeb;
     }
 
     .counter-chip {
       display: inline-block;
       font-size: 0.72rem;
-      font-weight: 600;
-      color: #374151;
-      background: #f3f4f6;
-      border: 1px solid #e5e7eb;
-      padding: 2px 8px;
+      font-weight: 700;
+      padding: 3px 9px;
       border-radius: 6px;
+
+      &.wholesale {
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+      }
+
+      &.retail {
+        color: #b45309;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+      }
     }
 
     .pay-badge {
@@ -541,33 +581,35 @@
     .dir-item {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 13px 16px;
+      gap: 12px;
+      padding: 14px 16px;
       text-decoration: none;
-      color: #111827;
+      color: #0f172a;
       border-bottom: 1px solid #f1f5f9;
       border-right: 1px solid #f1f5f9;
-      transition: background 0.14s ease;
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+
+      &.tone-orange  { border-left-color: #fb923c; &:hover { background: #fff7ed; .dir-arrow { color: #ea580c; } } }
+      &.tone-amber   { border-left-color: #fbbf24; &:hover { background: #fffbeb; .dir-arrow { color: #d97706; } } }
+      &.tone-emerald { border-left-color: #34d399; &:hover { background: #ecfdf5; .dir-arrow { color: #059669; } } }
+      &.tone-teal    { border-left-color: #2dd4bf; &:hover { background: #f0fdfa; .dir-arrow { color: #0d9488; } } }
+      &.tone-blue    { border-left-color: #60a5fa; &:hover { background: #eff6ff; .dir-arrow { color: #2563eb; } } }
+      &.tone-cyan    { border-left-color: #22d3ee; &:hover { background: #ecfeff; .dir-arrow { color: #0891b2; } } }
+      &.tone-indigo  { border-left-color: #818cf8; &:hover { background: #eef2ff; .dir-arrow { color: #4f46e5; } } }
+      &.tone-violet  { border-left-color: #a78bfa; &:hover { background: #f5f3ff; .dir-arrow { color: #7c3aed; } } }
+      &.tone-rose    { border-left-color: #fb7185; &:hover { background: #fff1f2; .dir-arrow { color: #e11d48; } } }
 
       &:hover {
-        background: #fafbfc;
-
-        .dir-icon {
-          background: #fffbeb;
-          border-color: #fde68a;
-          color: #b45309;
-        }
-
         .dir-arrow {
-          color: #b45309;
           transform: translate(2px, -2px);
         }
       }
 
       .dir-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
         background: #f9fafb;
         border: 1px solid #e5e7eb;
         color: #374151;
@@ -578,39 +620,69 @@
         transition: all 0.15s ease;
 
         &.tone-amber {
-          background: #fffbeb;
-          border-color: #fde68a;
+          background: #fef3c7;
+          border-color: #fcd34d;
           color: #b45309;
         }
 
+        &.tone-orange {
+          background: #ffedd5;
+          border-color: #fdba74;
+          color: #c2410c;
+        }
+
         &.tone-emerald {
-          background: #ecfdf5;
-          border-color: #a7f3d0;
+          background: #d1fae5;
+          border-color: #6ee7b7;
           color: #047857;
         }
 
         &.tone-teal {
-          background: #f0fdfa;
-          border-color: #99f6e4;
+          background: #ccfbf1;
+          border-color: #5eead4;
           color: #0f766e;
         }
 
+        &.tone-blue {
+          background: #dbeafe;
+          border-color: #93c5fd;
+          color: #1d4ed8;
+        }
+
+        &.tone-cyan {
+          background: #cffafe;
+          border-color: #67e8f9;
+          color: #0e7490;
+        }
+
+        &.tone-indigo {
+          background: #e0e7ff;
+          border-color: #a5b4fc;
+          color: #4338ca;
+        }
+
+        &.tone-violet {
+          background: #ede9fe;
+          border-color: #c4b5fd;
+          color: #6d28d9;
+        }
+
         &.tone-rose {
-          background: #fff1f2;
-          border-color: #fecdd3;
+          background: #ffe4e6;
+          border-color: #fda4af;
           color: #be123c;
         }
 
         &.tone-copper {
-          background: #fff7ed;
-          border-color: #fed7aa;
+          background: #ffedd5;
+          border-color: #fdba74;
           color: #c2410c;
         }
 
         &.tone-obsidian {
-          background: #18181b;
-          border-color: #27272a;
-          color: #fbbf24;
+          background: #ede9fe;
+          border-color: #c4b5fd;
+          color: #6d28d9;
         }
       }
 

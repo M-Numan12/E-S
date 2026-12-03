@@ -39,47 +39,52 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
   const navSections = useMemo(() => [
     {
       label: 'Workspace',
+      tone: 'amber',
       items: [
-        { id: 'dashboard', name: 'Overview', path: '/dashboard', icon: <LayoutDashboard size={17} /> },
-        { id: 'wholesale', name: 'Wholesale Counter', path: '/wholesale', icon: <Building2 size={17} /> },
-        { id: 'retail1', name: 'Retail 1 Counter', path: '/retail1', icon: <Store size={17} /> }
-        // { id: 'retail2', name: 'Retail 2 Counter', path: '/retail2', icon: <Store size={17} /> },
-        // { id: 'retail3', name: 'Retail 3 Counter', path: '/retail3', icon: <Store size={17} /> },
+        { id: 'dashboard', name: 'Overview', path: '/dashboard', icon: <LayoutDashboard size={16} />, tone: 'amber' },
+        { id: 'wholesale', name: 'Wholesale Counter', path: '/wholesale', icon: <Building2 size={16} />, tone: 'indigo' },
+        { id: 'retail1', name: 'Retail 1 Counter', path: '/retail1', icon: <Store size={16} />, tone: 'sky' }
+        // { id: 'retail2', name: 'Retail 2 Counter', path: '/retail2', icon: <Store size={16} />, tone: 'amber' },
+        // { id: 'retail3', name: 'Retail 3 Counter', path: '/retail3', icon: <Store size={16} />, tone: 'orange' },
       ]
     },
     {
       label: 'Inventory & Sales',
+      tone: 'emerald',
       items: [
-        { id: 'products', name: 'Product Catalog', path: '/products', icon: <Package size={17} /> },
-        { id: 'stock', name: 'Stock Inventory', path: '/stock', icon: <Boxes size={17} /> },
-        { id: 'billing', name: 'Billing POS', path: '/billing', icon: <ShoppingCart size={17} /> }
+        { id: 'products', name: 'Product Catalog', path: '/products', icon: <Package size={16} />, tone: 'orange' },
+        { id: 'stock', name: 'Stock Inventory', path: '/stock', icon: <Boxes size={16} />, tone: 'teal' },
+        { id: 'billing', name: 'Billing POS', path: '/billing', icon: <ShoppingCart size={16} />, tone: 'emerald' }
       ]
     },
     {
       label: 'Partners & Fleet',
+      tone: 'blue',
       items: [
-        { id: 'customers', name: 'Customers CRM', path: '/customers', icon: <UsersIcon size={17} /> },
-        { id: 'suppliers', name: 'Suppliers / Factory', path: '/suppliers', icon: <UserSquare2 size={17} /> },
-        { id: 'transport', name: 'Transport Fleet', path: '/transport', icon: <Truck size={17} /> }
+        { id: 'customers', name: 'Customers CRM', path: '/customers', icon: <UsersIcon size={16} />, tone: 'blue' },
+        { id: 'suppliers', name: 'Suppliers / Factory', path: '/suppliers', icon: <UserSquare2 size={16} />, tone: 'violet' },
+        { id: 'transport', name: 'Transport Fleet', path: '/transport', icon: <Truck size={16} />, tone: 'cyan' }
       ]
     },
     {
       label: 'Finance & People',
+      tone: 'rose',
       items: [
-        { id: 'expenses', name: 'Daily Expenses', path: '/expenses', icon: <Wallet size={17} /> },
-        { id: 'salary', name: 'Employee Salary', path: '/salary', icon: <Banknote size={17} /> },
-        // { id: 'labours', name: 'Labour Tracking', path: '/labours', icon: <UsersIcon size={17} /> },
-        // { id: 'profit', name: 'Profit & Loss', path: '/profit', icon: <LineChart size={17} /> },
-        // { id: 'rent', name: 'Rent Tracking', path: '/rent', icon: <Home size={17} /> },
-        // { id: 'investment', name: 'Investments', path: '/investment', icon: <TrendingUp size={17} /> },
-        { id: 'staff', name: 'Staff Ledger', path: '/staff', icon: <MoreHorizontal size={17} /> },
-        { id: 'accounts', name: 'Bank Accounts', path: '/accounts', icon: <Wallet size={17} /> }
+        { id: 'expenses', name: 'Daily Expenses', path: '/expenses', icon: <Wallet size={16} />, tone: 'rose' },
+        { id: 'salary', name: 'Employee Salary', path: '/salary', icon: <Banknote size={16} />, tone: 'lime' },
+        // { id: 'labours', name: 'Labour Tracking', path: '/labours', icon: <UsersIcon size={16} />, tone: 'orange' },
+        // { id: 'profit', name: 'Profit & Loss', path: '/profit', icon: <LineChart size={16} />, tone: 'emerald' },
+        // { id: 'rent', name: 'Rent Tracking', path: '/rent', icon: <Home size={16} />, tone: 'amber' },
+        // { id: 'investment', name: 'Investments', path: '/investment', icon: <TrendingUp size={16} />, tone: 'indigo' },
+        { id: 'staff', name: 'Staff Ledger', path: '/staff', icon: <MoreHorizontal size={16} />, tone: 'fuchsia' },
+        { id: 'accounts', name: 'Bank Accounts', path: '/accounts', icon: <Wallet size={16} />, tone: 'indigo' }
       ]
     },
     {
       label: 'Administration',
+      tone: 'violet',
       items: [
-        { id: 'users', name: 'Admin Control', path: '/users', icon: <ShieldAlert size={17} /> }
+        { id: 'users', name: 'Admin Control', path: '/users', icon: <ShieldAlert size={16} />, tone: 'slate' }
       ]
     }
   ], []);
@@ -201,14 +206,19 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
         {/* Grouped Enterprise Sections */}
         <nav className="rail-nav" aria-label="Main navigation">
           {visibleSections.map((section) => (
-            <div key={section.label} className="rail-section">
-              {!collapsed && <div className="rail-section-label">{section.label}</div>}
+            <div key={section.label} className={`rail-section sec-${section.tone || 'amber'}`}>
+              {!collapsed && (
+                <div className="rail-section-label">
+                  <span className="sec-dot" />
+                  <span>{section.label}</span>
+                </div>
+              )}
               <div className="rail-section-list">
                 {section.items.map((item) => (
                   <NavLink
                     key={item.id}
                     to={item.path}
-                    className={({ isActive }) => `rail-item ${isActive ? 'active' : ''}`}
+                    className={({ isActive }) => `rail-item tone-${item.tone || 'amber'} ${isActive ? 'active' : ''}`}
                     onClick={onClose}
                     title={collapsed ? item.name : undefined}
                   >
@@ -326,7 +336,7 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
                   <button
                     key={item.id}
                     type="button"
-                    className={`cmd-item ${location.pathname === item.path ? 'is-current' : ''}`}
+                    className={`cmd-item tone-${item.tone || 'amber'} ${location.pathname === item.path ? 'is-current' : ''}`}
                     onClick={() => handleJump(item.path)}
                   >
                     <div className="cmd-item-left">

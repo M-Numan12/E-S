@@ -4439,75 +4439,136 @@ form {
 
     .module-title {
       .module-icon {
-        width: 42px !important;
-        height: 42px !important;
-        border-radius: 10px !important;
-        background: #ffffff !important;
-        border: 1px solid #e5e7eb !important;
-        color: #b45309 !important;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+        width: 46px !important;
+        height: 46px !important;
+        border-radius: 12px !important;
+        background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+        border: none !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25) !important;
 
         svg {
-          width: 20px !important;
-          height: 20px !important;
+          width: 22px !important;
+          height: 22px !important;
+        }
+
+        &.billing-icon {
+          background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+          box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28) !important;
+        }
+
+        &.products-icon {
+          background: linear-gradient(135deg, #ea580c 0%, #f59e0b 100%) !important;
+          box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28) !important;
+        }
+
+        &.stock-icon {
+          background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%) !important;
+          box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28) !important;
+        }
+
+        &.customers-icon {
+          background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+          box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+        }
+
+        &.suppliers-icon {
+          background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%) !important;
+          box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28) !important;
+        }
+
+        &.transport-icon {
+          background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important;
+          box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28) !important;
+        }
+
+        &.expenses-icon,
+        &.otherexp-icon {
+          background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%) !important;
+          box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28) !important;
+        }
+
+        &.salary-icon {
+          background: linear-gradient(135deg, #059669 0%, #0d9488 100%) !important;
+          box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28) !important;
+        }
+
+        &.staff-icon {
+          background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+          box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28) !important;
+        }
+
+        &.accounts-icon {
+          background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+          box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28) !important;
+        }
+
+        &.users-icon {
+          background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%) !important;
+          box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28) !important;
         }
       }
 
       h1 {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
-        font-size: 1.45rem !important;
+        font-size: 1.48rem !important;
         font-weight: 800 !important;
         letter-spacing: -0.025em !important;
-        color: #111827 !important;
+        color: #0f172a !important;
       }
 
       p {
-        color: #6b7280 !important;
-        font-size: 0.84rem !important;
+        color: #475569 !important;
+        font-size: 0.85rem !important;
       }
     }
 
     .counter-switcher {
-      background: #f3f4f6 !important;
-      border: 1px solid #e5e7eb !important;
-      border-radius: 9px !important;
-      padding: 3px !important;
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 10px !important;
+      padding: 4px !important;
 
       button {
-        color: #4b5563 !important;
+        color: #475569 !important;
         border-radius: 7px !important;
-        font-size: 0.8rem !important;
-        font-weight: 600 !important;
-        padding: 7px 14px !important;
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        padding: 7px 15px !important;
         background: transparent !important;
 
         &:hover:not(.active) {
-          color: #111827 !important;
-          background: rgba(255, 255, 255, 0.65) !important;
+          color: #0f172a !important;
+          background: rgba(255, 255, 255, 0.85) !important;
         }
 
         &.active {
-          background: #ffffff !important;
-          color: #111827 !important;
-          box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1) !important;
+          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+          color: #ffffff !important;
+          box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3) !important;
+        }
+
+        &:nth-child(2).active {
+          background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+          box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3) !important;
         }
       }
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #b45309 0%, #d97706 100%) !important;
-      border: 1px solid #b45309 !important;
-      border-radius: 8px !important;
-      padding: 9px 16px !important;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+      border: 1px solid #1d4ed8 !important;
+      border-radius: 9px !important;
+      padding: 9px 17px !important;
       font-size: 0.84rem !important;
-      font-weight: 600 !important;
-      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.24) !important;
+      font-weight: 700 !important;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
 
       &:hover {
-        background: linear-gradient(135deg, #92400e 0%, #b45309 100%) !important;
-        border-color: #92400e !important;
+        background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+        border-color: #1e40af !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 4px 12px rgba(180, 83, 9, 0.32) !important;
+        box-shadow: 0 5px 14px rgba(37, 99, 235, 0.36) !important;
       }
     }
   }
@@ -4531,61 +4592,126 @@ form {
   .counter-card,
   .analytics-panel {
     background: #ffffff !important;
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid #e2e8f0 !important;
     border-radius: 12px !important;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
   }
 
+  /* Full Color-Coded Stat & Summary Boxes for instant visual scanning */
   .stats-row .stat-card,
   .stats-grid-pos .pos-stat-card,
   .summary-row .summary-card {
-    border-left: 1px solid #e5e7eb !important;
+    border-width: 1.5px !important;
+    border-style: solid !important;
+    border-top-width: 4px !important;
+    border-radius: 14px !important;
     padding: 16px 18px !important;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;
+    transition: all 0.16s ease !important;
+
+    &:nth-child(1) {
+      border-color: #60a5fa !important;
+      border-top-color: #2563eb !important;
+      background: linear-gradient(145deg, #dbeafe 0%, #eff6ff 100%) !important;
+      .icon, > svg { background: #2563eb !important; border-color: #1d4ed8 !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #1e40af !important; }
+      .value, h3, .summary-value { color: #1e3a8a !important; }
+    }
+
+    &:nth-child(2) {
+      border-color: #34d399 !important;
+      border-top-color: #059669 !important;
+      background: linear-gradient(145deg, #d1fae5 0%, #ecfdf5 100%) !important;
+      .icon, > svg { background: #059669 !important; border-color: #047857 !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #065f46 !important; }
+      .value, h3, .summary-value { color: #064e3b !important; }
+    }
+
+    &:nth-child(3) {
+      border-color: #f59e0b !important;
+      border-top-color: #d97706 !important;
+      background: linear-gradient(145deg, #fef3c7 0%, #fffbeb 100%) !important;
+      .icon, > svg { background: #d97706 !important; border-color: #b45309 !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #92400e !important; }
+      .value, h3, .summary-value { color: #78350f !important; }
+    }
+
+    &:nth-child(4) {
+      border-color: #fb7185 !important;
+      border-top-color: #e11d48 !important;
+      background: linear-gradient(145deg, #ffe4e6 0%, #fff1f2 100%) !important;
+      .icon, > svg { background: #e11d48 !important; border-color: #be123c !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #9f1239 !important; }
+      .value, h3, .summary-value { color: #881337 !important; }
+    }
+
+    &:nth-child(5) {
+      border-color: #a78bfa !important;
+      border-top-color: #7c3aed !important;
+      background: linear-gradient(145deg, #ede9fe 0%, #f5f3ff 100%) !important;
+      .icon, > svg { background: #7c3aed !important; border-color: #6d28d9 !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #5b21b6 !important; }
+      .value, h3, .summary-value { color: #4c1d95 !important; }
+    }
+
+    &:nth-child(6) {
+      border-color: #2dd4bf !important;
+      border-top-color: #0d9488 !important;
+      background: linear-gradient(145deg, #ccfbf1 0%, #f0fdfa 100%) !important;
+      .icon, > svg { background: #0d9488 !important; border-color: #0f766e !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #115e59 !important; }
+      .value, h3, .summary-value { color: #134e4a !important; }
+    }
+
+    /* Semantic override when card explicitly carries orange / red / green icon */
+    &:has(.icon.orange) {
+      border-color: #f59e0b !important;
+      border-top-color: #d97706 !important;
+      background: linear-gradient(145deg, #fef3c7 0%, #fffbeb 100%) !important;
+      .icon.orange { background: #d97706 !important; border-color: #b45309 !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #92400e !important; }
+      .value, h3, .summary-value { color: #78350f !important; }
+    }
+
+    &:has(.icon.red) {
+      border-color: #fb7185 !important;
+      border-top-color: #e11d48 !important;
+      background: linear-gradient(145deg, #ffe4e6 0%, #fff1f2 100%) !important;
+      .icon.red { background: #e11d48 !important; border-color: #be123c !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #9f1239 !important; }
+      .value, h3, .summary-value { color: #881337 !important; }
+    }
+
+    &:has(.icon.green) {
+      border-color: #34d399 !important;
+      border-top-color: #059669 !important;
+      background: linear-gradient(145deg, #d1fae5 0%, #ecfdf5 100%) !important;
+      .icon.green { background: #059669 !important; border-color: #047857 !important; color: #ffffff !important; }
+      .label, .summary-label, .stat-info span { color: #065f46 !important; }
+      .value, h3, .summary-value { color: #064e3b !important; }
+    }
 
     &:hover {
-      transform: none !important;
-      border-color: #cbd5e1 !important;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1) !important;
     }
 
     .icon {
-      width: 38px !important;
-      height: 38px !important;
-      border-radius: 9px !important;
-      background: #f8fafc !important;
-      border: 1px solid #e2e8f0 !important;
-      color: #334155 !important;
+      width: 42px !important;
+      height: 42px !important;
+      border-radius: 11px !important;
+      border: 1px solid transparent !important;
 
       svg {
-        width: 18px !important;
-        height: 18px !important;
-      }
-
-      &.red {
-        background: #fff1f2 !important;
-        border-color: #fecdd3 !important;
-        color: #be123c !important;
-      }
-
-      &.green {
-        background: #ecfdf5 !important;
-        border-color: #a7f3d0 !important;
-        color: #065f46 !important;
-      }
-
-      &.orange {
-        background: #fffbeb !important;
-        border-color: #fde68a !important;
-        color: #b45309 !important;
+        width: 20px !important;
+        height: 20px !important;
       }
     }
 
     .label,
     .summary-label {
-      font-size: 0.72rem !important;
-      font-weight: 600 !important;
-      color: #64748b !important;
+      font-size: 0.74rem !important;
+      font-weight: 800 !important;
       text-transform: uppercase !important;
       letter-spacing: 0.05em !important;
     }
@@ -4594,72 +4720,90 @@ form {
     h3,
     .summary-value {
       font-family: 'Plus Jakarta Sans', sans-serif !important;
-      font-size: 1.32rem !important;
+      font-size: 1.38rem !important;
       font-weight: 800 !important;
-      color: #0f172a !important;
       font-variant-numeric: tabular-nums !important;
       letter-spacing: -0.025em !important;
+
+      &.green { color: #047857 !important; }
+      &.red { color: #dc2626 !important; }
+      &.orange { color: #d97706 !important; }
+      &.accent { color: #1d4ed8 !important; }
     }
   }
 
-  /* Crisp Product Category Cards (No Cartoon Emojis) */
+  /* Full Rich Dark Colorful Category Boxes (Stock Management & Product Catalog) */
   .category-grid {
     gap: 16px !important;
 
     .category-card {
       padding: 20px !important;
       text-align: left !important;
-      border-radius: 12px !important;
-      transition: all 0.16s ease !important;
+      border-radius: 14px !important;
+      border-width: 1.5px !important;
+      border-style: solid !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+      transition: all 0.18s ease !important;
+
+      &:nth-child(8n + 1) { background: linear-gradient(145deg, #d97706 0%, #92400e 100%) !important; border-color: #78350f !important; }
+      &:nth-child(8n + 2) { background: linear-gradient(145deg, #2563eb 0%, #1e40af 100%) !important; border-color: #1e3a8a !important; }
+      &:nth-child(8n + 3) { background: linear-gradient(145deg, #e11d48 0%, #9f1239 100%) !important; border-color: #881337 !important; }
+      &:nth-child(8n + 4) { background: linear-gradient(145deg, #ea580c 0%, #9a3412 100%) !important; border-color: #7c2d12 !important; }
+      &:nth-child(8n + 5) { background: linear-gradient(145deg, #0d9488 0%, #115e59 100%) !important; border-color: #134e4a !important; }
+      &:nth-child(8n + 6) { background: linear-gradient(145deg, #0284c7 0%, #075985 100%) !important; border-color: #0c4a6e !important; }
+      &:nth-child(8n + 7) { background: linear-gradient(145deg, #7c3aed 0%, #5b21b6 100%) !important; border-color: #4c1d95 !important; }
+      &:nth-child(8n + 8) { background: linear-gradient(145deg, #059669 0%, #065f46 100%) !important; border-color: #064e3b !important; }
 
       &:hover {
-        transform: translateY(-2px) !important;
-        border-color: #0f172a !important;
-        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07) !important;
-
-        .category-emoji {
-          transform: none !important;
-          background: #0f172a !important;
-          border-color: #0f172a !important;
-          color: #fbbf24 !important;
-        }
+        transform: translateY(-4px) !important;
+        filter: brightness(1.07);
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.24) !important;
       }
 
       .category-emoji {
-        width: 42px !important;
-        height: 42px !important;
-        border-radius: 10px !important;
-        background: #f8fafc !important;
-        border: 1px solid #e2e8f0 !important;
-        color: #b45309 !important;
+        width: 46px !important;
+        height: 46px !important;
+        border-radius: 12px !important;
+        background: rgba(255, 255, 255, 0.22) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        color: #ffffff !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        font-size: 1.1rem !important;
+        font-size: 1.25rem !important;
         margin-bottom: 14px !important;
         transition: all 0.16s ease !important;
       }
 
       h3 {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
-        font-size: 1.02rem !important;
+        font-size: 1.08rem !important;
         font-weight: 800 !important;
-        color: #0f172a !important;
+        color: #ffffff !important;
         margin-bottom: 4px !important;
       }
 
       p {
-        font-size: 0.78rem !important;
-        color: #64748b !important;
+        font-size: 0.81rem !important;
+        color: rgba(255, 255, 255, 0.88) !important;
+        font-weight: 600 !important;
         margin-bottom: 16px !important;
       }
 
       .category-footer {
         padding-top: 12px !important;
-        border-top: 1px solid #f1f5f9 !important;
-        font-size: 0.78rem !important;
-        font-weight: 600 !important;
-        color: #475569 !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
+        font-size: 0.8rem !important;
+        font-weight: 700 !important;
+        color: #ffffff !important;
+
+        svg {
+          background: rgba(255, 255, 255, 0.22) !important;
+          color: #ffffff !important;
+          border-radius: 6px !important;
+          padding: 4px !important;
+        }
       }
     }
   }
@@ -4670,14 +4814,14 @@ form {
       height: 38px !important;
       padding: 0 12px 0 38px !important;
       border-radius: 8px !important;
-      border: 1px solid #e2e8f0 !important;
-      font-size: 0.84rem !important;
+      border: 1px solid #cbd5e1 !important;
+      font-size: 0.85rem !important;
       background: #f8fafc !important;
 
       &:focus {
         background: #ffffff !important;
-        border-color: #b45309 !important;
-        box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12) !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
       }
     }
 
@@ -4685,109 +4829,441 @@ form {
       left: 12px !important;
       width: 16px !important;
       height: 16px !important;
-      color: #94a3b8 !important;
+      color: #64748b !important;
     }
   }
 
-  /* Crisp Stripe-Style Filter & Action Bar */
+  /* Crisp Color-Coded Filter & Action Bar */
   .pos-table-actions {
     background: #ffffff !important;
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid #e2e8f0 !important;
     border-radius: 12px !important;
     padding: 14px 16px !important;
     margin-bottom: 18px !important;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
 
     .tab-btn {
-      border-radius: 7px !important;
-      font-size: 0.78rem !important;
-      font-weight: 600 !important;
-      border: 1px solid #e5e7eb !important;
-      background: #ffffff !important;
-      color: #4b5563 !important;
-      padding: 6px 12px !important;
+      border-radius: 8px !important;
+      font-size: 0.8rem !important;
+      font-weight: 700 !important;
+      border: 1px solid #cbd5e1 !important;
+      background: #f8fafc !important;
+      color: #334155 !important;
+      padding: 7px 13px !important;
 
       &:hover {
-        background: #f9fafb !important;
-        color: #111827 !important;
+        background: #eef2ff !important;
+        border-color: #a5b4fc !important;
+        color: #1d4ed8 !important;
       }
 
       &.active {
-        background: #111827 !important;
-        border-color: #111827 !important;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        border-color: #1d4ed8 !important;
         color: #ffffff !important;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important;
       }
     }
   }
 
-  /* Ledger Tables */
-  .module-table {
+  /* High-Contrast Ledger & PrimeReact DataTables */
+  .module-table,
+  .p-datatable .p-datatable-table {
     width: 100%;
     border-collapse: collapse;
 
-    thead th {
-      background: #f9fafb !important;
-      color: #6b7280 !important;
-      font-size: 0.72rem !important;
-      font-weight: 700 !important;
+    thead th,
+    .p-datatable-thead > tr > th {
+      background: #eef2ff !important;
+      color: #1e293b !important;
+      font-size: 0.74rem !important;
+      font-weight: 800 !important;
       text-transform: uppercase !important;
-      letter-spacing: 0.06em !important;
-      padding: 12px 16px !important;
-      border-bottom: 1px solid #e5e7eb !important;
+      letter-spacing: 0.05em !important;
+      padding: 13px 16px !important;
+      border-bottom: 2px solid #c7d2fe !important;
     }
 
-    tbody td {
+    tbody td,
+    .p-datatable-tbody > tr > td {
       padding: 13px 16px !important;
-      border-bottom: 1px solid #f1f5f9 !important;
-      font-size: 0.86rem !important;
-      color: #111827 !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      font-size: 0.87rem !important;
+      color: #0f172a !important;
       font-variant-numeric: tabular-nums;
     }
 
-    tbody tr:hover td {
-      background: #fafbfc !important;
+    tbody tr:nth-child(even) td,
+    .p-datatable-tbody > tr:nth-child(even) > td {
+      background: #f8fafc !important;
+    }
+
+    tbody tr:hover td,
+    .p-datatable-tbody > tr:hover > td {
+      background: #fffbeb !important;
     }
   }
 
-  /* POS Billing Clean Header */
+  /* POS Billing Color-Coded Header & Navigation */
+  .module-nav {
+    button {
+      border-radius: 9px !important;
+      font-weight: 700 !important;
+
+      &.active {
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28) !important;
+      }
+    }
+  }
+
   .pos-header {
     background: #ffffff !important;
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 4px solid #059669 !important;
     border-radius: 12px !important;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
     padding: 16px 20px !important;
 
     .header-left {
       .icon {
-        background: #fffbeb !important;
-        border: 1px solid #fde68a !important;
-        color: #b45309 !important;
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+        border: none !important;
+        color: #ffffff !important;
       }
 
       h1 {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
-        color: #111827 !important;
-        font-size: 1.3rem !important;
+        color: #0f172a !important;
+        font-size: 1.32rem !important;
       }
 
       p {
-        color: #6b7280 !important;
+        color: #475569 !important;
       }
     }
 
     .view-selector {
-      background: #f3f4f6 !important;
-      border: 1px solid #e5e7eb !important;
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
       border-radius: 9px !important;
       padding: 3px !important;
 
       button {
-        color: #4b5563 !important;
+        color: #475569 !important;
         border-radius: 7px !important;
+        font-weight: 700 !important;
 
         &.active {
-          background: #111827 !important;
+          background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
           color: #ffffff !important;
+        }
+      }
+    }
+  }
+
+  /* Vibrant Color-Coded POS Category Filter Pills */
+  .pos-main .category-tabs {
+    button {
+      border-radius: 9px !important;
+      font-weight: 700 !important;
+      border: 1.5px solid #cbd5e1 !important;
+      background: #ffffff !important;
+      color: #334155 !important;
+      transition: all 0.16s ease !important;
+
+      &:hover:not(.active) {
+        background: #eff6ff !important;
+        border-color: #93c5fd !important;
+        color: #1d4ed8 !important;
+      }
+
+      &.active {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        border-color: #1d4ed8 !important;
+        color: #ffffff !important;
+        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
+      }
+    }
+  }
+
+  /* Full Rich Dark Colorful POS Product Boxes & Product Catalog Boxes */
+  .pos-grid .pos-card,
+  .product-grid-no-img .prod-item-card {
+    border-radius: 14px !important;
+    border-width: 1.5px !important;
+    border-style: solid !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+    transition: all 0.18s ease !important;
+
+    .card-top,
+    .prod-item-header {
+      .brand,
+      .brand-badge {
+        background: rgba(255, 255, 255, 0.22) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        padding: 4px 10px !important;
+        border-radius: 7px !important;
+        letter-spacing: 0.04em !important;
+      }
+
+      .stock {
+        background: rgba(0, 0, 0, 0.22) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        padding: 3px 9px !important;
+        border-radius: 999px !important;
+        font-size: 0.78rem !important;
+      }
+    }
+
+    h4, h3 {
+      color: #ffffff !important;
+      font-weight: 800 !important;
+    }
+
+    .prod-item-stats {
+      background: rgba(0, 0, 0, 0.2) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+
+      .stat {
+        .label { color: rgba(255, 255, 255, 0.78) !important; }
+        .value { color: #ffffff !important; }
+      }
+    }
+
+    .card-bottom {
+      .price {
+        color: #ffffff !important;
+        font-weight: 800 !important;
+      }
+
+      .add-btn {
+        background: #ffffff !important;
+        border-radius: 10px !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+      }
+    }
+
+    &:hover {
+      transform: translateY(-4px) !important;
+      filter: brightness(1.07);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.24) !important;
+
+      .card-bottom .add-btn {
+        transform: scale(1.12) !important;
+      }
+    }
+
+    /* 8 Distinct Full Rich Dark Solid Box Colors */
+    &:nth-child(8n + 1) {
+      background: linear-gradient(145deg, #e11d48 0%, #9f1239 100%) !important;
+      border-color: #881337 !important;
+      .add-btn { color: #be123c !important; }
+    }
+
+    &:nth-child(8n + 2) {
+      background: linear-gradient(145deg, #2563eb 0%, #1e40af 100%) !important;
+      border-color: #1e3a8a !important;
+      .add-btn { color: #1d4ed8 !important; }
+    }
+
+    &:nth-child(8n + 3) {
+      background: linear-gradient(145deg, #059669 0%, #065f46 100%) !important;
+      border-color: #064e3b !important;
+      .add-btn { color: #047857 !important; }
+    }
+
+    &:nth-child(8n + 4) {
+      background: linear-gradient(145deg, #d97706 0%, #92400e 100%) !important;
+      border-color: #78350f !important;
+      .add-btn { color: #b45309 !important; }
+    }
+
+    &:nth-child(8n + 5) {
+      background: linear-gradient(145deg, #7c3aed 0%, #5b21b6 100%) !important;
+      border-color: #4c1d95 !important;
+      .add-btn { color: #6d28d9 !important; }
+    }
+
+    &:nth-child(8n + 6) {
+      background: linear-gradient(145deg, #0d9488 0%, #115e59 100%) !important;
+      border-color: #134e4a !important;
+      .add-btn { color: #0f766e !important; }
+    }
+
+    &:nth-child(8n + 7) {
+      background: linear-gradient(145deg, #ea580c 0%, #9a3412 100%) !important;
+      border-color: #7c2d12 !important;
+      .add-btn { color: #c2410c !important; }
+    }
+
+    &:nth-child(8n + 8) {
+      background: linear-gradient(145deg, #0891b2 0%, #155e75 100%) !important;
+      border-color: #164e63 !important;
+      .add-btn { color: #0e7490 !important; }
+    }
+  }
+
+  /* Color-Coded POS Right Sidebar Boxes (Cart, Customer, Transport, Payment) */
+  .pos-sidebar {
+    overflow: hidden !important;
+
+    .sidebar-header {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+      border-bottom: none !important;
+      padding: 14px 16px !important;
+
+      .title {
+        color: #ffffff !important;
+
+        svg, h3 {
+          color: #ffffff !important;
+        }
+      }
+
+      .badge,
+      .p-badge {
+        background: #ffffff !important;
+        color: #b45309 !important;
+        font-weight: 800 !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
+      }
+    }
+
+    .sidebar-customer-transport {
+      padding: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+
+      /* Customer Details — Royal Blue Box */
+      > .input-box:first-child {
+        background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%) !important;
+        border: 1.5px solid #60a5fa !important;
+        border-left: 4px solid #2563eb !important;
+        border-radius: 12px !important;
+        padding: 11px 12px !important;
+        margin: 0 !important;
+
+        label {
+          color: #1e40af !important;
+          font-weight: 800 !important;
+        }
+
+        .p-inputgroup-addon {
+          background: #2563eb !important;
+          border-color: #2563eb !important;
+          color: #ffffff !important;
+        }
+
+        .p-inputtext {
+          background: #ffffff !important;
+          border-color: #93c5fd !important;
+          color: #0f172a !important;
+          font-weight: 600 !important;
+        }
+      }
+
+      /* Transport Vehicle — Teal Box */
+      > .input-box:nth-child(2) {
+        background: linear-gradient(160deg, #f0fdfa 0%, #ccfbf1 100%) !important;
+        border: 1.5px solid #2dd4bf !important;
+        border-left: 4px solid #0d9488 !important;
+        border-radius: 12px !important;
+        padding: 11px 12px !important;
+        margin: 0 !important;
+
+        label {
+          color: #0f766e !important;
+          font-weight: 800 !important;
+        }
+
+        .p-dropdown,
+        .p-multiselect,
+        .p-inputtext {
+          background: #ffffff !important;
+          border-color: #5eead4 !important;
+          color: #0f172a !important;
+          font-weight: 600 !important;
+        }
+      }
+    }
+
+    /* Cart Items — Violet Tinted Boxes */
+    .sidebar-cart-scrollable {
+      background: #ffffff !important;
+
+      .cart-item {
+        background: linear-gradient(160deg, #f5f3ff 0%, #ede9fe 100%) !important;
+        border: 1.5px solid #c4b5fd !important;
+        border-left: 4px solid #7c3aed !important;
+        border-radius: 10px !important;
+      }
+    }
+
+    /* Payment & Checkout Details — Emerald Green Box */
+    .sidebar-footer {
+      background: linear-gradient(160deg, #ecfdf5 0%, #d1fae5 100%) !important;
+      border: 1.5px solid #34d399 !important;
+      border-top: 4px solid #059669 !important;
+      border-radius: 12px !important;
+      margin: 10px !important;
+      padding: 12px !important;
+
+      > div:first-child label {
+        color: #065f46 !important;
+        font-weight: 800 !important;
+      }
+
+      .calc-grid {
+        background: #ffffff !important;
+        border: 1.5px solid #a7f3d0 !important;
+        border-radius: 10px !important;
+        padding: 12px !important;
+
+        .calc-row {
+          color: #1e293b !important;
+          font-weight: 700 !important;
+        }
+
+        .grand-total {
+          background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+          border: 1.5px solid #f59e0b !important;
+          border-radius: 9px !important;
+          padding: 9px 12px !important;
+          margin: 8px 0 4px 0 !important;
+
+          span:first-child {
+            color: #78350f !important;
+            font-weight: 800 !important;
+          }
+
+          span:last-child {
+            color: #b45309 !important;
+            font-weight: 900 !important;
+          }
+        }
+      }
+
+      .p-button-lg {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+        border-color: #047857 !important;
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3) !important;
+
+        &:hover:not(:disabled) {
+          background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
         }
       }
     }
@@ -4798,20 +5274,28 @@ form {
 .counter-hub-page {
   .hub-top-nav {
     background: #ffffff !important;
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 3px solid #2563eb !important;
     border-radius: 12px !important;
     padding: 10px 16px !important;
     margin-bottom: 20px !important;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
 
     .hub-tabs button {
       border-radius: 8px !important;
-      font-size: 0.82rem !important;
-      font-weight: 600 !important;
+      font-size: 0.83rem !important;
+      font-weight: 700 !important;
+      color: #334155 !important;
+
+      &:hover:not(.active) {
+        background: #eff6ff !important;
+        color: #1d4ed8 !important;
+      }
 
       &.active {
-        background: #111827 !important;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
         color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28) !important;
       }
     }
   }
