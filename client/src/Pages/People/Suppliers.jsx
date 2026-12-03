@@ -893,11 +893,16 @@ export default function Suppliers({ type }) {
                   Lahore - Sheikhupura - Faisalabad Rd,<br/>
                   Kot Abdul Malik, 39250
                 </p>
-                <p style={{margin: '10px 0 5px 0', borderTop: '1px dashed #cbd5e1', paddingTop: '5px'}}>Supplier Ledger Statement</p>
-                <div style={{display: 'flex', justifyContent: 'space-between', marginTop: '15px', fontSize: '14px'}}>
-                  <span><strong>Supplier:</strong> {selectedSupplier.name} ({selectedSupplier.company})</span>
-                  <span><strong>Period:</strong> {ledgerFilter === 'all' ? 'All Time' : `${ledgerFrom || ''} to ${ledgerTo || ''}`}</span>
-                  <span><strong>Print Date:</strong> {new Date().toLocaleDateString('en-GB')}</span>
+                <p style={{margin: '10px 0 5px 0', borderTop: '1px dashed #cbd5e1', paddingTop: '5px', fontWeight: 700}}>Supplier Ledger Statement</p>
+                <div style={{display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginTop: '12px', fontSize: '12.5px', textAlign: 'left'}}>
+                  <div>
+                    <div><strong>Supplier:</strong> {selectedSupplier.name}{selectedSupplier.company ? ` (${selectedSupplier.company})` : ''}</div>
+                    <div><strong>Phone:</strong> {selectedSupplier.phone || '—'} &nbsp;|&nbsp; <strong>Address:</strong> {selectedSupplier.address || '—'}</div>
+                  </div>
+                  <div style={{textAlign: 'right'}}>
+                    <div><strong>From Date:</strong> {ledgerFrom ? new Date(ledgerFrom).toLocaleDateString('en-GB') : (liveVisibleRows[0]?.purchase_date ? new Date(liveVisibleRows[0].purchase_date).toLocaleDateString('en-GB') : 'All Time')} &nbsp;→&nbsp; <strong>To Date:</strong> {ledgerTo ? new Date(ledgerTo).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB')}</div>
+                    <div><strong>Print Date:</strong> {new Date().toLocaleDateString('en-GB')}</div>
+                  </div>
                 </div>
               </div>
 
