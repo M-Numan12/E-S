@@ -82,10 +82,11 @@ export default function Suppliers({ type }) {
     purchase_date: new Date().toISOString().split('T')[0] 
   });
   const [undoLoading, setUndoLoading] = useState(false);
-  const [pendingEdits, setPendingEdits] = useState({}); // { [purchaseId]: { qty, rate, originalQty, originalRate, hasQtyChange, hasRateChange } }
+  const [pendingEdits, setPendingEdits] = useState({}); // { [purchaseId]: { qty, rate, adjustment, originalQty, originalRate, originalAdj, hasQtyChange, hasRateChange, hasAdjChange } }
   const [isSavingEdits, setIsSavingEdits] = useState(false);
   const qtyRefs = React.useRef({});  // { [rowId]: inputElement }
   const rateRefs = React.useRef({}); // { [rowId]: inputElement }
+  const adjRefs = React.useRef({});  // { [rowId]: inputElement }
 
   const sortedLedgerData = useMemo(() => {
     const sorted = [...ledgerData].sort((a, b) => new Date(a.purchase_date) - new Date(b.purchase_date));
@@ -268,14 +269,17 @@ export default function Suppliers({ type }) {
       
       // Back-calculate opening balance from current ending balance
       // Initial = Current - Total Historical Net Transaction Impact
-      const historicalImpact = sorted.reduce((sum, r) => sum + parseFloat(r.total_amount || 0) - parseFloat(r.paid_amount || 0), 0);
+      const historicalImpact = sorted.reduce(
+        (sum, r) => sum + (parseFloat(r.total_amount || 0) - parseFloat(r.paid_amount || 0) - parseFloat(r.adjustment_amount || 0)),
+        0
+      );
       const initialBal = parseFloat(supplier.balance || 0) - historicalImpact;
       setLedgerOpeningBalance(initialBal);
       
       // Add running_balance inline
       let cur = initialBal;
       const enriched = sorted.map(r => {
-        cur += parseFloat(r.total_amount || 0) - parseFloat(r.paid_amount || 0);
+        cur += parseFloat(r.total_amount || 0) - parseFloat(r.paid_amount || 0) - parseFloat(r.adjustment_amount || 0);
         return { ...r, running_balance: cur };
       });
       
@@ -402,21 +406,28 @@ export default function Suppliers({ type }) {
   // Handle field change in ledger row - uncontrolled DOM input + visual diff tracking
   const handleFieldChange = (row, field, val) => {
     setPendingEdits(prev => {
-      const currentQty  = field === 'qty'  ? val : (qtyRefs.current[row.id]?.value  ?? String(row.quantity));
-      const currentRate = field === 'rate' ? val : (rateRefs.current[row.id]?.value ?? String(row.rate));
+      const origAdj = parseFloat(row.adjustment_amount || 0);
+      const currentQty  = field === 'qty'  ? val : (qtyRefs.current[row.id]?.value  ?? String(row.quantity ?? ''));
+      const currentRate = field === 'rate' ? val : (rateRefs.current[row.id]?.value ?? String(row.rate ?? ''));
+      const currentAdj  = field === 'adjustment' ? val : (adjRefs.current[row.id]?.value ?? (origAdj !== 0 ? String(origAdj) : ''));
       
-      const hasQtyChange  = String(currentQty).trim()  !== String(row.quantity);
-      const hasRateChange = String(currentRate).trim() !== String(row.rate);
+      const hasQtyChange  = Boolean(row.product_name) && String(currentQty).trim()  !== String(row.quantity);
+      const hasRateChange = Boolean(row.product_name) && String(currentRate).trim() !== String(row.rate);
+      const parsedCurAdj = currentAdj === '' || currentAdj === '-' ? 0 : (parseFloat(currentAdj) || 0);
+      const hasAdjChange = Math.abs(parsedCurAdj - origAdj) > 0.0001;
       
       const next = { ...prev };
-      if (hasQtyChange || hasRateChange) {
+      if (hasQtyChange || hasRateChange || hasAdjChange) {
         next[row.id] = {
           qty: currentQty,
           rate: currentRate,
+          adjustment: currentAdj,
           originalQty: row.quantity,
           originalRate: row.rate,
+          originalAdj: origAdj,
           hasQtyChange,
-          hasRateChange
+          hasRateChange,
+          hasAdjChange
         };
       } else {
         delete next[row.id];
@@ -429,6 +440,10 @@ export default function Suppliers({ type }) {
   const handleRevertRow = (row) => {
     if (qtyRefs.current[row.id]) qtyRefs.current[row.id].value = row.quantity;
     if (rateRefs.current[row.id]) rateRefs.current[row.id].value = row.rate;
+    if (adjRefs.current[row.id]) {
+      const origAdj = parseFloat(row.adjustment_amount || 0);
+      adjRefs.current[row.id].value = origAdj !== 0 ? String(origAdj) : '';
+    }
     setPendingEdits(prev => {
       const next = { ...prev };
       delete next[row.id];
@@ -441,6 +456,9 @@ export default function Suppliers({ type }) {
     Object.entries(pendingEdits).forEach(([id, edit]) => {
       if (qtyRefs.current[id]) qtyRefs.current[id].value = edit.originalQty;
       if (rateRefs.current[id]) rateRefs.current[id].value = edit.originalRate;
+      if (adjRefs.current[id]) {
+        adjRefs.current[id].value = edit.originalAdj ? String(edit.originalAdj) : '';
+      }
     });
     setPendingEdits({});
   };
@@ -452,21 +470,29 @@ export default function Suppliers({ type }) {
     setIsSavingEdits(true);
     try {
       const savePromises = editEntries.map(([purchaseId, edit]) => {
-        const qty  = qtyRefs.current[purchaseId]?.value ?? edit.qty;
-        const rate = rateRefs.current[purchaseId]?.value ?? edit.rate;
+        const payload = { purchase_id: purchaseId };
+        if (edit.hasQtyChange || edit.hasRateChange) {
+          payload.new_qty = qtyRefs.current[purchaseId]?.value ?? edit.qty;
+          payload.new_rate = rateRefs.current[purchaseId]?.value ?? edit.rate;
+        }
+        if (edit.hasAdjChange) {
+          const rawAdj = adjRefs.current[purchaseId]?.value ?? edit.adjustment;
+          payload.new_adjustment = parseFloat(rawAdj) || 0;
+        }
         return fetch((API_BASE_URL + "/purchases/update-ledger-entry"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${localStorage.getItem('token')}`
           },
-          body: JSON.stringify({ purchase_id: purchaseId, new_qty: qty, new_rate: rate }),
+          body: JSON.stringify(payload),
         });
       });
       await Promise.all(savePromises);
       setPendingEdits({});
       qtyRefs.current = {};
       rateRefs.current = {};
+      adjRefs.current = {};
       // Refresh records & ledger
       const updatedRecords = await fetchRecords();
       const updatedSup = (updatedRecords || []).find(s => s.id === selectedSupplier.id);
@@ -724,8 +750,42 @@ export default function Suppliers({ type }) {
         // Calculate the beginning balance before the currently visible list of transactions
         const firstVisibleRow = sortedLedgerData[0];
         const periodOpeningBal = firstVisibleRow 
-          ? (parseFloat(firstVisibleRow.running_balance || 0) - (parseFloat(firstVisibleRow.total_amount || 0) - parseFloat(firstVisibleRow.paid_amount || 0))) 
+          ? (parseFloat(firstVisibleRow.running_balance || 0) - (parseFloat(firstVisibleRow.total_amount || 0) - parseFloat(firstVisibleRow.paid_amount || 0) - parseFloat(firstVisibleRow.adjustment_amount || 0))) 
           : ledgerOpeningBalance;
+
+        // Dynamically recalculate running balance forward when any row's Qty, Rate, or Adjustment is edited
+        let liveCursor = periodOpeningBal;
+        const liveVisibleRows = sortedLedgerData.map(r => {
+          const edit = pendingEdits[r.id];
+          const effTotal = (edit && r.product_name && (edit.hasQtyChange || edit.hasRateChange))
+            ? (parseFloat(edit.qty) || 0) * (parseFloat(edit.rate) || 0)
+            : (parseFloat(r.total_amount) || 0);
+          const effPaid = parseFloat(r.paid_amount) || 0;
+          const effAdj = edit && edit.hasAdjChange
+            ? (parseFloat(edit.adjustment) || 0)
+            : (parseFloat(r.adjustment_amount) || 0);
+          liveCursor += (effTotal - effPaid - effAdj);
+          return {
+            ...r,
+            effective_adjustment: effAdj,
+            live_running_balance: liveCursor
+          };
+        });
+
+        const totalPeriodAdjustment = liveVisibleRows.reduce((sum, r) => sum + (parseFloat(r.effective_adjustment) || 0), 0);
+
+        const pendingBalanceDelta = sortedLedgerData.reduce((sum, r) => {
+          const edit = pendingEdits[r.id];
+          if (!edit) return sum;
+          const oldTot = parseFloat(r.total_amount) || 0;
+          const newTot = (r.product_name && (edit.hasQtyChange || edit.hasRateChange))
+            ? (parseFloat(edit.qty) || 0) * (parseFloat(edit.rate) || 0)
+            : oldTot;
+          const oldAdj = parseFloat(r.adjustment_amount) || 0;
+          const newAdj = edit.hasAdjChange ? (parseFloat(edit.adjustment) || 0) : oldAdj;
+          return sum + (newTot - oldTot) - (newAdj - oldAdj);
+        }, 0);
+        const liveSupplierBalance = (parseFloat(selectedSupplier.balance) || 0) + pendingBalanceDelta;
 
         // Construct visual rows array passed to DataTable
         const datatableRows = [
@@ -739,13 +799,16 @@ export default function Suppliers({ type }) {
             rate: null,
             paid_amount: 0,
             total_amount: 0,
-            running_balance: periodOpeningBal
+            adjustment_amount: 0,
+            effective_adjustment: 0,
+            running_balance: periodOpeningBal,
+            live_running_balance: periodOpeningBal
           },
-          ...sortedLedgerData
+          ...liveVisibleRows
         ];
 
         return (
-        <div className="modal-overlay" onClick={() => { setShowLedgerModal(false); setIsLedgerMaximized(false); setPendingEdits({}); qtyRefs.current = {}; rateRefs.current = {}; }}>
+        <div className="modal-overlay" onClick={() => { setShowLedgerModal(false); setIsLedgerMaximized(false); setPendingEdits({}); qtyRefs.current = {}; rateRefs.current = {}; adjRefs.current = {}; }}>
           <div className="modal" onClick={(e) => e.stopPropagation()} style={{
             maxWidth: isLedgerMaximized ? '100vw' : '1280px',
             width: isLedgerMaximized ? '100vw' : '96%',
@@ -814,7 +877,7 @@ export default function Suppliers({ type }) {
                 >
                   {isLedgerMaximized ? <Minimize2 size={18} color="#475569" /> : <Maximize2 size={18} color="#475569" />}
                 </button>
-                <button className="modal-close" onClick={() => { setShowLedgerModal(false); setIsLedgerMaximized(false); setPendingEdits({}); qtyRefs.current = {}; rateRefs.current = {}; }}><X size={20} /></button>
+                <button className="modal-close" onClick={() => { setShowLedgerModal(false); setIsLedgerMaximized(false); setPendingEdits({}); qtyRefs.current = {}; rateRefs.current = {}; adjRefs.current = {}; }}><X size={20} /></button>
               </div>
             </div>
 
@@ -847,6 +910,7 @@ export default function Suppliers({ type }) {
                     <th style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left'}}>Vehicle</th>
                     <th style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left'}}>Gatepass</th>
                     <th style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right'}}>Qty</th>
+                    <th style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right'}}>Adjustment</th>
                     <th style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right'}}>Debit</th>
                     <th style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right'}}>Credit</th>
                     <th style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right'}}>Balance</th>
@@ -856,15 +920,16 @@ export default function Suppliers({ type }) {
                   <tr style={{background: '#f8fafc', fontStyle: 'italic'}}>
                     <td style={{border: '1px solid #cbd5e1', padding: '8px'}}>—</td>
                     <td style={{border: '1px solid #cbd5e1', padding: '8px'}}>Opening</td>
-                    <td colSpan="6" style={{border: '1px solid #cbd5e1', padding: '8px'}}>Opening Balance Brought Forward</td>
+                    <td colSpan="7" style={{border: '1px solid #cbd5e1', padding: '8px'}}>Opening Balance Brought Forward</td>
                     <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', fontWeight: 'bold'}}>
                       Rs. {Math.abs(periodOpeningBal).toLocaleString()} {periodOpeningBal > 0 ? 'Dr' : 'Cr'}
                     </td>
                   </tr>
                   
-                  {sortedLedgerData.map((row, index) => {
+                  {liveVisibleRows.map((row, index) => {
                     const tot = parseFloat(row.total_amount) || 0;
                     const paid = parseFloat(row.paid_amount) || 0;
+                    const adj = parseFloat(row.effective_adjustment) || 0;
                     const debitVal = tot < 0 ? Math.abs(tot) : (paid > 0 ? paid : 0);
                     const creditVal = tot > 0 ? tot : (paid < 0 ? Math.abs(paid) : 0);
                     return (
@@ -879,6 +944,9 @@ export default function Suppliers({ type }) {
                         <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right'}}>
                           {row.product_name ? `${row.quantity} ${row.unit}` : '—'}
                         </td>
+                        <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: '#b45309', fontWeight: adj !== 0 ? 'bold' : 'normal'}}>
+                          {adj !== 0 ? `Rs. ${adj.toLocaleString()}` : '—'}
+                        </td>
                         <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: 'green'}}>
                           {debitVal > 0 ? debitVal.toLocaleString() : '—'}
                         </td>
@@ -886,7 +954,7 @@ export default function Suppliers({ type }) {
                           {creditVal > 0 ? creditVal.toLocaleString() : '—'}
                         </td>
                         <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', fontWeight: 'bold'}}>
-                          Rs. {Math.abs(parseFloat(row.running_balance || 0)).toLocaleString()} {parseFloat(row.running_balance || 0) > 0 ? 'Dr' : 'Cr'}
+                          Rs. {Math.abs(parseFloat(row.live_running_balance || 0)).toLocaleString()} {parseFloat(row.live_running_balance || 0) > 0 ? 'Dr' : 'Cr'}
                         </td>
                       </tr>
                     );
@@ -894,7 +962,10 @@ export default function Suppliers({ type }) {
                 </tbody>
                 <tfoot>
                   <tr style={{background: '#f8fafc', fontWeight: 'bold'}}>
-                    <td colSpan="6" style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right'}}>Final Outstanding Balance:</td>
+                    <td colSpan="6" style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right'}}>Totals &amp; Final Balance:</td>
+                    <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: '#b45309'}}>
+                      Rs. {totalPeriodAdjustment.toLocaleString()}
+                    </td>
                     <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: 'green'}}>
                       Rs. {sortedLedgerData.reduce((sum, r) => {
                         const tot = parseFloat(r.total_amount) || 0;
@@ -909,8 +980,8 @@ export default function Suppliers({ type }) {
                         return sum + (tot > 0 ? tot : (paid < 0 ? Math.abs(paid) : 0));
                       }, 0).toLocaleString()}
                     </td>
-                    <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: parseFloat(selectedSupplier.balance) > 0 ? 'red' : 'green'}}>
-                      Rs. {Math.abs(parseFloat(selectedSupplier.balance)).toLocaleString()} ({parseFloat(selectedSupplier.balance) > 0 ? 'Payable' : 'Advance'})
+                    <td style={{border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: liveSupplierBalance > 0 ? 'red' : 'green'}}>
+                      Rs. {Math.abs(liveSupplierBalance).toLocaleString()} ({liveSupplierBalance > 0 ? 'Payable' : 'Advance'})
                     </td>
                   </tr>
                 </tfoot>
@@ -957,22 +1028,28 @@ export default function Suppliers({ type }) {
                 )}
               </div>
 
-              <div className="stats-mini-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '20px' }}>
-                <div className="stat-item" style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '10px', border: '1px solid #f1f5f9' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 600 }}>Total Transactions</div>
-                  <div style={{ fontSize: '1.25rem', color: '#0f172a', fontWeight: 700 }}>{sortedLedgerData.length} records</div>
+              <div className="stats-mini-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px', marginBottom: '20px' }}>
+                <div className="stat-item" style={{ background: '#eff6ff', padding: '12px 16px', borderRadius: '10px', border: '1px solid #bfdbfe' }}>
+                  <div style={{ fontSize: '0.73rem', color: '#1d4ed8', textTransform: 'uppercase', fontWeight: 700 }}>Total Transactions</div>
+                  <div style={{ fontSize: '1.2rem', color: '#1e3a8a', fontWeight: 800 }}>{sortedLedgerData.length} records</div>
                 </div>
-                <div className="stat-item" style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '10px', border: '1px solid #f1f5f9' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 600 }}>Net Value In Period</div>
-                  <div style={{ fontSize: '1.25rem', color: '#0f172a', fontWeight: 700 }}>
-                    Rs. {sortedLedgerData.reduce((sum, item) => sum + (parseFloat(item.total_amount||0) - parseFloat(item.paid_amount||0)), 0).toLocaleString()}
+                <div className="stat-item" style={{ background: '#fffbeb', padding: '12px 16px', borderRadius: '10px', border: '1px solid #fde68a' }}>
+                  <div style={{ fontSize: '0.73rem', color: '#b45309', textTransform: 'uppercase', fontWeight: 700 }}>Total Adjustment</div>
+                  <div style={{ fontSize: '1.2rem', color: '#92400e', fontWeight: 800 }}>
+                    Rs. {totalPeriodAdjustment.toLocaleString()}
                   </div>
                 </div>
-                <div className="stat-item" style={{ background: parseFloat(selectedSupplier.balance) > 0 ? '#fff1f2' : '#f0fdf4', padding: '12px 16px', borderRadius: '10px', border: '1px solid #f1f5f9' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 600 }}>Live Ledger Balance</div>
-                  <div style={{ fontSize: '1.25rem', color: parseFloat(selectedSupplier.balance) > 0 ? '#e11d48' : '#16a34a', fontWeight: 700 }}>
-                    Rs. {Math.abs(parseFloat(selectedSupplier.balance)).toLocaleString()} 
-                    <span style={{fontSize:'0.8rem', marginLeft:'8px'}}>({parseFloat(selectedSupplier.balance) > 0 ? 'Payable' : 'Advance'})</span>
+                <div className="stat-item" style={{ background: '#f5f3ff', padding: '12px 16px', borderRadius: '10px', border: '1px solid #ddd6fe' }}>
+                  <div style={{ fontSize: '0.73rem', color: '#6d28d9', textTransform: 'uppercase', fontWeight: 700 }}>Net Value In Period</div>
+                  <div style={{ fontSize: '1.2rem', color: '#4c1d95', fontWeight: 800 }}>
+                    Rs. {liveVisibleRows.reduce((sum, item) => sum + (parseFloat(item.total_amount||0) - parseFloat(item.paid_amount||0) - parseFloat(item.effective_adjustment||0)), 0).toLocaleString()}
+                  </div>
+                </div>
+                <div className="stat-item" style={{ background: liveSupplierBalance > 0 ? '#fff1f2' : '#f0fdf4', padding: '12px 16px', borderRadius: '10px', border: liveSupplierBalance > 0 ? '1px solid #fecdd3' : '1px solid #bbf7d0' }}>
+                  <div style={{ fontSize: '0.73rem', color: liveSupplierBalance > 0 ? '#be123c' : '#047857', textTransform: 'uppercase', fontWeight: 700 }}>Live Ledger Balance</div>
+                  <div style={{ fontSize: '1.2rem', color: liveSupplierBalance > 0 ? '#e11d48' : '#16a34a', fontWeight: 800 }}>
+                    Rs. {Math.abs(liveSupplierBalance).toLocaleString()} 
+                    <span style={{fontSize:'0.78rem', marginLeft:'6px'}}>({liveSupplierBalance > 0 ? 'Payable' : 'Advance'})</span>
                   </div>
                 </div>
               </div>
@@ -1181,6 +1258,62 @@ export default function Suppliers({ type }) {
                       footerStyle={{ textAlign: 'right', fontWeight: 'bold', color: '#475569' }}
                       style={{ width: '85px' }}
                     />
+                    <Column
+                      header="Adjustment"
+                      body={row => {
+                        if (row.isOpening) return <span style={{color:'#cbd5e1'}}>—</span>;
+                        const isEdited = pendingEdits[row.id];
+                        const isAdjChanged = isEdited?.hasAdjChange;
+                        const savedAdj = parseFloat(row.adjustment_amount || 0);
+                        return (
+                          <div style={{display: 'flex', flexDirection: 'column', gap: '2px'}}>
+                            <input
+                              type="number"
+                              step="any"
+                              placeholder="0"
+                              defaultValue={savedAdj !== 0 ? savedAdj : ''}
+                              ref={el => { if (el) adjRefs.current[row.id] = el; }}
+                              style={{
+                                width: '82px',
+                                padding: '4px 6px',
+                                fontSize: '0.82rem',
+                                border: isAdjChanged ? '2px solid #f59e0b' : '1.5px solid #fcd34d',
+                                borderRadius: '6px',
+                                fontWeight: (isAdjChanged || savedAdj !== 0) ? '700' : '500',
+                                background: isAdjChanged ? '#fef3c7' : '#fffbeb',
+                                color: '#92400e',
+                                textAlign: 'right',
+                                transition: 'all 0.15s ease'
+                              }}
+                              onChange={(e) => handleFieldChange(row, 'adjustment', e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleSavePendingEdits();
+                                }
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                              title="Enter adjustment amount (deducts from balance forward; negative adds)"
+                            />
+                            {isAdjChanged && (
+                              <span style={{fontSize: '0.67rem', color: '#dc2626', textDecoration: 'line-through', fontWeight: 600, textAlign: 'right'}}>
+                                was: Rs. {savedAdj.toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      }}
+                      footer={
+                        <div>
+                          <div style={{fontWeight:'800', fontSize:'0.9rem', color:'#b45309'}}>
+                            Rs. {totalPeriodAdjustment.toLocaleString()}
+                          </div>
+                          <small style={{fontSize:'0.62rem', fontWeight:'600', color:'#92400e'}}>Total Adjustment</small>
+                        </div>
+                      }
+                      footerStyle={{ textAlign: 'right', background: '#fffbeb' }}
+                      style={{ width: '105px', textAlign: 'right' }}
+                    />
                     <Column 
                       header="Debit (-)" 
                       body={row => {
@@ -1259,7 +1392,7 @@ export default function Suppliers({ type }) {
                     <Column 
                       header="Balance" 
                       body={row => {
-                        const b = parseFloat(row.running_balance || 0);
+                        const b = parseFloat(row.live_running_balance ?? row.running_balance ?? 0);
                         return (
                           <span style={{fontWeight: '800', color: b > 0 ? '#e11d48' : '#16a34a'}}>
                             Rs. {Math.abs(b).toLocaleString()}
@@ -1269,8 +1402,8 @@ export default function Suppliers({ type }) {
                       }}
                       footer={
                         <div>
-                          <div style={{fontWeight:'800', fontSize:'0.95rem', color: parseFloat(selectedSupplier.balance) > 0 ? '#e11d48' : '#16a34a'}}>
-                            Rs. {Math.abs(parseFloat(selectedSupplier.balance)).toLocaleString()}
+                          <div style={{fontWeight:'800', fontSize:'0.95rem', color: liveSupplierBalance > 0 ? '#e11d48' : '#16a34a'}}>
+                            Rs. {Math.abs(liveSupplierBalance).toLocaleString()}
                           </div>
                           <small style={{fontSize:'0.6rem', fontWeight:'normal', color:'#64748b'}}>Live Balance</small>
                         </div>

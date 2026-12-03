@@ -139,6 +139,7 @@ CREATE TABLE IF NOT EXISTS purchases (
   rate NUMERIC(15, 2) DEFAULT 0,
   total_amount NUMERIC(15, 2) DEFAULT 0,
   paid_amount NUMERIC(15, 2) DEFAULT 0,
+  adjustment_amount NUMERIC(15, 2) DEFAULT 0,
   balance_amount NUMERIC(15, 2) DEFAULT 0,
   delivery_charges NUMERIC(15, 2) DEFAULT 0,
   fare_payment_type VARCHAR(100) DEFAULT 'Pending',

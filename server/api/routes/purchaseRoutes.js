@@ -5,6 +5,16 @@ const auth = require('../middleware/auth');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
+// Ensure adjustment_amount column exists on purchases table automatically
+let adjustmentColReady = false;
+async function ensureAdjustmentColumn(dbClient = pool) {
+  if (adjustmentColReady) return;
+  await dbClient.query(
+    `ALTER TABLE purchases ADD COLUMN IF NOT EXISTS adjustment_amount NUMERIC(15, 2) DEFAULT 0`
+  );
+  adjustmentColReady = true;
+}
+
 // Get all purchases/payments for all suppliers (Summary)
 router.get('/ledger/all', auth, async (req, res) => {
   try {
@@ -62,6 +72,7 @@ router.get('/product/:productId', auth, async (req, res) => {
 // Get all purchases for a specific supplier (Ledger)
 router.get('/supplier/:supplierId', auth, async (req, res) => {
   try {
+    await ensureAdjustmentColumn();
     const { type, from, to } = req.query;
     let query = `
       SELECT p.*, pr.name as product_name, pr.unit, pr.brand 
@@ -355,42 +366,65 @@ router.post('/ledger/undo', auth, async (req, res) => {
   }
 });
 
-// Update a specific purchase entry (from Ledger)
+// Update a specific purchase entry (from Ledger: Qty, Rate, and/or Row Adjustment)
 router.post('/update-ledger-entry', auth, async (req, res) => {
-  if (!isAdmin(req)) return res.status(403).json({ error: 'Only admins can edit ledger entries' });
+  const { purchase_id, new_qty, new_rate, new_adjustment } = req.body;
+  const isEditingQtyOrRate = new_qty !== undefined || new_rate !== undefined;
+  if (isEditingQtyOrRate && !isAdmin(req)) {
+    return res.status(403).json({ error: 'Only admins can edit quantity or rate' });
+  }
+
   const client = await pool.connect();
   try {
+    await ensureAdjustmentColumn(client);
     await client.query('BEGIN');
-    const { purchase_id, new_qty, new_rate } = req.body;
 
     // 1. Get original purchase details
-    const oldRes = await client.query('SELECT * FROM purchases WHERE id = $1', [purchase_id]);
+    const oldRes = await client.query('SELECT * FROM purchases WHERE id = $1 FOR UPDATE', [purchase_id]);
     if (oldRes.rows.length === 0) throw new Error('Purchase not found');
-    const { quantity: old_qty, total_amount: old_total, supplier_id, product_id } = oldRes.rows[0];
+    const oldRow = oldRes.rows[0];
 
-    // 2. Calculate new totals
-    const n_qty = parseFloat(new_qty) || 0;
-    const n_rate = parseFloat(new_rate) || 0;
-    const new_total = n_qty * n_rate;
-    const total_diff = new_total - (parseFloat(old_total) || 0);
-    const qty_diff = n_qty - (parseFloat(old_qty) || 0);
+    // Counter isolation check for non-admin users updating row adjustments
+    if (!isAdmin(req)) {
+      const userModule = req.user.module_type || 'Retail 1';
+      if (oldRow.module_type && oldRow.module_type !== userModule) {
+        throw new Error('Unauthorized to edit this counter ledger entry');
+      }
+    }
+
+    const old_qty = parseFloat(oldRow.quantity) || 0;
+    const old_rate = parseFloat(oldRow.rate) || 0;
+    const old_total = parseFloat(oldRow.total_amount) || 0;
+    const old_adj = parseFloat(oldRow.adjustment_amount) || 0;
+    const { supplier_id, product_id } = oldRow;
+
+    // 2. Calculate new totals and net balance delta
+    const n_qty = new_qty !== undefined ? (parseFloat(new_qty) || 0) : old_qty;
+    const n_rate = new_rate !== undefined ? (parseFloat(new_rate) || 0) : old_rate;
+    const n_adj = new_adjustment !== undefined ? (parseFloat(new_adjustment) || 0) : old_adj;
+
+    const new_total = isEditingQtyOrRate ? (n_qty * n_rate) : old_total;
+    const total_diff = new_total - old_total;
+    const adj_diff = n_adj - old_adj;
+    const balance_diff = total_diff - adj_diff;
+    const qty_diff = n_qty - old_qty;
 
     // 3. Update purchases record
     await client.query(
-      'UPDATE purchases SET quantity = $1, rate = $2, total_amount = $3, balance_amount = balance_amount + $4 WHERE id = $5',
-      [n_qty, n_rate, new_total, total_diff, purchase_id]
+      'UPDATE purchases SET quantity = $1, rate = $2, total_amount = $3, adjustment_amount = $4, balance_amount = balance_amount + $5 WHERE id = $6',
+      [n_qty, n_rate, new_total, n_adj, balance_diff, purchase_id]
     );
 
     // 4. Update Supplier Balance
-    if (supplier_id) {
+    if (supplier_id && balance_diff !== 0) {
       await client.query(
         'UPDATE suppliers SET balance = balance + $1 WHERE id = $2',
-        [total_diff, supplier_id]
+        [balance_diff, supplier_id]
       );
     }
 
-    // 5. Adjust Product Stock
-    if (product_id) {
+    // 5. Adjust Product Stock (only if qty changed)
+    if (product_id && qty_diff !== 0) {
       await client.query(
         'UPDATE products SET stock_quantity = stock_quantity + $1 WHERE id = $2',
         [qty_diff, product_id]
