@@ -2,9 +2,18 @@ const pool = require('../config/db');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
+// Ensure optional CNIC column exists on customers table automatically
+let cnicColReady = false;
+const ensureCustomerCnicColumn = async () => {
+  if (cnicColReady) return;
+  await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS cnic VARCHAR(50)`);
+  cnicColReady = true;
+};
+
 // Get all customers (with isolation & high-speed aggregated join)
 exports.getCustomers = async (req, res) => {
   try {
+    await ensureCustomerCnicColumn();
     const { type } = req.query;
     let query = `
       SELECT c.*,
@@ -60,14 +69,16 @@ exports.getCustomers = async (req, res) => {
 // Add a customer
 exports.addCustomer = async (req, res) => {
   try {
-    const { name, phone, email, address, balance, module_type } = req.body;
+    await ensureCustomerCnicColumn();
+    const { name, phone, email, cnic, address, balance, module_type } = req.body;
     const finalModule = isAdmin(req) ? (module_type || 'Wholesale') : (req.user.module_type || 'Retail 1');
     const parsedBalance = isAdmin(req) ? parseFloat(balance) : 0;
     const finalBalance = isNaN(parsedBalance) ? 0 : parsedBalance;
+    const cleanCnic = (cnic || '').trim() || null;
     
     const result = await pool.query(
-      'INSERT INTO customers (name,phone,email,address,balance,opening_balance,user_id,module_type) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
-      [name, phone, email, address, finalBalance, finalBalance, req.user.id, finalModule]
+      'INSERT INTO customers (name,phone,email,cnic,address,balance,opening_balance,user_id,module_type) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *',
+      [name, phone, email, cleanCnic, address, finalBalance, finalBalance, req.user.id, finalModule]
     );
     res.json(result.rows[0]);
   } catch (err) { 
@@ -79,18 +90,20 @@ exports.addCustomer = async (req, res) => {
 // Update a customer
 exports.updateCustomer = async (req, res) => {
   try {
-    const { name, phone, email, address, balance } = req.body;
+    await ensureCustomerCnicColumn();
+    const { name, phone, email, cnic, address, balance } = req.body;
+    const cleanCnic = (cnic || '').trim() || null;
     let query;
     let params;
     
     if (isAdmin(req)) {
       const parsedBalance = parseFloat(balance);
       const finalBalance = isNaN(parsedBalance) ? 0 : parsedBalance;
-      query = 'UPDATE customers SET name=$1,phone=$2,email=$3,address=$4,balance=$5 WHERE id=$6 AND (module_type=$7 OR $8) RETURNING *';
-      params = [name, phone, email, address, finalBalance, req.params.id, req.user.module_type || 'Retail 1', true];
+      query = 'UPDATE customers SET name=$1,phone=$2,email=$3,cnic=$4,address=$5,balance=$6 WHERE id=$7 AND (module_type=$8 OR $9) RETURNING *';
+      params = [name, phone, email, cleanCnic, address, finalBalance, req.params.id, req.user.module_type || 'Retail 1', true];
     } else {
-      query = 'UPDATE customers SET name=$1,phone=$2,email=$3,address=$4 WHERE id=$5 AND (module_type=$6 OR $7) RETURNING *';
-      params = [name, phone, email, address, req.params.id, req.user.module_type || 'Retail 1', false];
+      query = 'UPDATE customers SET name=$1,phone=$2,email=$3,cnic=$4,address=$5 WHERE id=$6 AND (module_type=$7 OR $8) RETURNING *';
+      params = [name, phone, email, cleanCnic, address, req.params.id, req.user.module_type || 'Retail 1', false];
     }
 
     const result = await pool.query(query, params);

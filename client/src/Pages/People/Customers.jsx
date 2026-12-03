@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
+import { ColumnGroup } from 'primereact/columngroup';
+import { Row } from 'primereact/row';
 import ActionMenu from '../../components/ActionMenu';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
@@ -82,6 +84,7 @@ const emptyForm = {
   name: "",
   phone: "",
   email: "",
+  cnic: "",
   address: "",
   balance: "0",
 };
@@ -388,6 +391,7 @@ export default function Customers({ type }) {
       name: rec.name,
       phone: rec.phone || "",
       email: rec.email || "",
+      cnic: rec.cnic || "",
       address: rec.address || "",
       balance: rec.balance,
     });
@@ -664,7 +668,11 @@ export default function Customers({ type }) {
 
   const filtered = records.filter((r) => {
     // 1. Search Query Match
-    const matchesSearch = r.name.toLowerCase().includes(search.toLowerCase()) || (r.phone || "").includes(search);
+    const q = search.toLowerCase();
+    const matchesSearch =
+      r.name.toLowerCase().includes(q) ||
+      (r.phone || "").toLowerCase().includes(q) ||
+      (r.cnic || "").toLowerCase().includes(q);
     if (!matchesSearch) return false;
 
     // 2. Balance Filter (1 Lack/50k/Debtors/Creditors/Zero)
@@ -790,7 +798,7 @@ export default function Customers({ type }) {
         <div className="pos-table-actions" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '15px', flexWrap: 'wrap', marginBottom: '20px' }}>
           <div className="search-bar" style={{ flex: '1', minWidth: '250px' }}>
             <Search size={18} />
-            <input type="text" placeholder="Search by name or phone..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input type="text" placeholder="Search by name, phone, or CNIC..." value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           
           <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -870,6 +878,12 @@ export default function Customers({ type }) {
               </div>
             )} />
 
+            <Column field="cnic" header="CNIC" body={(rec) => (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: rec.cnic ? 600 : 400, color: rec.cnic ? '#1e293b' : '#94a3b8' }}>
+                <CreditCard size={12} /> {rec.cnic || "—"}
+              </div>
+            )} />
+
             <Column header="Location" body={(rec) => (
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: '#475569' }}><MapPin size={12} /> {rec.address || "—"}</div>
             )} />
@@ -914,6 +928,7 @@ export default function Customers({ type }) {
               <th style={{ padding: '8px', textAlign: 'left', border: '1px solid #cbd5e1', fontWeight: 'bold' }}>ID</th>
               <th style={{ padding: '8px', textAlign: 'left', border: '1px solid #cbd5e1', fontWeight: 'bold' }}>Customer Name</th>
               <th style={{ padding: '8px', textAlign: 'left', border: '1px solid #cbd5e1', fontWeight: 'bold' }}>Phone</th>
+              <th style={{ padding: '8px', textAlign: 'left', border: '1px solid #cbd5e1', fontWeight: 'bold' }}>CNIC</th>
               <th style={{ padding: '8px', textAlign: 'left', border: '1px solid #cbd5e1', fontWeight: 'bold' }}>Location</th>
               <th style={{ padding: '8px', textAlign: 'right', border: '1px solid #cbd5e1', fontWeight: 'bold' }}>Balance</th>
             </tr>
@@ -938,6 +953,7 @@ export default function Customers({ type }) {
                     ) : null; })()}
                   </td>
                   <td style={{ padding: '8px', border: '1px solid #cbd5e1' }}>{rec.phone || '—'}</td>
+                  <td style={{ padding: '8px', border: '1px solid #cbd5e1' }}>{rec.cnic || '—'}</td>
                   <td style={{ padding: '8px', border: '1px solid #cbd5e1' }}>{rec.address || '—'}</td>
                   <td style={{ padding: '8px', border: '1px solid #cbd5e1', textAlign: 'right', fontWeight: 'bold', color: bal > 0 ? '#b91c1c' : bal < 0 ? '#15803d' : '#64748b' }}>
                     {balStr}
@@ -997,6 +1013,14 @@ export default function Customers({ type }) {
                       onChange={(e) => setForm({ ...form, address: e.target.value })} />
                   </div>
                 </div>
+                <div className="form-group full-width">
+                  <label>CNIC Number (Optional)</label>
+                  <div className="input-wrapper">
+                    <CreditCard size={18} />
+                    <input type="text" value={form.cnic} placeholder="e.g. 35202-1234567-1 (Optional)"
+                      onChange={(e) => setForm({ ...form, cnic: e.target.value })} />
+                  </div>
+                </div>
               </div>
 
               {user?.role === 'admin' && (
@@ -1035,6 +1059,74 @@ export default function Customers({ type }) {
           ? (parseFloat(firstVisibleRow.running_balance || 0) - (parseFloat(firstVisibleRow.net_amount || 0) - parseFloat(firstVisibleRow.paid_amount || 0)))
           : liveBalance;
 
+
+        // Format helper for dd/mm/yy (matching classic General Ledger format)
+        const fmtShortDate = (dInput) => {
+          if (!dInput) return '—';
+          const d = new Date(dInput);
+          if (isNaN(d.getTime())) return '—';
+          const dd = String(d.getDate()).padStart(2, '0');
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const yy = String(d.getFullYear()).slice(-2);
+          return `${dd}/${mm}/${yy}`;
+        };
+
+        const fromDateDisplay = ledgerFrom
+          ? fmtShortDate(ledgerFrom)
+          : (filteredLedgerData[0]?.created_at ? fmtShortDate(filteredLedgerData[0].created_at) : fmtShortDate(new Date()));
+        const toDateDisplay = ledgerTo
+          ? fmtShortDate(ledgerTo)
+          : (filteredLedgerData[filteredLedgerData.length - 1]?.created_at ? fmtShortDate(filteredLedgerData[filteredLedgerData.length - 1].created_at) : fmtShortDate(new Date()));
+
+        const totalPeriodDebit = filteredLedgerData.reduce((sum, r) => sum + (parseFloat(r.net_amount) > 0 ? parseFloat(r.net_amount) : 0), 0);
+        const totalPeriodCredit = filteredLedgerData.reduce((sum, r) => {
+          const net = parseFloat(r.net_amount) || 0;
+          const paid = parseFloat(r.paid_amount) || 0;
+          return sum + (net < 0 ? Math.abs(net) : (paid > 0 ? paid : 0));
+        }, 0);
+
+        const ledgerHeaderGroup = (
+          <ColumnGroup>
+            <Row>
+              <Column header="Sr#" rowSpan={2} style={{ width: '48px', textAlign: 'center' }} />
+              <Column header="Date" rowSpan={2} style={{ width: '88px', textAlign: 'center' }} />
+              <Column header="DESCRIPTION" colSpan={5} style={{ textAlign: 'center', background: '#e0e7ff', color: '#1e3a8a', letterSpacing: '0.08em' }} />
+              <Column header="Debit" rowSpan={2} style={{ width: '105px', textAlign: 'right' }} />
+              <Column header="Credit" rowSpan={2} style={{ width: '105px', textAlign: 'right' }} />
+              <Column header="Balance" rowSpan={2} style={{ width: '115px', textAlign: 'right' }} />
+            </Row>
+            <Row>
+              <Column header="Product" style={{ minWidth: '175px' }} />
+              <Column header="Qty" style={{ width: '65px', textAlign: 'center' }} />
+              <Column header="Rate" style={{ width: '75px', textAlign: 'right' }} />
+              <Column header="Vehicle No" style={{ width: '100px' }} />
+              <Column header="Receipt No" style={{ width: '95px' }} />
+            </Row>
+          </ColumnGroup>
+        );
+
+        const ledgerFooterGroup = (
+          <ColumnGroup>
+            <Row>
+              <Column footer="Totals:" colSpan={7} footerStyle={{ textAlign: 'right', fontWeight: 800, color: '#1e293b' }} />
+              <Column footer={`Rs. ${totalPeriodDebit.toLocaleString()}`} footerStyle={{ textAlign: 'right', fontWeight: 800, color: '#dc2626' }} />
+              <Column footer={`Rs. ${totalPeriodCredit.toLocaleString()}`} footerStyle={{ textAlign: 'right', fontWeight: 800, color: '#16a34a' }} />
+              <Column
+                footer={
+                  <div>
+                    <div style={{ fontWeight: 800, fontSize: '0.95rem', color: liveBalance > 0 ? '#dc2626' : '#16a34a' }}>
+                      Rs. {Math.abs(liveBalance).toLocaleString()}
+                    </div>
+                    <small style={{ fontSize: '0.62rem', fontWeight: 600, color: '#64748b' }}>
+                      {liveBalance > 0 ? 'Receivable' : liveBalance < 0 ? 'Advance' : 'Clear'}
+                    </small>
+                  </div>
+                }
+                footerStyle={{ textAlign: 'right' }}
+              />
+            </Row>
+          </ColumnGroup>
+        );
 
         // Construct rows for PrimeReact DataTable
         const datatableRows = [
@@ -1083,46 +1175,90 @@ export default function Customers({ type }) {
                 </div>
               </div>
 
-              {/* Print Only Ledger Report */}
-              <div ref={ledgerReportRef} className="ledger-report print-only" style={{ padding: '20px', color: 'black' }}>
-                <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
-                  <h2 style={{ margin: 0 }}>HAJI CEMENT TRADER</h2>
-                  <div style={{ fontSize: '12px', margin: '5px 0' }}>
-                    <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-8485288</p>
-                    <p style={{ margin: '2px 0' }}>Adeel: 0304-4556294</p>
+              {/* Print Only General Ledger Report (Classic HAJI CEMENT TRADER Layout) */}
+              <div ref={ledgerReportRef} className="ledger-report print-only" style={{ padding: '16px', color: '#000', fontFamily: 'Arial, sans-serif' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
+                  <div>
+                    <h2 style={{ margin: '0', fontSize: '18px', fontWeight: 800, letterSpacing: '0.03em' }}>HAJI CEMENT TRADER</h2>
+                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#333', marginBottom: '8px' }}>GENERAL LEDGER</div>
+                    <table style={{ borderCollapse: 'collapse', fontSize: '12px', lineHeight: '1.45' }}>
+                      <tbody>
+                        <tr>
+                          <td style={{ fontWeight: 700, paddingRight: '12px' }}>Customer Name:</td>
+                          <td style={{ fontWeight: 700 }}>{selectedCustomer.name}</td>
+                        </tr>
+                        <tr>
+                          <td style={{ fontWeight: 700, paddingRight: '12px' }}>Customer Address:</td>
+                          <td>{selectedCustomer.address || '—'}</td>
+                        </tr>
+                        <tr>
+                          <td style={{ fontWeight: 700, paddingRight: '12px' }}>Contact No:</td>
+                          <td>{selectedCustomer.phone || '—'}</td>
+                        </tr>
+                        <tr>
+                          <td style={{ fontWeight: 700, paddingRight: '12px' }}>CNIC No:</td>
+                          <td>{selectedCustomer.cnic || '—'}</td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
-                  <p style={{ fontSize: '11px', margin: '5px 0' }}>
-                    Lahore - Sheikhupura - Faisalabad Rd,<br />
-                    Kot Abdul Malik, 39250
-                  </p>
-                  <p style={{ margin: '10px 0 5px 0', borderTop: '1px dashed #cbd5e1', paddingTop: '5px' }}>Customer Financial Ledger Report</p>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '15px', fontSize: '14px' }}>
-                    <span><strong>Customer:</strong> {selectedCustomer.name}</span>
-                    <span><strong>Period:</strong> {ledgerFilter === 'all' ? 'All Time' : `${ledgerFrom} to ${ledgerTo}`}</span>
-                    <span><strong>Date:</strong> {new Date().toLocaleDateString('en-GB')}</span>
+                  <div style={{ textAlign: 'right', fontSize: '12px' }}>
+                    <div style={{ fontSize: '10.5px', color: '#333', marginBottom: '8px', lineHeight: '1.4' }}>
+                      <div>Tariq Mehmood: 0300-8485288 | Adeel: 0304-4556294</div>
+                      <div>Lahore - Sheikhupura - Faisalabad Rd, Kot Abdul Malik, 39250</div>
+                    </div>
+                    <table style={{ borderCollapse: 'collapse', marginLeft: 'auto', fontSize: '12px', lineHeight: '1.5' }}>
+                      <tbody>
+                        <tr>
+                          <td style={{ fontWeight: 700, paddingRight: '14px', textAlign: 'left' }}>From Date:</td>
+                          <td style={{ textAlign: 'right' }}>{fromDateDisplay}</td>
+                        </tr>
+                        <tr>
+                          <td style={{ fontWeight: 700, paddingRight: '14px', textAlign: 'left' }}>To Date:</td>
+                          <td style={{ textAlign: 'right' }}>{toDateDisplay}</td>
+                        </tr>
+                        <tr>
+                          <td style={{ fontWeight: 700, paddingRight: '14px', textAlign: 'left', paddingTop: '4px' }}>Opening:</td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, paddingTop: '4px' }}>
+                            {periodOpeningBal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 </div>
 
-                <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px', marginTop: '6px' }}>
                   <thead>
-                    <tr style={{ background: '#f1f5f9' }}>
-                      <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left', width: '50px' }}>S.No.</th>
-                      <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Date</th>
-                      <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Ref/Bill</th>
-                      <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Product / Details</th>
-                      <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Vehicle</th>
-                      <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right' }}>Debit (+)</th>
-                      <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right' }}>Credit (-)</th>
-                      <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right' }}>Balance</th>
+                    <tr style={{ background: '#e5e7eb' }}>
+                      <th rowSpan="2" style={{ border: '1px solid #000', padding: '5px 4px', textAlign: 'center', width: '34px' }}>Sr#</th>
+                      <th rowSpan="2" style={{ border: '1px solid #000', padding: '5px 4px', textAlign: 'center', width: '68px' }}>Date</th>
+                      <th colSpan="5" style={{ border: '1px solid #000', padding: '4px', textAlign: 'center', letterSpacing: '0.06em' }}>DESCRIPTION</th>
+                      <th rowSpan="2" style={{ border: '1px solid #000', padding: '5px 6px', textAlign: 'right', width: '76px' }}>Debit</th>
+                      <th rowSpan="2" style={{ border: '1px solid #000', padding: '5px 6px', textAlign: 'right', width: '76px' }}>Credit</th>
+                      <th rowSpan="2" style={{ border: '1px solid #000', padding: '5px 6px', textAlign: 'right', width: '82px' }}>Balance</th>
+                    </tr>
+                    <tr style={{ background: '#f3f4f6' }}>
+                      <th style={{ border: '1px solid #000', padding: '4px 6px', textAlign: 'left' }}>Product</th>
+                      <th style={{ border: '1px solid #000', padding: '4px 4px', textAlign: 'center', width: '48px' }}>Qty</th>
+                      <th style={{ border: '1px solid #000', padding: '4px 4px', textAlign: 'right', width: '56px' }}>Rate</th>
+                      <th style={{ border: '1px solid #000', padding: '4px 6px', textAlign: 'center', width: '82px' }}>Vehicle No</th>
+                      <th style={{ border: '1px solid #000', padding: '4px 6px', textAlign: 'center', width: '74px' }}>Receipt No</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr style={{ background: '#f8fafc', fontStyle: 'italic' }}>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>—</td>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>Opening</td>
-                      <td colSpan="5" style={{ border: '1px solid #cbd5e1', padding: '8px' }}>Opening Balance Brought Forward</td>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>
-                        Rs. {Math.abs(periodOpeningBal).toLocaleString()} {periodOpeningBal > 0 ? 'Dr' : 'Cr'}
+                    <tr>
+                      <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'center' }}>1</td>
+                      <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'center' }}>{fromDateDisplay}</td>
+                      <td style={{ border: '1px solid #000', padding: '4px 6px', fontWeight: 700 }}>Opening Balance:</td>
+                      <td style={{ border: '1px solid #000', padding: '4px' }}></td>
+                      <td style={{ border: '1px solid #000', padding: '4px' }}></td>
+                      <td style={{ border: '1px solid #000', padding: '4px' }}></td>
+                      <td style={{ border: '1px solid #000', padding: '4px' }}></td>
+                      <td style={{ border: '1px solid #000', padding: '4px' }}></td>
+                      <td style={{ border: '1px solid #000', padding: '4px' }}></td>
+                      <td style={{ border: '1px solid #000', padding: '4px 6px', textAlign: 'right', fontWeight: 700 }}>
+                        {Math.abs(periodOpeningBal).toLocaleString()}{periodOpeningBal < 0 ? ' Cr' : ''}
                       </td>
                     </tr>
 
@@ -1130,74 +1266,66 @@ export default function Customers({ type }) {
                       let items = [];
                       try { items = typeof row.items === 'string' ? JSON.parse(row.items) : (row.items || []); } catch (e) { }
                       const isReturn = parseFloat(row.net_amount) < 0;
+                      const isPaymentOnly = parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0 && items.length === 0;
                       const debitVal = !isReturn && parseFloat(row.net_amount) > 0 ? parseFloat(row.net_amount) : 0;
                       const creditVal = isReturn ? Math.abs(parseFloat(row.net_amount)) : (parseFloat(row.paid_amount) > 0 ? parseFloat(row.paid_amount) : 0);
+                      const receiptLabel = isReturn ? `RET-${row.id}` : isPaymentOnly ? `PYM-${row.id}` : `Sale#:${row.id}`;
+                      const vehicleLabel = row.vehicle_number && row.vehicle_number2
+                        ? `${row.vehicle_number}/${row.vehicle_number2}`
+                        : (row.vehicle_number || '');
+
+                      const productText = isReturn
+                        ? (items.length > 0 ? `Return: ${items.map(i => formatItemName(i.brand, i.name)).join(', ')}` : 'Stock Return')
+                        : items.length > 0
+                          ? items.map(i => formatItemName(i.brand, i.name)).join(', ')
+                          : row.payment_type && (row.payment_type.includes('Adjustment') || row.payment_type.includes('Manual Adjustment'))
+                            ? row.payment_type
+                            : `CASH RECEIVE${row.payment_type && row.payment_type !== 'Cash' ? ` (${row.payment_type})` : ''}`;
+
+                      const qtyText = items.length > 0 ? items.map(i => Math.abs(parseFloat(i.qty || 0))).join(', ') : '';
+                      const rateText = items.length > 0 ? items.map(i => parseFloat(i.rate || 0).toLocaleString()).join(', ') : '';
+                      const runBal = parseFloat(row.running_balance || 0);
+
                       return (
-                        <tr key={row.id} style={isReturn ? { background: '#f0fdf4' } : {}}>
-                          <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{index + 1}</td>
-                          <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{new Date(row.created_at).toLocaleDateString('en-GB')}</td>
-                          <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>#SAL-{row.id}</td>
-                          <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>
-                            {isReturn
-                              ? (() => {
-                                let details = '↩ Stock Return';
-                                if (items.length > 0) details += ': ' + items.map(i => `${formatItemName(i.brand, i.name)} (${Math.abs(i.qty)} x Rs. ${i.rate})`).join(', ');
-                                if (Math.abs(parseFloat(row.paid_amount) || 0) > 0) details += ` | Cash Refund: Rs. ${Math.abs(parseFloat(row.paid_amount)).toLocaleString()} (${row.payment_type || 'Cash'})`;
-                                return details;
-                              })()
-                              : items.length > 0
-                                ? (() => {
-                                  let details = items.map(i => `${formatItemName(i.brand, i.name)} (${i.qty} x Rs. ${i.rate})`).join(', ');
-                                  if (parseFloat(row.delivery_charges || 0) > 0) details += ` + Delivery (Rs. ${parseFloat(row.delivery_charges).toLocaleString()})`;
-                                  if (parseFloat(row.discount || 0) > 0) details += ` - Discount (Rs. ${parseFloat(row.discount).toLocaleString()})`;
-                                  return details;
-                                })()
-                                : row.payment_type && (row.payment_type.includes('Adjustment') || row.payment_type.includes('Manual Adjustment'))
-                                  ? row.payment_type
-                                  : `Payment Received (${row.payment_type || 'Cash'})`
-                            }
+                        <tr key={row.id} style={index % 2 === 1 ? { background: '#f9fafb' } : {}}>
+                          <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'center' }}>{index + 2}</td>
+                          <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'center' }}>{fmtShortDate(row.created_at)}</td>
+                          <td style={{ border: '1px solid #000', padding: '4px 6px' }}>{productText}</td>
+                          <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'center' }}>{qtyText}</td>
+                          <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'right' }}>{rateText}</td>
+                          <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'center' }}>{vehicleLabel}</td>
+                          <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'center' }}>{receiptLabel}</td>
+                          <td style={{ border: '1px solid #000', padding: '4px 6px', textAlign: 'right' }}>
+                            {debitVal > 0 ? debitVal.toLocaleString() : ''}
                           </td>
-                          <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>
-                            {row.vehicle_number && row.vehicle_number2
-                              ? `${row.vehicle_number} / ${row.vehicle_number2}`
-                              : (row.vehicle_number || '—')
-                            }
+                          <td style={{ border: '1px solid #000', padding: '4px 6px', textAlign: 'right' }}>
+                            {creditVal > 0 ? creditVal.toLocaleString() : ''}
                           </td>
-                          <td style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: 'red' }}>
-                            {debitVal > 0 ? debitVal.toLocaleString() : '—'}
-                          </td>
-                          <td style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: 'green' }}>
-                            {creditVal > 0 ? creditVal.toLocaleString() : '—'}
-                          </td>
-                          <td style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>
-                            Rs. {Math.abs(parseFloat(row.running_balance || 0)).toLocaleString()} {parseFloat(row.running_balance || 0) > 0 ? 'Dr' : 'Cr'}
+                          <td style={{ border: '1px solid #000', padding: '4px 6px', textAlign: 'right', fontWeight: 700 }}>
+                            {Math.abs(runBal).toLocaleString()}{runBal < 0 ? ' Cr' : ''}
                           </td>
                         </tr>
                       );
                     })}
                   </tbody>
                   <tfoot>
-                    <tr style={{ background: '#f8fafc', fontWeight: 'bold' }}>
-                      <td colSpan="5" style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right' }}>Period Totals:</td>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: 'red' }}>
-                        Rs. {filteredLedgerData.reduce((sum, r) => sum + (parseFloat(r.net_amount) > 0 ? parseFloat(r.net_amount) : 0), 0).toLocaleString()}
+                    <tr style={{ background: '#e5e7eb', fontWeight: 800 }}>
+                      <td colSpan="7" style={{ border: '1px solid #000', padding: '5px 8px', textAlign: 'right' }}>Totals:</td>
+                      <td style={{ border: '1px solid #000', padding: '5px 6px', textAlign: 'right' }}>
+                        {totalPeriodDebit.toLocaleString()}
                       </td>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: 'green' }}>
-                        Rs. {filteredLedgerData.reduce((sum, r) => {
-                          const net = parseFloat(r.net_amount) || 0;
-                          const paid = parseFloat(r.paid_amount) || 0;
-                          return sum + (net < 0 ? Math.abs(net) : (paid > 0 ? paid : 0));
-                        }, 0).toLocaleString()}
+                      <td style={{ border: '1px solid #000', padding: '5px 6px', textAlign: 'right' }}>
+                        {totalPeriodCredit.toLocaleString()}
                       </td>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'right', color: liveBalance > 0 ? 'red' : 'green' }}>
-                        Rs. {Math.abs(liveBalance).toLocaleString()} ({liveBalance > 0 ? 'Receivable' : 'Advance'})
+                      <td style={{ border: '1px solid #000', padding: '5px 6px', textAlign: 'right' }}>
+                        {Math.abs(liveBalance).toLocaleString()} {liveBalance > 0 ? 'Dr' : liveBalance < 0 ? 'Cr' : ''}
                       </td>
                     </tr>
                   </tfoot>
                 </table>
-                <div style={{ marginTop: '40px', display: 'flex', justifyContent: 'space-between' }}>
-                  <div style={{ borderTop: '1px solid #000', width: '200px', textAlign: 'center', paddingTop: '5px' }}>Customer Signature</div>
-                  <div style={{ borderTop: '1px solid #000', width: '200px', textAlign: 'center', paddingTop: '5px' }}>Authorized Signature</div>
+                <div style={{ marginTop: '36px', display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+                  <div style={{ borderTop: '1px solid #000', width: '180px', textAlign: 'center', paddingTop: '5px' }}>Customer Signature</div>
+                  <div style={{ borderTop: '1px solid #000', width: '180px', textAlign: 'center', paddingTop: '5px' }}>Authorized Signature</div>
                 </div>
               </div>
 
@@ -1289,45 +1417,58 @@ export default function Customers({ type }) {
                   </div>
                 </div>
 
+                {/* General Ledger Customer Identity Strip (Matches Printed General Ledger) */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px', fontSize: '0.84rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '3px 14px', color: '#1e293b' }}>
+                    <strong style={{ color: '#475569' }}>Customer Name:</strong><span style={{ fontWeight: 700 }}>{selectedCustomer.name}</span>
+                    <strong style={{ color: '#475569' }}>Customer Address:</strong><span>{selectedCustomer.address || '—'}</span>
+                    <strong style={{ color: '#475569' }}>Contact No:</strong><span>{selectedCustomer.phone || '—'}</span>
+                    <strong style={{ color: '#475569' }}>CNIC No:</strong><span>{selectedCustomer.cnic || '—'}</span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '3px 14px', color: '#1e293b', alignContent: 'start' }}>
+                    <strong style={{ color: '#475569' }}>From Date:</strong><span style={{ textAlign: 'right', fontWeight: 600 }}>{fromDateDisplay}</span>
+                    <strong style={{ color: '#475569' }}>To Date:</strong><span style={{ textAlign: 'right', fontWeight: 600 }}>{toDateDisplay}</span>
+                    <strong style={{ color: '#475569' }}>Opening:</strong><span style={{ textAlign: 'right', fontWeight: 800, color: '#0f172a' }}>Rs. {periodOpeningBal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
+                </div>
+
                 {loading ? (
                   <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>Loading ledger data...</div>
                 ) : (
-                  <div style={{ background: 'white', borderRadius: '10px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+                  <div style={{ background: 'white', borderRadius: '10px', border: '1px solid #cbd5e1', overflow: 'hidden' }}>
                     <DataTable
                       value={datatableRows}
+                      headerColumnGroup={ledgerHeaderGroup}
+                      footerColumnGroup={ledgerFooterGroup}
                       scrollable
                       scrollHeight={isLedgerMaximized ? "calc(100vh - 380px)" : "380px"}
                       className="p-datatable-sm card-table"
                       stripedRows
                       responsiveLayout="scroll"
                       rowHover
-                      style={{ fontSize: '0.9rem' }}
+                      style={{ fontSize: '0.88rem' }}
                       tableStyle={{ width: '100%' }}
                       emptyMessage="No records found in this period."
                     >
                       <Column
-                        header="S.No"
-                        body={(row, options) => row.isOpening ? '—' : (ledgerSearch.trim() ? options.rowIndex + 1 : options.rowIndex)}
-                        style={{ width: '45px', textAlign: 'center' }}
+                        body={(row, options) => options.rowIndex + 1}
+                        style={{ width: '48px', textAlign: 'center', fontWeight: 600, color: '#475569' }}
                       />
                       <Column
-                        header="Date / Ref"
                         body={row => {
-                          if (row.isOpening) return <span style={{ fontStyle: 'italic', color: '#64748b' }}>Opening</span>;
+                          if (row.isOpening) return <span style={{ fontWeight: 600, color: '#475569' }}>{fromDateDisplay}</span>;
                           return (
                             <div>
-                              <div style={{ fontWeight: 500 }}>{new Date(row.created_at).toLocaleDateString('en-GB')}</div>
-                              <small style={{ color: '#94a3b8', display: 'block' }}>{new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-                              <span style={{ fontWeight: 600, color: '#0284c7', fontSize: '0.75rem', marginTop: '2px', display: 'block' }}>#SAL-{row.id}</span>
+                              <div style={{ fontWeight: 600 }}>{fmtShortDate(row.created_at)}</div>
+                              <small style={{ color: '#94a3b8', display: 'block', fontSize: '0.7rem' }}>{new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
                             </div>
                           );
                         }}
-                        style={{ width: '90px' }}
+                        style={{ width: '88px', textAlign: 'center' }}
                       />
                       <Column
-                        header="Product Name / Description"
                         body={row => {
-                          if (row.isOpening) return <span style={{ fontStyle: 'italic', color: '#64748b', fontWeight: 500 }}>Opening balance brought forward</span>;
+                          if (row.isOpening) return <strong style={{ color: '#334155' }}>Opening Balance:</strong>;
                           let items = [];
                           try { items = typeof row.items === 'string' ? JSON.parse(row.items) : (row.items || []); } catch (e) { }
                           if (items.length > 0) {
@@ -1339,7 +1480,7 @@ export default function Customers({ type }) {
                                     style={{
                                       fontWeight: 600,
                                       color: '#1e293b',
-                                      height: '36px',
+                                      minHeight: '28px',
                                       display: 'flex',
                                       alignItems: 'center',
                                       whiteSpace: 'normal',
@@ -1353,27 +1494,26 @@ export default function Customers({ type }) {
                                   </div>
                                 ))}
                                 {parseFloat(row.delivery_charges || 0) > 0 && (
-                                  <div style={{ fontWeight: 700, color: '#3b82f6', height: '36px', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>Delivery</div>
+                                  <div style={{ fontWeight: 700, color: '#2563eb', fontSize: '0.78rem' }}>Delivery</div>
                                 )}
                                 {parseFloat(row.discount || 0) > 0 && (
-                                  <div style={{ fontWeight: 700, color: '#ef4444', height: '36px', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>Discount</div>
+                                  <div style={{ fontWeight: 700, color: '#dc2626', fontSize: '0.78rem' }}>Discount</div>
                                 )}
                               </div>
                             );
                           }
                           const isReturn = parseFloat(row.net_amount) < 0;
                           if (isReturn) {
-                            return <strong style={{ color: '#d97706', fontSize: '0.85rem', whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: '1.2' }}>↩ Stock Return{Math.abs(parseFloat(row.paid_amount) || 0) > 0 ? ` | Cash Refund (${row.payment_type || 'Cash'})` : ''}</strong>;
+                            return <strong style={{ color: '#d97706', fontSize: '0.84rem' }}>↩ Stock Return{Math.abs(parseFloat(row.paid_amount) || 0) > 0 ? ` | Refund (${row.payment_type || 'Cash'})` : ''}</strong>;
                           }
                           const isAdjustment = row.payment_type && (row.payment_type.includes('Adjustment') || row.payment_type.includes('Manual Adjustment'));
                           if (isAdjustment) {
-                            return <strong style={{ color: '#0284c7', fontSize: '0.85rem', whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: '1.2' }}><ClipboardList size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />{row.payment_type}</strong>;
+                            return <strong style={{ color: '#0284c7', fontSize: '0.84rem' }}><ClipboardList size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />{row.payment_type}</strong>;
                           }
                           return (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                              <strong style={{ color: '#10b981', fontSize: '0.85rem', whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: '1.2' }}>
-                                <CreditCard size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '2px' }} />
-                                Payment Received ({row.payment_type || 'Cash'})
+                              <strong style={{ color: '#059669', fontSize: '0.84rem' }}>
+                                CASH RECEIVE {row.payment_type && row.payment_type !== 'Cash' ? `(${row.payment_type})` : ''}
                               </strong>
                               {user?.role === 'admin' && parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0 && (
                                 <button className="btn-secondary" style={{ padding: '2px 6px', fontSize: '0.7rem', height: '20px', lineHeight: '1' }} onClick={() => handleUndoPayment(row.id)} disabled={undoLoading}>
@@ -1383,158 +1523,126 @@ export default function Customers({ type }) {
                             </div>
                           );
                         }}
-                        style={{ width: '220px' }}
+                        style={{ minWidth: '175px' }}
                       />
                       <Column
-                        header="Vehicle"
-                        body={row => {
-                          if (row.isOpening) return null;
-                          const vNum1 = row.vehicle_number;
-                          const vNum2 = row.vehicle_number2;
-                          if (vNum1 && vNum2) {
-                            return <span style={{ fontWeight: 500, color: '#475569' }}>{vNum1} / {vNum2}</span>;
-                          }
-                          if (vNum1) {
-                            return <span style={{ fontWeight: 500, color: '#475569' }}>{vNum1}</span>;
-                          }
-                          return <span style={{ color: '#cbd5e1' }}>—</span>;
-                        }}
-                        style={{ width: '80px' }}
-                      />
-                      <Column
-                        header="Qty"
                         body={row => {
                           if (row.isOpening) return null;
                           let items = [];
                           try { items = typeof row.items === 'string' ? JSON.parse(row.items) : (row.items || []); } catch (e) { }
                           if (items.length > 0) {
                             return (
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' }}>
                                 {items.map((item, idx) => (
-                                  <div key={`${row.id}-${item.id || idx}`} style={{ display: 'flex', alignItems: 'center', gap: '4px', height: '36px' }}>
+                                  <div key={`${row.id}-${item.id || idx}`} style={{ display: 'flex', alignItems: 'center', minHeight: '28px' }}>
                                     {user?.role === 'admin' ? (
                                       <input
                                         key={`qty-${row.id}-${item.id || idx}-${item.qty}`}
                                         type="number"
                                         defaultValue={item.qty}
-                                        style={{ width: '45px', padding: '2px 4px', fontSize: '0.8rem', border: '1px solid #cbd5e1', borderRadius: '4px' }}
+                                        style={{ width: '50px', padding: '2px 4px', fontSize: '0.8rem', border: '1px solid #cbd5e1', borderRadius: '4px', textAlign: 'center' }}
                                         onBlur={(e) => { if (e.target.value !== String(item.qty)) handleItemUpdate(row.id, item.id, e.target.value, item.rate); }}
                                         onClick={(e) => e.stopPropagation()}
                                       />
                                     ) : <span>{item.qty}</span>}
                                   </div>
                                 ))}
-                                {parseFloat(row.delivery_charges || 0) > 0 && (
-                                  <div style={{ height: '36px', display: 'flex', alignItems: 'center' }}>
-                                    <span style={{ color: '#64748b' }}>—</span>
-                                  </div>
-                                )}
-                                {parseFloat(row.discount || 0) > 0 && (
-                                  <div style={{ height: '36px', display: 'flex', alignItems: 'center' }}>
-                                    <span style={{ color: '#64748b' }}>—</span>
-                                  </div>
-                                )}
+                                {parseFloat(row.delivery_charges || 0) > 0 && <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>—</div>}
+                                {parseFloat(row.discount || 0) > 0 && <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>—</div>}
                               </div>
                             );
                           }
                           return <span style={{ color: '#cbd5e1' }}>—</span>;
                         }}
-                        style={{ width: '50px' }}
+                        style={{ width: '65px', textAlign: 'center' }}
                       />
                       <Column
-                        header="Rate"
                         body={row => {
                           if (row.isOpening) return null;
                           let items = [];
                           try { items = typeof row.items === 'string' ? JSON.parse(row.items) : (row.items || []); } catch (e) { }
                           if (items.length > 0) {
                             return (
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-end' }}>
                                 {items.map((item, idx) => (
-                                  <div key={`${row.id}-${item.id || idx}`} style={{ height: '36px', display: 'flex', alignItems: 'center' }}>
+                                  <div key={`${row.id}-${item.id || idx}`} style={{ minHeight: '28px', display: 'flex', alignItems: 'center' }}>
                                     {user?.role === 'admin' ? (
                                       <input
                                         key={`rate-${row.id}-${item.id || idx}-${item.rate}`}
                                         type="number"
                                         defaultValue={item.rate}
-                                        style={{ width: '55px', padding: '2px 4px', fontSize: '0.8rem', border: '1px solid #cbd5e1', borderRadius: '4px' }}
+                                        style={{ width: '60px', padding: '2px 4px', fontSize: '0.8rem', border: '1px solid #cbd5e1', borderRadius: '4px', textAlign: 'right' }}
                                         onBlur={(e) => { if (e.target.value !== String(item.rate)) handleItemUpdate(row.id, item.id, item.qty, e.target.value); }}
                                         onClick={(e) => e.stopPropagation()}
                                       />
-                                    ) : <span style={{ fontSize: '0.85rem' }}>Rs.{item.rate}</span>}
+                                    ) : <span style={{ fontSize: '0.82rem' }}>{parseFloat(item.rate || 0).toLocaleString()}</span>}
                                   </div>
                                 ))}
                                 {parseFloat(row.delivery_charges || 0) > 0 && (
-                                  <div style={{ height: '36px', display: 'flex', alignItems: 'center' }}>
-                                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#475569' }}>Rs. {parseFloat(row.delivery_charges).toLocaleString()}</span>
-                                  </div>
+                                  <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#475569' }}>{parseFloat(row.delivery_charges).toLocaleString()}</div>
                                 )}
                                 {parseFloat(row.discount || 0) > 0 && (
-                                  <div style={{ height: '36px', display: 'flex', alignItems: 'center' }}>
-                                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#ef4444' }}>-Rs. {parseFloat(row.discount).toLocaleString()}</span>
-                                  </div>
+                                  <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#dc2626' }}>-{parseFloat(row.discount).toLocaleString()}</div>
                                 )}
                               </div>
                             );
                           }
                           return <span style={{ color: '#cbd5e1' }}>—</span>;
                         }}
-                        footer="Period Totals:"
-                        footerStyle={{ textAlign: 'right', fontWeight: 'bold', color: '#475569' }}
-                        style={{ width: '55px' }}
+                        style={{ width: '75px', textAlign: 'right' }}
                       />
                       <Column
-                        header="Debit (+)"
                         body={row => {
-                          if (row.isOpening) return <span style={{ color: '#cbd5e1' }}>—</span>;
-                          const net = parseFloat(row.net_amount) || 0;
-                          return net > 0 ? <span style={{ fontWeight: '600', color: '#ef4444' }}>Rs. {net.toLocaleString()}</span> : <span style={{ color: '#cbd5e1' }}>—</span>;
+                          if (row.isOpening) return null;
+                          const vNum1 = row.vehicle_number;
+                          const vNum2 = row.vehicle_number2;
+                          if (vNum1 && vNum2) return <span style={{ fontWeight: 500, color: '#475569' }}>{vNum1} / {vNum2}</span>;
+                          if (vNum1) return <span style={{ fontWeight: 500, color: '#475569' }}>{vNum1}</span>;
+                          return <span style={{ color: '#cbd5e1' }}>—</span>;
                         }}
-                        footer={`Rs. ${filteredLedgerData.reduce((sum, r) => sum + (parseFloat(r.net_amount) > 0 ? parseFloat(r.net_amount) : 0), 0).toLocaleString()}`}
-                        footerStyle={{ textAlign: 'right', fontWeight: '700', color: '#ef4444' }}
-                        style={{ textAlign: 'right', width: '110px' }}
+                        style={{ width: '100px' }}
                       />
                       <Column
-                        header="Credit (-)"
                         body={row => {
-                          if (row.isOpening) return <span style={{ color: '#cbd5e1' }}>—</span>;
+                          if (row.isOpening) return null;
+                          const isReturn = parseFloat(row.net_amount) < 0;
+                          const isPay = parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0;
+                          const refLabel = isReturn ? `RET-${row.id}` : isPay ? `PYM-${row.id}` : `Sale#:${row.id}`;
+                          return <span style={{ fontWeight: 700, color: isPay ? '#059669' : '#1d4ed8', fontSize: '0.8rem' }}>{refLabel}</span>;
+                        }}
+                        style={{ width: '95px' }}
+                      />
+                      <Column
+                        body={row => {
+                          if (row.isOpening) return null;
+                          const net = parseFloat(row.net_amount) || 0;
+                          return net > 0 ? <span style={{ fontWeight: 700, color: '#dc2626' }}>{net.toLocaleString()}</span> : <span style={{ color: '#cbd5e1' }}>—</span>;
+                        }}
+                        style={{ textAlign: 'right', width: '105px' }}
+                      />
+                      <Column
+                        body={row => {
+                          if (row.isOpening) return null;
                           const net = parseFloat(row.net_amount) || 0;
                           const paid = parseFloat(row.paid_amount) || 0;
-                          // For returns: net_amount is negative → show absolute as credit
                           const creditVal = net < 0 ? Math.abs(net) : (paid > 0 ? paid : 0);
                           return creditVal > 0
-                            ? <span style={{ fontWeight: '600', color: '#16a34a' }}>Rs. {creditVal.toLocaleString()}</span>
+                            ? <span style={{ fontWeight: 700, color: '#16a34a' }}>{creditVal.toLocaleString()}</span>
                             : <span style={{ color: '#cbd5e1' }}>—</span>;
                         }}
-                        footer={`Rs. ${filteredLedgerData.reduce((sum, r) => {
-                          const net = parseFloat(r.net_amount) || 0;
-                          const paid = parseFloat(r.paid_amount) || 0;
-                          return sum + (net < 0 ? Math.abs(net) : (paid > 0 ? paid : 0));
-                        }, 0).toLocaleString()}`}
-                        footerStyle={{ textAlign: 'right', fontWeight: '700', color: '#16a34a' }}
-                        style={{ textAlign: 'right', width: '110px' }}
+                        style={{ textAlign: 'right', width: '105px' }}
                       />
                       <Column
-                        header="Balance"
                         body={row => {
                           const b = parseFloat(row.running_balance || 0);
                           return (
-                            <span style={{ fontWeight: '800', color: b > 0 ? '#e11d48' : '#16a34a' }}>
-                              Rs. {Math.abs(b).toLocaleString()}
-                              <small style={{ marginLeft: '4px', fontWeight: 'normal', fontSize: '0.65rem' }}>{b > 0 ? 'Dr' : 'Cr'}</small>
+                            <span style={{ fontWeight: 800, color: b > 0 ? '#dc2626' : '#16a34a' }}>
+                              {Math.abs(b).toLocaleString()}
+                              {b !== 0 && <small style={{ marginLeft: '3px', fontWeight: 600, fontSize: '0.65rem' }}>{b > 0 ? 'Dr' : 'Cr'}</small>}
                             </span>
                           );
                         }}
-                        footer={
-                          <div>
-                            <div style={{ fontWeight: '800', fontSize: '0.95rem', color: liveBalance > 0 ? '#e11d48' : '#16a34a' }}>
-                              Rs. {Math.abs(liveBalance).toLocaleString()}
-                            </div>
-                            <small style={{ fontSize: '0.6rem', fontWeight: 'normal', color: '#64748b' }}>Live Balance</small>
-                          </div>
-                        }
-                        footerStyle={{ textAlign: 'right' }}
-                        style={{ textAlign: 'right', width: '120px' }}
+                        style={{ textAlign: 'right', width: '115px' }}
                       />
                     </DataTable>
                   </div>

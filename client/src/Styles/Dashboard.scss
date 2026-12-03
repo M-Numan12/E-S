@@ -317,9 +317,11 @@
     grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
     gap: 22px;
     align-items: start;
+    width: 100%;
+    max-width: 100%;
 
     @media (max-width: 1100px) {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -328,6 +330,8 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   /* Shared Panel Shell */
@@ -340,6 +344,8 @@
     border-radius: 12px;
     box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
     overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
 
     .panel-head {
       display: flex;
@@ -922,7 +928,7 @@
       align-items: flex-start;
 
       .exec-header-left h1 {
-        font-size: 1.38rem;
+        font-size: 1.32rem;
       }
 
       .exec-header-actions {
@@ -933,6 +939,69 @@
           justify-content: center;
         }
       }
+    }
+
+    .kpi-ledger-strip {
+      .kpi-cell {
+        padding: 14px 14px;
+
+        .kpi-value,
+        .kpi-value.mono {
+          font-size: 1.2rem;
+        }
+      }
+    }
+
+    .ledger-panel,
+    .directory-panel,
+    .counters-rail-panel,
+    .watchlist-panel {
+      .panel-head {
+        flex-wrap: wrap;
+        padding: 12px 14px;
+        gap: 8px;
+
+        h2 {
+          font-size: 0.9rem;
+        }
+
+        p {
+          font-size: 0.72rem;
+        }
+      }
+    }
+
+    .ledger-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .exec-mini-table {
+      th,
+      td {
+        padding: 9px 8px;
+        font-size: 0.76rem;
+      }
+
+      /* Hide Counter column on narrow phones so Invoice, Customer, Status & Amount all fit 100% cleanly */
+      th:nth-child(3),
+      td:nth-child(3) {
+        display: none;
+      }
+
+      td.cust-cell strong {
+        font-size: 0.78rem;
+      }
+
+      td.amt-cell {
+        font-size: 0.76rem;
+        white-space: nowrap;
+      }
+    }
+
+    .directory-grid.three-col {
+      grid-template-columns: 1fr;
     }
   }
 }
