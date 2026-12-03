@@ -1,7 +1,7 @@
 import React from 'react';
 
 const BrandLogo = ({ size = 44, variant = 'default', className = '' }) => {
-  const uid = `ht-${variant}-${size}`;
+  const uid = `hct-${variant}-${size}`;
 
   return (
     <svg
@@ -11,7 +11,7 @@ const BrandLogo = ({ size = 44, variant = 'default', className = '' }) => {
       height={size}
       className={className}
       role="img"
-      aria-label="Haji Cement Traders Logo"
+      aria-label="Haji Cement Traders HCT Logo"
       style={{ display: 'block', flexShrink: 0 }}
     >
       <defs>
@@ -22,8 +22,8 @@ const BrandLogo = ({ size = 44, variant = 'default', className = '' }) => {
         </linearGradient>
         <linearGradient id={`${uid}-gold`} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#fde68a" />
-          <stop offset="48%" stopColor="#d97706" />
-          <stop offset="100%" stopColor="#b45309" />
+          <stop offset="48%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#d97706" />
         </linearGradient>
         <linearGradient id={`${uid}-border`} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#fbbf24" />
@@ -54,19 +54,25 @@ const BrandLogo = ({ size = 44, variant = 'default', className = '' }) => {
       />
 
       {/* Letter H (Crisp Pure White) */}
-      <rect x="22" y="27" width="13" height="63" rx="2.5" fill="#ffffff" />
-      <rect x="51" y="27" width="13" height="63" rx="2.5" fill="#ffffff" />
-      <rect x="33" y="53" width="20" height="12" fill="#ffffff" />
+      <rect x="16" y="34" width="7.5" height="50" rx="2" fill="#ffffff" />
+      <rect x="32" y="34" width="7.5" height="50" rx="2" fill="#ffffff" />
+      <rect x="22.5" y="54.5" width="10.5" height="8.5" fill="#ffffff" />
 
-      {/* Interlocking Letter T (Champagne Gold) */}
+      {/* Center Letter C (Champagne Gold) */}
       <path
-        d="M51 27 H95.5 C96.88 27 98 28.12 98 29.5 V37.5 C98 38.88 96.88 40 95.5 40 H51 V27 Z"
-        fill={`url(#${uid}-gold)`}
+        d="M 69 42.5 C 66.5 38.5 63.2 37.5 59 37.5 C 52.2 37.5 49.4 44.5 49.4 59 C 49.4 73.5 52.2 80.5 59 80.5 C 63.2 80.5 66.5 79.5 69 75.5"
+        fill="none"
+        stroke={`url(#${uid}-gold)`}
+        strokeWidth="7.8"
+        strokeLinecap="round"
       />
-      <rect x="73" y="38" width="13" height="52" rx="2.5" fill={`url(#${uid}-gold)`} />
+
+      {/* Letter T (Crisp Pure White) */}
+      <rect x="77" y="34" width="27" height="8.5" rx="2" fill="#ffffff" />
+      <rect x="86.75" y="41" width="7.5" height="43" rx="2" fill="#ffffff" />
 
       {/* Structural Foundation Accent Line */}
-      <rect x="22" y="96" width="76" height="4.5" rx="2.25" fill={`url(#${uid}-gold)`} opacity="0.92" />
+      <rect x="16" y="93" width="88" height="4.5" rx="2.25" fill={`url(#${uid}-gold)`} opacity="0.95" />
     </svg>
   );
 };

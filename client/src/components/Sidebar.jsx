@@ -153,7 +153,7 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
   }, [allFlatItems, location.pathname]);
 
   const userInitials = useMemo(() => {
-    if (!user?.name) return 'HT';
+    if (!user?.name) return 'HCT';
     return user.name
       .split(' ')
       .filter(Boolean)

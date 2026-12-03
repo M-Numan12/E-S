@@ -1,34 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Haji Cement Traders Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Haji Cement Traders HCT Logo">
   <defs>
-    <linearGradient id="htBg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="hctBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#111113" />
       <stop offset="55%" stop-color="#27272a" />
       <stop offset="100%" stop-color="#141417" />
     </linearGradient>
-    <linearGradient id="htGold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="hctGold" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fde68a" />
-      <stop offset="48%" stop-color="#d97706" />
-      <stop offset="100%" stop-color="#b45309" />
+      <stop offset="48%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
     </linearGradient>
-    <linearGradient id="htBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="hctBorder" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fbbf24" />
       <stop offset="50%" stop-color="#d97706" />
       <stop offset="100%" stop-color="#92400e" />
     </linearGradient>
   </defs>
 
-  <rect x="4" y="4" width="112" height="112" rx="24" fill="url(#htBg)" stroke="url(#htBorder)" stroke-width="3.5" />
+  <rect x="4" y="4" width="112" height="112" rx="24" fill="url(#hctBg)" stroke="url(#hctBorder)" stroke-width="3.5" />
   <rect x="10.5" y="10.5" width="99" height="99" rx="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.2" />
 
   <!-- Letter H (Crisp Pure White) -->
-  <rect x="22" y="27" width="13" height="63" rx="2.5" fill="#ffffff" />
-  <rect x="51" y="27" width="13" height="63" rx="2.5" fill="#ffffff" />
-  <rect x="33" y="53" width="20" height="12" fill="#ffffff" />
+  <rect x="16" y="34" width="7.5" height="50" rx="2" fill="#ffffff" />
+  <rect x="32" y="34" width="7.5" height="50" rx="2" fill="#ffffff" />
+  <rect x="22.5" y="54.5" width="10.5" height="8.5" fill="#ffffff" />
 
-  <!-- Interlocking Letter T (Champagne Gold) -->
-  <path d="M51 27 H95.5 C96.88 27 98 28.12 98 29.5 V37.5 C98 38.88 96.88 40 95.5 40 H51 V27 Z" fill="url(#htGold)" />
-  <rect x="73" y="38" width="13" height="52" rx="2.5" fill="url(#htGold)" />
+  <!-- Center Letter C (Champagne Gold) -->
+  <path d="M 69 42.5 C 66.5 38.5 63.2 37.5 59 37.5 C 52.2 37.5 49.4 44.5 49.4 59 C 49.4 73.5 52.2 80.5 59 80.5 C 63.2 80.5 66.5 79.5 69 75.5" fill="none" stroke="url(#hctGold)" stroke-width="7.8" stroke-linecap="round" />
+
+  <!-- Letter T (Crisp Pure White) -->
+  <rect x="77" y="34" width="27" height="8.5" rx="2" fill="#ffffff" />
+  <rect x="86.75" y="41" width="7.5" height="43" rx="2" fill="#ffffff" />
 
   <!-- Foundation Bar -->
-  <rect x="22" y="96" width="76" height="4.5" rx="2.25" fill="url(#htGold)" opacity="0.92" />
+  <rect x="16" y="93" width="88" height="4.5" rx="2.25" fill="url(#hctGold)" opacity="0.95" />
 </svg>
