@@ -145,7 +145,7 @@ export default function Retail2Billing({ type }) {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        const text = encodeURIComponent(`🌟 *HAJI CEMENT TRADER ERP* 🌟\n\n🧾 *LEDGER STATEMENT REPORT*\n\nDear Customer, please view/download your ledger PDF statement using this link:\n🔗 ${data.fileUrl}\n\nTHANK YOU FOR YOUR TRUST ❤️`);
+        const text = encodeURIComponent(`🌟 *HAJI CEMENT TRADERS ERP* 🌟\n\n🧾 *LEDGER STATEMENT REPORT*\n\nDear Customer, please view/download your ledger PDF statement using this link:\n🔗 ${data.fileUrl}\n\nTHANK YOU FOR YOUR TRUST ❤️`);
         const url = `https://api.whatsapp.com/send?phone=${phone}&text=${text}`;
         window.open(url, '_blank');
         closeWhatsAppModal();
@@ -1760,7 +1760,7 @@ export default function Retail2Billing({ type }) {
       {receiptData && (
         <div className="thermal-receipt print-only">
           <div className="receipt-header">
-            <h2>HAJI CEMENT TRADER</h2>
+            <h2>HAJI CEMENT TRADERS</h2>
             <div className="contact-info">
               <p>Tariq Mehmood: 0300-8485288</p>
               <p>Adeel: 0304-4556294</p>
@@ -1909,7 +1909,7 @@ export default function Retail2Billing({ type }) {
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
                       <div>
-                        <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>HAJI CEMENT TRADER</h2>
+                        <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>HAJI CEMENT TRADERS</h2>
                         <div style={{ fontSize: '13px', fontWeight: 700, color: '#333', marginBottom: '8px' }}>GENERAL LEDGER</div>
                         <table style={{ borderCollapse: 'collapse', fontSize: '12px', lineHeight: '1.45' }}>
                           <tbody>
@@ -2452,7 +2452,7 @@ export default function Retail2Billing({ type }) {
         {lastReturnSlipData && (
           <div id="return-slip-print" className="p-3" style={{ fontFamily: 'monospace', color: '#000' }}>
             <div style={{ textAlign: 'center', borderBottom: '1px dashed #000', paddingBottom: '10px', marginBottom: '10px' }}>
-              <h2 style={{ margin: 0 }}>HAJI CEMENT TRADER</h2>
+              <h2 style={{ margin: 0 }}>HAJI CEMENT TRADERS</h2>
               <p style={{ margin: '2px 0', fontSize: '0.8rem' }}>SALE RETURN RECEIPT</p>
               <p style={{ margin: '2px 0', fontSize: '0.7rem' }}>{lastReturnSlipData.date}</p>
             </div>

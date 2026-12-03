@@ -97,7 +97,7 @@ const AdminLoginPage = () => {
         <div className="showcase-top">
           <BrandLogo size={42} variant="admin" />
           <div className="showcase-brand-copy">
-            <span className="sb-name">Haji Cement Trader</span>
+            <span className="sb-name">Haji Cement Traders</span>
             <span className="sb-tag">Executive Control</span>
           </div>
         </div>
@@ -135,7 +135,7 @@ const AdminLoginPage = () => {
         </div>
 
         <div className="showcase-foot">
-          <span>© {new Date().getFullYear()} Haji Cement Trader</span>
+          <span>© {new Date().getFullYear()} Haji Cement Traders</span>
           <span>Admin Authentication</span>
         </div>
       </div>
@@ -145,7 +145,7 @@ const AdminLoginPage = () => {
         <div className="login-box">
           <div className="mobile-brand-bar">
             <BrandLogo size={36} variant="admin" />
-            <span>Haji Cement Trader · Admin</span>
+            <span>Haji Cement Traders · Admin</span>
           </div>
 
           <div className="login-header">

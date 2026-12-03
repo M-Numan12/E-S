@@ -1771,7 +1771,7 @@ export default function Accounts() {
         {selectedBill && (
           <div className="thermal-receipt" style={{ padding: '0 10px', color: '#000', fontFamily: 'monospace' }}>
             <div style={{ textAlign: 'center', marginBottom: '10px' }}>
-              <h2 style={{ margin: '0', fontSize: '22px' }}>HAJI CEMENT TRADER</h2>
+              <h2 style={{ margin: '0', fontSize: '22px' }}>HAJI CEMENT TRADERS</h2>
               <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Tariq Mehmood: 0300-8485288</p>
               <p style={{ margin: '2px 0 0 0', fontSize: '11px' }}>Adeel: 0304-4556294</p>
               <p style={{ margin: '4px 0 0 0', fontSize: '11px', lineHeight: '1.3' }}>

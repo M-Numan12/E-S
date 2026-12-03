@@ -12,7 +12,7 @@ const deliverEmail = async ({ to, subject, html, throwOnFailure = false }) => {
   const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
   const gmailUser = (process.env.EMAIL_USER || DEFAULT_ADMIN_EMAIL).trim();
   const gmailPass = (process.env.EMAIL_PASS || '').trim();
-  const fromAddress = (process.env.EMAIL_FROM || 'Haji Cement Trader Security <onboarding@resend.dev>').trim();
+  const fromAddress = (process.env.EMAIL_FROM || 'Haji Cement Traders Security <onboarding@resend.dev>').trim();
 
   if (resendApiKey) {
     try {
@@ -50,7 +50,7 @@ const deliverEmail = async ({ to, subject, html, throwOnFailure = false }) => {
         }
       });
       await transporter.sendMail({
-        from: `"Haji Cement Trader Security" <${gmailUser}>`,
+        from: `"Haji Cement Traders Security" <${gmailUser}>`,
         to,
         subject,
         html
@@ -131,7 +131,7 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
         <!-- Content Area -->
         <div class="content" style="padding: 32px 24px;">
           <p class="warning-text" style="font-size: 15px; line-height: 1.6; margin-bottom: 24px; color: #475569;">
-            A user account has successfully logged in to the <strong>Haji Cement Trader ERP System</strong>.
+            A user account has successfully logged in to the <strong>Haji Cement Traders ERP System</strong>.
           </p>
           
           <table class="details-table" style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
@@ -175,8 +175,8 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security notification from Haji Cement Trader ERP System.<br>
-          © 2026 Haji Cement Trader. All Rights Reserved.
+          This is an automated security notification from Haji Cement Traders ERP System.<br>
+          © 2026 Haji Cement Traders. All Rights Reserved.
         </div>
       </div>
     </body>
@@ -214,7 +214,7 @@ exports.sendResetCode = async (email, username, code) => {
         <div class="content" style="padding: 32px 24px; text-align: center;">
           <p class="greeting" style="font-size: 16px; color: #0f172a; margin: 0 0 12px 0; text-align: left; font-weight: 600;">Dear Admin,</p>
           <p class="instruction" style="font-size: 15px; line-height: 1.6; color: #475569; margin: 0 0 24px 0; text-align: left;">
-            We received a request to reset the password for the following user account on the <strong>Haji Cement Trader ERP System</strong>:
+            We received a request to reset the password for the following user account on the <strong>Haji Cement Traders ERP System</strong>:
           </p>
           
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; text-align: left;">
@@ -245,8 +245,8 @@ exports.sendResetCode = async (email, username, code) => {
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security notification from Haji Cement Trader ERP System.<br>
-          © 2026 Haji Cement Trader. All Rights Reserved.
+          This is an automated security notification from Haji Cement Traders ERP System.<br>
+          © 2026 Haji Cement Traders. All Rights Reserved.
         </div>
       </div>
     </body>
@@ -316,7 +316,7 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
         <!-- Content Area -->
         <div class="content" style="padding: 32px 24px;">
           <p class="warning-text" style="font-size: 15px; line-height: 1.6; margin-bottom: 24px; color: #475569;">
-            A login attempt was made on the <strong>Haji Cement Trader ERP System</strong> from an unrecognized device. Admin approval is required to allow access.
+            A login attempt was made on the <strong>Haji Cement Traders ERP System</strong> from an unrecognized device. Admin approval is required to allow access.
           </p>
           
           <table class="details-table" style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
@@ -364,8 +364,8 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security verification notification from Haji Cement Trader ERP System.<br>
-          © 2026 Haji Cement Trader. All Rights Reserved.
+          This is an automated security verification notification from Haji Cement Traders ERP System.<br>
+          © 2026 Haji Cement Traders. All Rights Reserved.
         </div>
       </div>
     </body>

@@ -283,7 +283,7 @@ async function sendWhatsAppDocument(to, base64Data, filename = 'Ledger.pdf') {
           key,
           {
             to: `+${cleanPhone}`,
-            text: `Haji Cement Trader — ${filename}`,
+            text: `Haji Cement Traders — ${filename}`,
             documentUrl,
             fileName: filename
           },
@@ -412,7 +412,7 @@ async function sendWhatsAppBill(sale, items) {
 
   // 3. Build Message Body for Admin (always has full details)
   const adminMessage = `🚨 *ADMIN COPY: NEW BILL GENERATED*\n\n` +
-    `🌟 *HAJI CEMENT TRADER ERP* 🌟\n` +
+    `🌟 *HAJI CEMENT TRADERS ERP* 🌟\n` +
     `-----------------------------------------\n` +
     `🧾 *NEW BILL GENERATED*\n\n` +
     `*Bill No:* #00${sale.id}\n` +
@@ -436,7 +436,7 @@ async function sendWhatsAppBill(sale, items) {
   // 4. Build Message Body for Customer
   let customerMessage = '';
   if (isWholesale) {
-    customerMessage = `🌟 *HAJI CEMENT TRADER ERP* 🌟\n` +
+    customerMessage = `🌟 *HAJI CEMENT TRADERS ERP* 🌟\n` +
       `-----------------------------------------\n` +
       `🧾 *NEW BILL GENERATED*\n\n` +
       `*Bill No:* #00${sale.id}\n` +
@@ -450,7 +450,7 @@ async function sendWhatsAppBill(sale, items) {
       `-----------------------------------------\n` +
       `THANK YOU FOR YOUR TRUST ❤️`;
   } else {
-    customerMessage = `🌟 *HAJI CEMENT TRADER ERP* 🌟\n` +
+    customerMessage = `🌟 *HAJI CEMENT TRADERS ERP* 🌟\n` +
       `-----------------------------------------\n` +
       `🧾 *NEW BILL GENERATED*\n\n` +
       `*Bill No:* #00${sale.id}\n` +

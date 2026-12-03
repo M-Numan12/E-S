@@ -98,7 +98,7 @@ const LoginPage = () => {
         <div className="showcase-top">
           <BrandLogo size={42} />
           <div className="showcase-brand-copy">
-            <span className="sb-name">Haji Cement Trader</span>
+            <span className="sb-name">Haji Cement Traders</span>
             <span className="sb-tag">Enterprise ERP</span>
           </div>
         </div>
@@ -136,7 +136,7 @@ const LoginPage = () => {
         </div>
 
         <div className="showcase-foot">
-          <span>© {new Date().getFullYear()} Haji Cement Trader</span>
+          <span>© {new Date().getFullYear()} Haji Cement Traders</span>
           <span>Secure Workspace</span>
         </div>
       </div>
@@ -146,7 +146,7 @@ const LoginPage = () => {
         <div className="login-box">
           <div className="mobile-brand-bar">
             <BrandLogo size={36} />
-            <span>Haji Cement Trader</span>
+            <span>Haji Cement Traders</span>
           </div>
 
           <div className="login-header">
