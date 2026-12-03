@@ -13,6 +13,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [isPendingApproval, setIsPendingApproval] = useState(false);
   const [pollEmail, setPollEmail] = useState('');
 
@@ -70,7 +71,9 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
+    setSubmitting(true);
     const coords = await getCoordinates();
     try {
       await login(email, password, rememberMe, false, coords);
@@ -81,8 +84,10 @@ const LoginPage = () => {
         setPollEmail(err.response.data.email);
         setError('');
       } else {
-        setError(err.response?.data?.msg || 'Login failed. Please check credentials.');
+        setError(err.response?.data?.msg || err.message || 'Login failed. Please check credentials.');
       }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -229,9 +234,9 @@ const LoginPage = () => {
                 <Link to="/forgot" className="forgot-link">Forgot password?</Link>
               </div>
 
-              <button type="submit" className="login-btn">
-                <span>Sign In</span>
-                <ArrowRight size={16} />
+              <button type="submit" className="login-btn" disabled={submitting}>
+                <span>{submitting ? 'Signing In...' : 'Sign In'}</span>
+                {!submitting && <ArrowRight size={16} />}
               </button>
             </form>
           )}

@@ -5439,3 +5439,320 @@ form {
   flex-shrink: 0;
   vertical-align: middle;
 }
+
+/* ==========================================================================
+   📱 MOBILE PHONE FULL OPTIMIZATION (320px - 768px)
+   Ensures POS Billing, Ledgers, Modals, Tables, and Headers work effortlessly
+   ========================================================================== */
+@media (max-width: 768px) {
+  .module-page,
+  .profit-page {
+    padding: 4px 0 24px 0 !important;
+
+    .module-header {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 12px !important;
+      padding-bottom: 14px !important;
+      margin-bottom: 16px !important;
+
+      .module-title {
+        align-items: center !important;
+        gap: 10px !important;
+
+        .back-btn {
+          margin-right: 4px !important;
+          flex-shrink: 0 !important;
+        }
+
+        .module-icon {
+          width: 40px !important;
+          height: 40px !important;
+          border-radius: 10px !important;
+        }
+
+        h1 {
+          font-size: 1.22rem !important;
+          line-height: 1.2 !important;
+        }
+
+        p {
+          font-size: 0.78rem !important;
+        }
+      }
+
+      .counter-switcher {
+        width: 100% !important;
+        display: flex !important;
+
+        button {
+          flex: 1 !important;
+          text-align: center !important;
+          padding: 8px 10px !important;
+        }
+      }
+
+      .module-nav {
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+
+        button {
+          flex: 1 1 calc(50% - 4px) !important;
+          justify-content: center !important;
+          padding: 9px 10px !important;
+          font-size: 0.8rem !important;
+        }
+      }
+    }
+
+    /* POS Billing — Natural Mobile Vertical Flow (Products Grid -> Cart & Checkout) */
+    .pos-container {
+      grid-template-columns: 1fr !important;
+      height: auto !important;
+      overflow: visible !important;
+      gap: 16px !important;
+    }
+
+    .pos-main {
+      height: auto !important;
+      overflow: visible !important;
+      padding-right: 0 !important;
+      gap: 12px !important;
+
+      .category-tabs {
+        padding-bottom: 6px !important;
+        gap: 6px !important;
+        -webkit-overflow-scrolling: touch;
+
+        button {
+          padding: 8px 13px !important;
+          font-size: 0.8rem !important;
+        }
+      }
+
+      .pos-search {
+        padding: 8px 12px !important;
+      }
+
+      .pos-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+        overflow: visible !important;
+        padding-bottom: 4px !important;
+
+        .pos-card {
+          padding: 12px !important;
+          gap: 8px !important;
+
+          .card-top {
+            flex-wrap: wrap !important;
+            gap: 4px !important;
+            align-items: center !important;
+
+            .brand {
+              font-size: 0.62rem !important;
+              padding: 3px 7px !important;
+            }
+
+            .stock {
+              font-size: 0.68rem !important;
+              padding: 2px 7px !important;
+            }
+          }
+
+          h4 {
+            font-size: 0.88rem !important;
+            line-height: 1.25 !important;
+          }
+
+          .card-bottom {
+            .price {
+              font-size: 0.96rem !important;
+            }
+
+            .add-btn {
+              width: 30px !important;
+              height: 30px !important;
+            }
+          }
+        }
+      }
+    }
+
+    .pos-sidebar {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+
+      .sidebar-cart-scrollable {
+        max-height: 320px !important;
+        padding: 10px !important;
+
+        .cart-item .item-bottom {
+          flex-wrap: wrap !important;
+          gap: 6px !important;
+        }
+      }
+
+      .sidebar-footer {
+        margin: 8px !important;
+        padding: 10px !important;
+      }
+    }
+
+    /* Stat & Category Grids */
+    .stats-row,
+    .stats-grid-pos,
+    .summary-row {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 10px !important;
+
+      .stat-card,
+      .pos-stat-card,
+      .summary-card {
+        padding: 12px !important;
+        gap: 10px !important;
+
+        .value, h3, .summary-value {
+          font-size: 1.08rem !important;
+        }
+      }
+    }
+
+    .category-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 10px !important;
+
+      .category-card {
+        padding: 14px !important;
+
+        .category-emoji {
+          width: 38px !important;
+          height: 38px !important;
+          margin-bottom: 10px !important;
+        }
+
+        h3 {
+          font-size: 0.94rem !important;
+        }
+
+        p {
+          font-size: 0.72rem !important;
+          margin-bottom: 10px !important;
+        }
+      }
+    }
+
+    /* Tables — Smooth Horizontal Touch Scroll */
+    .p-datatable-wrapper,
+    .module-table-container,
+    .history-container {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+
+    .p-datatable .p-datatable-thead > tr > th,
+    .p-datatable .p-datatable-tbody > tr > td,
+    .module-table thead th,
+    .module-table tbody td {
+      padding: 10px 10px !important;
+      font-size: 0.8rem !important;
+      white-space: nowrap;
+    }
+  }
+
+  /* Supplier / Customer Ledger & All Modals on Phone */
+  .modal-overlay {
+    padding: 8px !important;
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+  }
+
+  .modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 94dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 !important;
+    border-radius: 14px !important;
+
+    .modal-header {
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      padding: 14px !important;
+
+      h3 {
+        font-size: 0.98rem !important;
+      }
+    }
+
+    .detail-body {
+      padding: 12px !important;
+    }
+
+    .stats-mini-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px !important;
+
+      .stat-item {
+        padding: 10px !important;
+      }
+    }
+
+    .ledger-adjustment-panel form {
+      flex-direction: column !important;
+      align-items: stretch !important;
+
+      .form-group,
+      button {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+    }
+  }
+
+  /* PrimeReact Dialogs on Phone */
+  .p-dialog {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    margin: 0 auto !important;
+  }
+
+  /* Admin Select Counter Screen on Phone */
+  .admin-selection-container {
+    padding: 20px 12px !important;
+
+    .selection-grid {
+      grid-template-columns: 1fr !important;
+      gap: 14px !important;
+    }
+  }
+
+  /* Counter Hub Sub-Nav on Phone */
+  .counter-hub-page .hub-top-nav {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+
+    .hub-tabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+
+      button {
+        flex: 1 1 auto !important;
+        padding: 8px 10px !important;
+        font-size: 0.78rem !important;
+      }
+    }
+  }
+}
+
+@media (max-width: 390px) {
+  .module-page .pos-main .pos-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

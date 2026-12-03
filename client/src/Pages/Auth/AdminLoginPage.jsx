@@ -13,6 +13,7 @@ const AdminLoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [isPendingApproval, setIsPendingApproval] = useState(false);
   const [pollEmail, setPollEmail] = useState('');
 
@@ -45,24 +46,33 @@ const AdminLoginPage = () => {
       if (!navigator.geolocation) {
         return resolve(null);
       }
+
+      const timer = setTimeout(() => {
+        resolve(null);
+      }, 1500);
+
       navigator.geolocation.getCurrentPosition(
         (position) => {
+          clearTimeout(timer);
           resolve({
             latitude: position.coords.latitude,
             longitude: position.coords.longitude
           });
         },
         () => {
+          clearTimeout(timer);
           resolve(null);
         },
-        { enableHighAccuracy: true, timeout: 5000 }
+        { enableHighAccuracy: false, timeout: 2500 }
       );
     });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
+    setSubmitting(true);
     const coords = await getCoordinates();
     try {
       await login(email, password, rememberMe, true, coords);
@@ -73,8 +83,10 @@ const AdminLoginPage = () => {
         setPollEmail(err.response.data.email);
         setError('');
       } else {
-        setError(err.response?.data?.msg || 'Login failed. Please check admin credentials.');
+        setError(err.response?.data?.msg || err.message || 'Login failed. Please check admin credentials.');
       }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -221,9 +233,9 @@ const AdminLoginPage = () => {
                 <Link to="/forgot" className="forgot-link">Forgot password?</Link>
               </div>
 
-              <button type="submit" className="login-btn admin-btn">
-                <span>Access Command Center</span>
-                <ArrowRight size={16} />
+              <button type="submit" className="login-btn admin-btn" disabled={submitting}>
+                <span>{submitting ? 'Signing In...' : 'Access Command Center'}</span>
+                {!submitting && <ArrowRight size={16} />}
               </button>
             </form>
           )}

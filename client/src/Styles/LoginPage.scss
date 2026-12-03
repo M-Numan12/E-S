@@ -409,24 +409,53 @@
 @media (max-width: 920px) {
   .login-container.split-exec {
     grid-template-columns: 1fr;
+    min-height: 100dvh;
 
     .auth-showcase {
       display: none;
     }
 
     .auth-form-stage {
-      background: #f7f8fa;
-      padding: 24px 16px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      padding: 20px 14px;
+      min-height: 100dvh;
 
       .login-box {
         background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        padding: 30px 24px;
-        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 26px 20px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
 
         .mobile-brand-bar {
           display: flex;
+          margin-bottom: 20px;
+        }
+
+        .login-header {
+          margin-bottom: 22px;
+
+          h2 {
+            font-size: 1.42rem;
+          }
+        }
+
+        .login-form {
+          .form-group input {
+            height: 46px;
+            font-size: 16px; /* Prevents iOS Safari zoom on focus */
+          }
+
+          .form-options {
+            flex-wrap: wrap;
+            gap: 10px;
+          }
+
+          .login-btn {
+            height: 48px;
+            font-size: 0.95rem;
+            font-weight: 700;
+          }
         }
       }
     }

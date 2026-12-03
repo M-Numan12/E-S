@@ -101,14 +101,24 @@
     &.rail-is-collapsed .main-stage {
       margin-left: 0;
       padding-top: 56px;
+      width: 100%;
     }
 
     .content-area {
-      padding: 16px 14px 28px 14px;
+      padding: 12px 10px 24px 10px;
     }
 
     .exec-footer {
-      padding: 10px 14px;
+      padding: 10px 12px;
+
+      .footer-sep,
+      .footer-right {
+        display: none;
+      }
+
+      .footer-left span:last-child {
+        display: none;
+      }
     }
   }
 }
