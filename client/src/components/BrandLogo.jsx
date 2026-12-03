@@ -11,7 +11,7 @@ const BrandLogo = ({ size = 44, variant = 'default', className = '' }) => {
       height={size}
       className={className}
       role="img"
-      aria-label="Haji Tariq Cement HT Logo"
+      aria-label="Haji Cement Trader Logo"
       style={{ display: 'block', flexShrink: 0 }}
     >
       <defs>

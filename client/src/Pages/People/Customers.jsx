@@ -897,7 +897,7 @@ export default function Customers({ type }) {
       {/* Print Only Layout */}
       <div className="print-only" style={{ padding: '20px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #1e293b', paddingBottom: '10px' }}>
-          <h2 style={{ margin: '0 0 5px 0', fontSize: '1.6rem', color: '#1e293b' }}>HAJI TARIQ CEMENT ERP</h2>
+          <h2 style={{ margin: '0 0 5px 0', fontSize: '1.6rem', color: '#1e293b' }}>HAJI CEMENT TRADER ERP</h2>
           <h3 style={{ margin: '0', fontSize: '1.25rem', color: '#475569', textTransform: 'uppercase' }}>{activeTab} CUSTOMER LIST REPORT</h3>
           <p style={{ margin: '5px 0 0 0', fontSize: '0.85rem', color: '#64748b' }}>Date Generated: {new Date().toLocaleString()}</p>
         </div>
@@ -1086,7 +1086,7 @@ export default function Customers({ type }) {
               {/* Print Only Ledger Report */}
               <div ref={ledgerReportRef} className="ledger-report print-only" style={{ padding: '20px', color: 'black' }}>
                 <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
-                  <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
+                  <h2 style={{ margin: 0 }}>HAJI CEMENT TRADER</h2>
                   <div style={{ fontSize: '12px', margin: '5px 0' }}>
                     <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-8485288</p>
                     <p style={{ margin: '2px 0' }}>Adeel: 0304-4556294</p>
@@ -1698,7 +1698,7 @@ export default function Customers({ type }) {
 
             <div className="print-bill-box" style={{ background: 'white', padding: '0', width: '100%', color: 'black', fontFamily: 'monospace' }}>
               <div style={{ textAlign: 'center' }}>
-                <h2>HAJI TARIQ CEMENT</h2>
+                <h2>HAJI CEMENT TRADER</h2>
                 <div style={{ fontSize: '11px', margin: '5px 0' }}>
                   <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-8485288</p>
                   <p style={{ margin: '2px 0' }}>Adeel: 0304-4556294</p>

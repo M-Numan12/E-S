@@ -178,8 +178,8 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
             <BrandLogo size={32} />
             {!collapsed && (
               <div className="rail-brand-copy">
-                <span className="rb-title">Haji Tariq</span>
-                <span className="rb-sub">Cement ERP</span>
+                <span className="rb-title">Haji Cement Trader</span>
+                <span className="rb-sub">ERP System</span>
               </div>
             )}
           </NavLink>

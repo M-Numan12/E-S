@@ -145,7 +145,7 @@ export default function Retail3Billing({ type }) {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        const text = encodeURIComponent(`🌟 *HAJI TARIQ CEMENT ERP* 🌟\n\n🧾 *LEDGER STATEMENT REPORT*\n\nDear Customer, please view/download your ledger PDF statement using this link:\n🔗 ${data.fileUrl}\n\nTHANK YOU FOR YOURS KINDNESS ❤️`);
+        const text = encodeURIComponent(`🌟 *HAJI CEMENT TRADER ERP* 🌟\n\n🧾 *LEDGER STATEMENT REPORT*\n\nDear Customer, please view/download your ledger PDF statement using this link:\n🔗 ${data.fileUrl}\n\nTHANK YOU FOR YOUR TRUST ❤️`);
         const url = `https://api.whatsapp.com/send?phone=${phone}&text=${text}`;
         window.open(url, '_blank');
         closeWhatsAppModal();
@@ -1760,7 +1760,7 @@ export default function Retail3Billing({ type }) {
       {receiptData && (
         <div className="thermal-receipt print-only">
           <div className="receipt-header">
-            <h2>HAJI TARIQ CEMENT</h2>
+            <h2>HAJI CEMENT TRADER</h2>
             <div className="contact-info">
               <p>Tariq Mehmood: 0300-8485288</p>
               <p>Adeel: 0304-4556294</p>
@@ -1890,7 +1890,7 @@ export default function Retail3Billing({ type }) {
 
             <div ref={ledgerReportRef} className="ledger-report print-only" style={{ padding: '20px', color: 'black' }}>
               <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
-                <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
+                <h2 style={{ margin: 0 }}>HAJI CEMENT TRADER</h2>
                 <div style={{ fontSize: '12px', margin: '5px 0' }}>
                   <p style={{ margin: '2px 0' }}>Tariq Mehmood: 0300-8485288</p>
                   <p style={{ margin: '2px 0' }}>Adeel: 0304-4556294</p>
@@ -2393,7 +2393,7 @@ export default function Retail3Billing({ type }) {
         {lastReturnSlipData && (
           <div id="return-slip-print" className="p-3" style={{ fontFamily: 'monospace', color: '#000' }}>
             <div style={{ textAlign: 'center', borderBottom: '1px dashed #000', paddingBottom: '10px', marginBottom: '10px' }}>
-              <h2 style={{ margin: 0 }}>HAJI TARIQ CEMENT</h2>
+              <h2 style={{ margin: 0 }}>HAJI CEMENT TRADER</h2>
               <p style={{ margin: '2px 0', fontSize: '0.8rem' }}>SALE RETURN RECEIPT</p>
               <p style={{ margin: '2px 0', fontSize: '0.7rem' }}>{lastReturnSlipData.date}</p>
             </div>
