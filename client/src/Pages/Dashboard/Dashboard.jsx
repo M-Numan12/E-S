@@ -10,6 +10,7 @@ import {
   TrendingUp, CheckCircle2, FileText
 } from "lucide-react";
 import { AuthContext } from '../../context/AuthContext';
+import { formatDate } from '../../utils/dateUtils';
 import "../../Styles/Dashboard.scss";
 
 export default function Dashboard() {
@@ -204,7 +205,7 @@ export default function Dashboard() {
             {greeting}, <span>{user?.name || 'Administrator'}</span>
           </h1>
           <p className="exec-sub">
-            {currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+            {currentTime.toLocaleDateString('en-GB', { weekday: 'long' })}, {formatDate(currentTime)}
             {' · '}
             {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             {' — Live operations & financial overview'}
@@ -343,7 +344,7 @@ export default function Dashboard() {
                               <strong>{s.customer_name || 'Walk-in Customer'}</strong>
                               <span>
                                 {s.created_at
-                                  ? new Date(s.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+                                  ? formatDate(s.created_at)
                                   : '—'}
                               </span>
                             </td>

@@ -17,6 +17,7 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { MultiSelect } from 'primereact/multiselect';
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
 import { AuthContext } from "../../context/AuthContext";
 import { formatDate, formatDateTime, formatInputDate } from "../../utils/dateUtils";
 import "../../Styles/ModulePages.scss";
@@ -1537,15 +1538,13 @@ export default function Retail1Billing({ type }) {
               </div>
               {salesDateFilter === "Custom" && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <input
-                    type="date"
+                  <DateInput
                     value={salesCustomStart}
                     onChange={(e) => setSalesCustomStart(e.target.value)}
                     style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem', outline: 'none', color: '#334155' }}
                   />
                   <span style={{ fontSize: '0.85rem', color: '#64748b' }}>to</span>
-                  <input
-                    type="date"
+                  <DateInput
                     value={salesCustomEnd}
                     onChange={(e) => setSalesCustomEnd(e.target.value)}
                     style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem', outline: 'none', color: '#334155' }}
@@ -1893,9 +1892,8 @@ export default function Retail1Billing({ type }) {
               {(() => {
                 const fmtD = (dVal) => {
                   if (!dVal) return '—';
-                  const d = new Date(dVal);
-                  if (isNaN(d.getTime())) return '—';
-                  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`;
+                  const out = formatDate(dVal);
+                  return out === '-' ? '—' : out;
                 };
                 const fromD = ledgerFrom ? fmtD(ledgerFrom) : (filteredLedgerData[0]?.created_at ? fmtD(filteredLedgerData[0].created_at) : fmtD(new Date()));
                 const toD = ledgerTo ? fmtD(ledgerTo) : (filteredLedgerData[filteredLedgerData.length - 1]?.created_at ? fmtD(filteredLedgerData[filteredLedgerData.length - 1].created_at) : fmtD(new Date()));
@@ -2036,9 +2034,9 @@ export default function Retail1Billing({ type }) {
 
                 {ledgerFilter === 'custom' && (
                   <div className="custom-date-row" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginLeft: '12px' }}>
-                    <input type="date" value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                    <DateInput value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
                     <span className="sep">→</span>
-                    <input type="date" value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                    <DateInput value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
                     <button className="btn-primary" onClick={() => openLedger(selectedCustForLedger, ledgerFrom, ledgerTo, 'custom')} style={{ padding: '2px 10px', fontSize: '0.8rem' }}>Apply Range</button>
                   </div>
                 )}

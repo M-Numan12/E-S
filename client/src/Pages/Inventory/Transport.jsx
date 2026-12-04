@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
 import api from "../../services/api"; // Use system-wide dynamic api service instead of hardcoded string
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -617,9 +618,9 @@ export default function Transport({ type }) {
             ))}
             {steelLedgerFilter === 'custom' && (
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <input type="date" value={steelLedgerFrom} onChange={e => setSteelLedgerFrom(e.target.value)} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                <DateInput value={steelLedgerFrom} onChange={e => setSteelLedgerFrom(e.target.value)} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
                 <span>→</span>
-                <input type="date" value={steelLedgerTo} onChange={e => setSteelLedgerTo(e.target.value)} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                <DateInput value={steelLedgerTo} onChange={e => setSteelLedgerTo(e.target.value)} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
               </div>
             )}
           </div>
@@ -821,9 +822,9 @@ export default function Transport({ type }) {
                 ))}
                 {ledgerFilter === 'custom' && (
                   <div className="custom-date-row" style={{display: 'inline-flex', alignItems: 'center', gap: '8px'}}>
-                    <input type="date" value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
+                    <DateInput value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
                     <span className="sep">→</span>
-                    <input type="date" value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
+                    <DateInput value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
                   </div>
                 )}
               </div>

@@ -321,7 +321,7 @@ export default function UsersManager() {
                         </div>
                       </td>
                       <td style={{ padding: '14px 16px', color: '#64748b', fontSize: '13.5px' }}>
-                        {new Date(d.last_login_at).toLocaleString('en-US', { timeZone: 'Asia/Karachi' })}
+                        {new Date(d.last_login_at).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', hour12: true })}
                       </td>
                       <td style={{ padding: '14px 16px', fontSize: '13px' }}>
                         {d.is_approved ? (

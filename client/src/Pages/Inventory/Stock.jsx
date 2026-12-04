@@ -10,6 +10,7 @@ import {
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -802,7 +803,7 @@ export default function Stock({ type }) {
                   <label>Transaction / Arrival Date *</label>
                   <div className="input-wrapper">
                     <Calendar size={18} />
-                    <input type="date" required value={receiveForm.purchase_date}
+                    <DateInput hideIcon required value={receiveForm.purchase_date}
                       onChange={(e) => setReceiveForm({ ...receiveForm, purchase_date: e.target.value })} />
                   </div>
                 </div>

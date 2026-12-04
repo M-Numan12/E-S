@@ -11,6 +11,8 @@ import {
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
+import { formatDate } from '../../utils/dateUtils';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -900,8 +902,8 @@ export default function Suppliers({ type }) {
                     <div><strong>Phone:</strong> {selectedSupplier.phone || '—'} &nbsp;|&nbsp; <strong>Address:</strong> {selectedSupplier.address || '—'}</div>
                   </div>
                   <div style={{textAlign: 'right'}}>
-                    <div><strong>From Date:</strong> {ledgerFrom ? new Date(ledgerFrom).toLocaleDateString('en-GB') : (liveVisibleRows[0]?.purchase_date ? new Date(liveVisibleRows[0].purchase_date).toLocaleDateString('en-GB') : 'All Time')} &nbsp;→&nbsp; <strong>To Date:</strong> {ledgerTo ? new Date(ledgerTo).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB')}</div>
-                    <div><strong>Print Date:</strong> {new Date().toLocaleDateString('en-GB')}</div>
+                    <div><strong>From Date:</strong> {ledgerFrom ? formatDate(ledgerFrom) : (liveVisibleRows[0]?.purchase_date ? formatDate(liveVisibleRows[0].purchase_date) : 'All Time')} &nbsp;→&nbsp; <strong>To Date:</strong> {ledgerTo ? formatDate(ledgerTo) : formatDate(new Date())}</div>
+                    <div><strong>Print Date:</strong> {formatDate(new Date())}</div>
                   </div>
                 </div>
               </div>
@@ -1026,9 +1028,9 @@ export default function Suppliers({ type }) {
 
                 {ledgerFilter === 'custom' && (
                   <div className="custom-date-row" style={{display: 'inline-flex', alignItems: 'center', gap: '8px'}}>
-                    <input type="date" value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
+                    <DateInput value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
                     <span className="sep">→</span>
-                    <input type="date" value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
+                    <DateInput value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
                   </div>
                 )}
               </div>

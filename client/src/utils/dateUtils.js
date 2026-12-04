@@ -2,10 +2,17 @@
  * Utility functions for Pakistan standard date formatting (DD/MM/YYYY)
  */
 
-// Formats any Date object, ISO string, or timestamp into Pakistan standard format: DD/MM/YYYY
+// Formats any Date object, ISO string, YYYY-MM-DD string, or timestamp into Pakistan standard format: DD/MM/YYYY
 export const formatDate = (dateInput) => {
   if (!dateInput) return '-';
   try {
+    if (typeof dateInput === 'string') {
+      const trimmed = dateInput.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+        const [year, month, day] = trimmed.split('-');
+        return `${day}/${month}/${year}`;
+      }
+    }
     const d = new Date(dateInput);
     if (isNaN(d.getTime())) return '-';
     const day = String(d.getDate()).padStart(2, '0');

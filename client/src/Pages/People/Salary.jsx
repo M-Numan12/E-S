@@ -7,6 +7,8 @@ import {
   CreditCard, Calendar, UserCheck, Banknote, Briefcase, Tag, Info, CircleDollarSign, Printer, ArrowRight
 } from "lucide-react";
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
+import { formatDateTime } from '../../utils/dateUtils';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -655,7 +657,7 @@ export default function Salary({ type }) {
                 </div>
                 <div className="form-group" style={{marginBottom:'15px'}}>
                     <label>Joining Date</label>
-                    <input type="date" style={{width:'100%', padding:'10px', borderRadius:'8px', border:'1px solid #cbd5e1'}} value={form.joining_date} onChange={(e) => setForm({...form, joining_date: e.target.value})} />
+                    <DateInput style={{width:'100%', padding:'10px', borderRadius:'8px', border:'1px solid #cbd5e1'}} value={form.joining_date} onChange={(e) => setForm({...form, joining_date: e.target.value})} />
                 </div>
                 
                 <div className="form-actions">
@@ -979,9 +981,9 @@ export default function Salary({ type }) {
                   ))}
                   {ledgerFilter === 'custom' && (
                     <div className="custom-date-row" style={{display: 'inline-flex', alignItems: 'center', gap: '8px'}}>
-                      <input type="date" value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
+                      <DateInput value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
                       <span className="sep">→</span>
-                      <input type="date" value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
+                      <DateInput value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1'}} />
                     </div>
                   )}
                 </div>
@@ -1102,7 +1104,7 @@ export default function Salary({ type }) {
                         </div>
 
                         <div style={{marginTop:'30px', textAlign:'center', fontSize:'0.75rem', fontStyle:'italic', color:'#666'}}>
-                            Auto-generated electronically at {new Date().toLocaleString()}
+                            Auto-generated electronically at {formatDateTime(new Date())}
                         </div>
                   </div>
               </div>

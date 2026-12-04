@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
 import "../../Styles/ModulePages.scss";
 
 const API = (API_BASE_URL + "/expenses");
@@ -486,15 +487,13 @@ export default function Expenses({ type }) {
           </div>
           {dateFilter === "Custom" && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <input
-                type="date"
+              <DateInput
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
                 style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem', outline: 'none', color: '#334155' }}
               />
               <span style={{ fontSize: '0.85rem', color: '#64748b' }}>to</span>
-              <input
-                type="date"
+              <DateInput
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
                 style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem', outline: 'none', color: '#334155' }}
@@ -718,7 +717,7 @@ export default function Expenses({ type }) {
                   <label>Expense Date</label>
                   <div className="input-wrapper">
                     <Calendar size={18} />
-                    <input type="date" min={minAllowedDate} max={maxAllowedDate} value={form.expense_date} onChange={(e) => setForm({...form, expense_date: e.target.value})} />
+                    <DateInput hideIcon min={minAllowedDate} max={maxAllowedDate} value={form.expense_date} onChange={(e) => setForm({...form, expense_date: e.target.value})} />
                   </div>
                 </div>
                 <div className="form-group">

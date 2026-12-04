@@ -11,6 +11,7 @@ import { Column } from 'primereact/column';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -314,7 +315,7 @@ export default function OtherExpenses({ type }) {
                   <label>Payment Date</label>
                   <div className="input-wrapper">
                     <Calendar size={18} />
-                    <input type="date" min={minAllowedDate} max={maxAllowedDate} value={form.date}
+                    <DateInput hideIcon min={minAllowedDate} max={maxAllowedDate} value={form.date}
                       onChange={(e) => setForm({...form, date: e.target.value})} />
                   </div>
                 </div>

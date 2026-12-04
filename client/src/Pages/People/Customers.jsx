@@ -12,6 +12,8 @@ import { Column } from 'primereact/column';
 import { ColumnGroup } from 'primereact/columngroup';
 import { Row } from 'primereact/row';
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
+import { formatDate, formatDateTime } from '../../utils/dateUtils';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -913,7 +915,7 @@ export default function Customers({ type }) {
         <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #1e293b', paddingBottom: '10px' }}>
           <h2 style={{ margin: '0 0 5px 0', fontSize: '1.6rem', color: '#1e293b' }}>HAJI CEMENT TRADERS ERP</h2>
           <h3 style={{ margin: '0', fontSize: '1.25rem', color: '#475569', textTransform: 'uppercase' }}>{activeTab} CUSTOMER LIST REPORT</h3>
-          <p style={{ margin: '5px 0 0 0', fontSize: '0.85rem', color: '#64748b' }}>Date Generated: {new Date().toLocaleString()}</p>
+          <p style={{ margin: '5px 0 0 0', fontSize: '0.85rem', color: '#64748b' }}>Date Generated: {formatDateTime(new Date())}</p>
         </div>
         
         <div style={{ display: 'flex', gap: '20px', marginBottom: '20px', fontSize: '0.9rem' }}>
@@ -1060,15 +1062,11 @@ export default function Customers({ type }) {
           : liveBalance;
 
 
-        // Format helper for dd/mm/yy (matching classic General Ledger format)
+        // Format helper for DD/MM/YYYY (Pakistan standard Day/Month/Year)
         const fmtShortDate = (dInput) => {
           if (!dInput) return '—';
-          const d = new Date(dInput);
-          if (isNaN(d.getTime())) return '—';
-          const dd = String(d.getDate()).padStart(2, '0');
-          const mm = String(d.getMonth() + 1).padStart(2, '0');
-          const yy = String(d.getFullYear()).slice(-2);
-          return `${dd}/${mm}/${yy}`;
+          const out = formatDate(dInput);
+          return out === '-' ? '—' : out;
         };
 
         const fromDateDisplay = ledgerFrom
@@ -1358,9 +1356,9 @@ export default function Customers({ type }) {
 
                   {ledgerFilter === 'custom' && (
                     <div className="custom-date-row" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                      <input type="date" value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                      <DateInput value={ledgerFrom} onChange={e => setLedgerFrom(e.target.value)} style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
                       <span className="sep">→</span>
-                      <input type="date" value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                      <DateInput value={ledgerTo} onChange={e => setLedgerTo(e.target.value)} style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
                       <button className="btn-primary" onClick={() => setLedgerFilter('custom')} style={{ padding: '2px 10px', fontSize: '0.8rem' }}>Apply</button>
                     </div>
                   )}

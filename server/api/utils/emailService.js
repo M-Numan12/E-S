@@ -164,7 +164,7 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
             </tr>
             <tr style="border-bottom: 1px solid #e2e8f0;">
               <td class="label" style="padding: 12px 16px; font-weight: 600; color: #64748b; font-size: 14px;">Login Time</td>
-              <td class="value" style="padding: 12px 16px; color: #0f172a; font-weight: 700; font-size: 14px;">${new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' })} (PKT)</td>
+              <td class="value" style="padding: 12px 16px; color: #0f172a; font-weight: 700; font-size: 14px;">${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Karachi', hour12: true })} (PKT)</td>
             </tr>
           </table>
           
