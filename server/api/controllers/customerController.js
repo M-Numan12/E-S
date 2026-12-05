@@ -72,7 +72,7 @@ exports.addCustomer = async (req, res) => {
     await ensureCustomerCnicColumn();
     const { name, phone, email, cnic, address, balance, module_type } = req.body;
     const finalModule = isAdmin(req) ? (module_type || 'Wholesale') : (req.user.module_type || 'Retail 1');
-    const parsedBalance = isAdmin(req) ? parseFloat(balance) : 0;
+    const parsedBalance = parseFloat(balance);
     const finalBalance = isNaN(parsedBalance) ? 0 : parsedBalance;
     const cleanCnic = (cnic || '').trim() || null;
     

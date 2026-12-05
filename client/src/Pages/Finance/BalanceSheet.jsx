@@ -59,7 +59,7 @@ export default function BalanceSheet() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [ledgerData, setLedgerData] = useState([]);
   const [ledgerLoading, setLedgerLoading] = useState(false);
-  const [ledgerFilter, setLedgerFilter] = useState("all");
+  const [ledgerFilter, setLedgerFilter] = useState("today");
   const [ledgerFrom, setLedgerFrom] = useState("");
   const [ledgerTo, setLedgerTo] = useState("");
   const [ledgerSearch, setLedgerSearch] = useState("");
@@ -131,7 +131,7 @@ export default function BalanceSheet() {
   const netBalance = totalReceivable - totalAdvance;
 
   // Open customer's General Ledger
-  const openLedger = async (customer, filter = "all") => {
+  const openLedger = async (customer, filter = "today") => {
     const todayDate = new Date().toLocaleDateString('en-CA');
     setSelectedCustomer(customer);
     setLedgerFilter(filter);

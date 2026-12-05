@@ -139,9 +139,9 @@ export default function Customers({ type }) {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [ledgerData, setLedgerData] = useState([]);
   const todayStr = new Date().toLocaleDateString('en-CA');
-  const [ledgerFrom, setLedgerFrom] = useState("");
-  const [ledgerTo, setLedgerTo] = useState("");
-  const [ledgerFilter, setLedgerFilter] = useState("all");
+  const [ledgerFrom, setLedgerFrom] = useState(todayStr);
+  const [ledgerTo, setLedgerTo] = useState(todayStr);
+  const [ledgerFilter, setLedgerFilter] = useState("today");
   const [ledgerSearch, setLedgerSearch] = useState("");
   const liveBalance = useMemo(() => {
     const bal = parseFloat(selectedCustomer?.balance);
@@ -401,7 +401,7 @@ export default function Customers({ type }) {
     setShowModal(true);
   };
 
-  const openLedger = async (customer, filter = "all") => {
+  const openLedger = async (customer, filter = "today") => {
     const todayDate = new Date().toLocaleDateString('en-CA');
     setSelectedCustomer(customer);
     setLedgerFilter(filter);
@@ -876,7 +876,9 @@ export default function Customers({ type }) {
             <Column header="Contact Details" body={(rec) => (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: '600', color: '#334155' }}><Phone size={12} /> {rec.phone || "—"}</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#64748b' }}><Mail size={12} /> {rec.email || "—"}</div>
+                {rec.email && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#64748b' }}><Mail size={12} /> {rec.email}</div>
+                )}
               </div>
             )} />
 
@@ -1000,11 +1002,11 @@ export default function Customers({ type }) {
                   </div>
                 </div>
                 <div className="form-group">
-                  <label>Email Address</label>
+                  <label>CNIC Number (Optional)</label>
                   <div className="input-wrapper">
-                    <Mail size={18} />
-                    <input type="email" value={form.email} placeholder="e.g. ali@example.com"
-                      onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                    <CreditCard size={18} />
+                    <input type="text" value={form.cnic} placeholder="e.g. 35202-1234567-1 (Optional)"
+                      onChange={(e) => setForm({ ...form, cnic: e.target.value })} />
                   </div>
                 </div>
                 <div className="form-group">
@@ -1015,17 +1017,9 @@ export default function Customers({ type }) {
                       onChange={(e) => setForm({ ...form, address: e.target.value })} />
                   </div>
                 </div>
-                <div className="form-group full-width">
-                  <label>CNIC Number (Optional)</label>
-                  <div className="input-wrapper">
-                    <CreditCard size={18} />
-                    <input type="text" value={form.cnic} placeholder="e.g. 35202-1234567-1 (Optional)"
-                      onChange={(e) => setForm({ ...form, cnic: e.target.value })} />
-                  </div>
-                </div>
               </div>
 
-              {user?.role === 'admin' && (
+              {(!editId || user?.role === 'admin') && (
                 <>
                   <div className="section-label">Financial Ledger</div>
                   <div className="form-grid">

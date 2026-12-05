@@ -912,19 +912,22 @@ export default function WholesaleBilling({ type }) {
     }
   };
 
-  const openLedger = async (customer, from = "", to = "", filter = "all") => {
+  const openLedger = async (customer, from = null, to = null, filter = "today") => {
     if (!customer?.id) return alert("This customer record does not have a valid ID for ledger.");
+    const todayDate = new Date().toLocaleDateString('en-CA');
+    const resolvedFrom = from !== null ? from : (filter === 'today' ? todayDate : '');
+    const resolvedTo = to !== null ? to : (filter === 'today' ? todayDate : '');
     setSelectedCustForLedger(customer);
-    setLedgerFrom(from);
-    setLedgerTo(to);
+    setLedgerFrom(resolvedFrom);
+    setLedgerTo(resolvedTo);
     setLedgerFilter(filter);
     setLedgerSearch("");
     setShowLedgerModal(true);
 
-    const cacheKey = `cache_ledger_v2_${customer.id}_${from}_${to}`;
+    const cacheKey = `cache_ledger_v2_${customer.id}_${resolvedFrom}_${resolvedTo}`;
     let hasCached = false;
     try {
-      const cached = sessionStorage.getItem(cacheKey) || (!from && !to ? sessionStorage.getItem(`cache_ledger_v2_${customer.id}`) : null);
+      const cached = sessionStorage.getItem(cacheKey) || (!resolvedFrom && !resolvedTo ? sessionStorage.getItem(`cache_ledger_v2_${customer.id}`) : null);
       const parsed = cached ? JSON.parse(cached) : null;
       if (Array.isArray(parsed) && parsed.length > 0) {
         setLedgerData(parsed);
@@ -935,7 +938,7 @@ export default function WholesaleBilling({ type }) {
     if (!hasCached) setLoading(true);
     try {
       let url = `${SALES_API}/ledger/${customer.id}`;
-      if (from && to) url += `?from=${from}&to=${to}`;
+      if (resolvedFrom && resolvedTo) url += `?from=${resolvedFrom}&to=${resolvedTo}`;
       const res = await fetch(url, {
         headers: { "Authorization": `Bearer ${localStorage.getItem('token')}` }
       });
@@ -944,7 +947,7 @@ export default function WholesaleBilling({ type }) {
         setLedgerData(data);
         try {
           sessionStorage.setItem(cacheKey, JSON.stringify(data));
-          if (!from && !to) sessionStorage.setItem(`cache_ledger_v2_${customer.id}`, JSON.stringify(data));
+          if (!resolvedFrom && !resolvedTo) sessionStorage.setItem(`cache_ledger_v2_${customer.id}`, JSON.stringify(data));
         } catch (e) { }
       }
     } catch (err) {
