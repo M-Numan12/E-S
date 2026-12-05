@@ -141,18 +141,17 @@ export default function Dashboard() {
     };
 
     fetchStats();
-    const interval = setInterval(() => {
-      if (!document.hidden) fetchStats();
-    }, 90000);
-
-    const handleVisibilityChange = () => {
+    const handleSync = () => {
       if (!document.hidden) fetchStats();
     };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const interval = setInterval(handleSync, 30000);
+    document.addEventListener('visibilitychange', handleSync);
+    window.addEventListener('erp:db-sync', handleSync);
 
     return () => {
       clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('visibilitychange', handleSync);
+      window.removeEventListener('erp:db-sync', handleSync);
     };
   }, [user]);
 

@@ -396,34 +396,19 @@ export default function WholesaleBilling({ type }) {
     if (Array.isArray(labours)) {
       setLabourGroups([...new Set(labours.map(l => l.group_name))]);
     }
-    // PERSIST CACHE SILENTLY FOR NEXT VISIT
-    try {
-      localStorage.setItem(`cache_products_${activeTab}`, JSON.stringify(prods));
-      localStorage.setItem(`cache_customers_${activeTab}`, JSON.stringify(custs));
-      localStorage.setItem(`cache_vehicles_${activeTab}`, JSON.stringify(vehs));
-      localStorage.setItem(`cache_sales_${activeTab}`, JSON.stringify(sls));
-      localStorage.setItem(`cache_banks_list`, JSON.stringify(banks));
-    } catch (e) { }
-
   };
 
   useEffect(() => {
-    // PRE-LOAD CACHE INSTANTLY FOR ZERO SECOND DELAY
-    try {
-      const cachedProds = localStorage.getItem(`cache_products_${activeTab}`);
-      const cachedCusts = localStorage.getItem(`cache_customers_${activeTab}`);
-      const cachedVehs = localStorage.getItem(`cache_vehicles_${activeTab}`);
-      const cachedSales = localStorage.getItem(`cache_sales_${activeTab}`);
-      const cachedBanks = localStorage.getItem(`cache_banks_list`);
-
-      if (cachedProds) setProducts(JSON.parse(cachedProds));
-      if (cachedCusts) setCustomers(JSON.parse(cachedCusts));
-      if (cachedVehs) setVehicles(JSON.parse(cachedVehs));
-      if (cachedSales) setSales(JSON.parse(cachedSales));
-      if (cachedBanks) setBankAccounts(JSON.parse(cachedBanks).filter(b => b.module_type !== 'Admin Recipient' && (b.module_type || 'Wholesale') === activeTab));
-    } catch (e) { console.error('Cache read fail', e); }
-
     fetchData();
+    const handleSync = () => {
+      if (!document.hidden) fetchData();
+    };
+    window.addEventListener('erp:db-sync', handleSync);
+    document.addEventListener('visibilitychange', handleSync);
+    return () => {
+      window.removeEventListener('erp:db-sync', handleSync);
+      document.removeEventListener('visibilitychange', handleSync);
+    };
   }, [activeTab]);
 
   const handleCustomerChange = (val) => {
@@ -923,19 +908,8 @@ export default function WholesaleBilling({ type }) {
     setLedgerFilter(filter);
     setLedgerSearch("");
     setShowLedgerModal(true);
-
-    const cacheKey = `cache_ledger_v2_${customer.id}_${resolvedFrom}_${resolvedTo}`;
-    let hasCached = false;
-    try {
-      const cached = sessionStorage.getItem(cacheKey) || (!resolvedFrom && !resolvedTo ? sessionStorage.getItem(`cache_ledger_v2_${customer.id}`) : null);
-      const parsed = cached ? JSON.parse(cached) : null;
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        setLedgerData(parsed);
-        hasCached = true;
-      }
-    } catch (e) { }
-
-    if (!hasCached) setLoading(true);
+    setLedgerData([]);
+    setLoading(true);
     try {
       let url = `${SALES_API}/ledger/${customer.id}`;
       if (resolvedFrom && resolvedTo) url += `?from=${resolvedFrom}&to=${resolvedTo}`;
@@ -945,10 +919,6 @@ export default function WholesaleBilling({ type }) {
       const data = await res.json();
       if (res.ok && Array.isArray(data)) {
         setLedgerData(data);
-        try {
-          sessionStorage.setItem(cacheKey, JSON.stringify(data));
-          if (!resolvedFrom && !resolvedTo) sessionStorage.setItem(`cache_ledger_v2_${customer.id}`, JSON.stringify(data));
-        } catch (e) { }
       }
     } catch (err) {
       console.error("Failed to fetch ledger", err);

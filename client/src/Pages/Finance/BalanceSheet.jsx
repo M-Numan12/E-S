@@ -89,6 +89,15 @@ export default function BalanceSheet() {
 
   useEffect(() => {
     fetchCustomers();
+    const handleSync = () => {
+      if (!document.hidden) fetchCustomers();
+    };
+    window.addEventListener('erp:db-sync', handleSync);
+    document.addEventListener('visibilitychange', handleSync);
+    return () => {
+      window.removeEventListener('erp:db-sync', handleSync);
+      document.removeEventListener('visibilitychange', handleSync);
+    };
   }, [activeCounter, isAdmin, user?.module_type]);
 
   // Filtered customer list
@@ -139,15 +148,8 @@ export default function BalanceSheet() {
     setLedgerFrom(filter === 'today' ? todayDate : "");
     setLedgerTo(filter === 'today' ? todayDate : "");
     setShowLedgerModal(true);
-
-    const cached = ledgerCacheRef.current[customer.id];
-    if (Array.isArray(cached) && cached.length > 0) {
-      setLedgerData(cached);
-      setLedgerLoading(false);
-    } else {
-      setLedgerData([]);
-      setLedgerLoading(true);
-    }
+    setLedgerData([]);
+    setLedgerLoading(true);
 
     try {
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
@@ -156,14 +158,13 @@ export default function BalanceSheet() {
       });
       const data = await res.json();
       if (res.ok && Array.isArray(data)) {
-        ledgerCacheRef.current[customer.id] = data;
         setLedgerData(data);
-      } else if (!cached) {
+      } else {
         setLedgerData([]);
       }
     } catch (err) {
       console.error("Failed to fetch ledger:", err);
-      if (!cached) setLedgerData([]);
+      setLedgerData([]);
     } finally {
       setLedgerLoading(false);
     }

@@ -197,10 +197,20 @@ export default function Suppliers({ type }) {
     if (!activeTab) return;
     fetchRecords(); 
     fetchBanks();
-    const interval = setInterval(() => {
-      fetchRecords();
-    }, 15000);
-    return () => clearInterval(interval);
+    const handleSync = () => {
+      if (!document.hidden) {
+        fetchRecords();
+        fetchBanks();
+      }
+    };
+    const interval = setInterval(handleSync, 30000);
+    document.addEventListener('visibilitychange', handleSync);
+    window.addEventListener('erp:db-sync', handleSync);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleSync);
+      window.removeEventListener('erp:db-sync', handleSync);
+    };
   }, [activeTab]);
 
   // If Admin and no counter selected, show selection screen

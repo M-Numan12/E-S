@@ -753,24 +753,21 @@ export default function Accounts() {
 
     loadData();
 
-    // Smart polling: Only refresh when tab is visible
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        loadData();
-      }
-    }, 180000);
-
-    const handleVisibilityChange = () => {
+    // Smart live sync: refresh immediately whenever any user writes to DB or tab becomes visible
+    const handleSync = () => {
       if (!document.hidden) {
         loadData();
       }
     };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const interval = setInterval(handleSync, 60000);
+    document.addEventListener('visibilitychange', handleSync);
+    window.addEventListener('erp:db-sync', handleSync);
 
     return () => {
       isMounted = false;
       clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('visibilitychange', handleSync);
+      window.removeEventListener('erp:db-sync', handleSync);
     };
   }, [activeTab]);
 

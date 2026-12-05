@@ -9,7 +9,17 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { PrimeReactProvider } from 'primereact/api';
 
-// Centralized Live API redirect and 401 response monkey-patch
+// Purge any stale local data caches on startup so screens always show fresh DB data
+try {
+  Object.keys(localStorage).forEach((k) => {
+    if (k.startsWith('cache_')) localStorage.removeItem(k);
+  });
+  Object.keys(sessionStorage).forEach((k) => {
+    if (k.startsWith('cache_')) sessionStorage.removeItem(k);
+  });
+} catch (_) {}
+
+// Centralized Live API redirect, DB-first no-cache fetch, and 401 response handling
 const originalFetch = window.fetch;
 window.fetch = async function (url, options) {
   if (typeof url === 'string' && url.includes('https://erp-backend-3rf8.onrender.com')) {
@@ -17,10 +27,15 @@ window.fetch = async function (url, options) {
     url = url.replace('https://erp-backend-3rf8.onrender.com', apiURL);
   }
 
+  options = options ? { ...options } : {};
+  const method = (options.method || 'GET').toUpperCase();
+  if (typeof url === 'string' && url.includes('/api/') && method === 'GET' && !options.cache) {
+    options.cache = 'no-store';
+  }
+
   // Auto-inject or correct the Authorization token from sessionStorage if localStorage token is missing/null
   const token = localStorage.getItem('token') || sessionStorage.getItem('token');
   if (token) {
-    options = options || {};
     if (!options.headers) {
       options.headers = {};
     }
@@ -67,12 +82,57 @@ window.fetch = async function (url, options) {
       if (!publicPaths.includes(window.location.pathname)) {
         window.location.href = '/';
       }
+    } else if (
+      response.ok &&
+      typeof url === 'string' &&
+      url.includes('/api/') &&
+      !url.includes('/api/auth/') &&
+      !url.includes('/api/sync/') &&
+      ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+    ) {
+      // Broadcast local DB write confirmation so active views fetch fresh DB state immediately
+      window.dispatchEvent(new CustomEvent('erp:db-sync', { detail: { source: 'local' } }));
     }
     return response;
   } catch (err) {
     throw err;
   }
 };
+
+// Lightweight Multi-User Live Sync Watcher (checks DB revision every 4s when logged in & tab visible)
+(() => {
+  const apiRoot = process.env.REACT_APP_API_URL || 'https://erp-backend-3rf8.onrender.com';
+  let lastKnownVersion = null;
+  let inFlight = false;
+
+  const checkDbRevision = async () => {
+    if (document.hidden || inFlight) return;
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    if (!token) return;
+    inFlight = true;
+    try {
+      const res = await originalFetch(`${apiRoot}/api/sync/version`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data.version === 'number') {
+          if (lastKnownVersion !== null && data.version !== lastKnownVersion) {
+            window.dispatchEvent(new CustomEvent('erp:db-sync', { detail: { source: 'remote', version: data.version } }));
+          }
+          lastKnownVersion = data.version;
+        }
+      }
+    } catch (_) {
+      // Ignore transient network hiccups
+    } finally {
+      inFlight = false;
+    }
+  };
+
+  setInterval(checkDbRevision, 4000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkDbRevision();
+  });
+})();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

@@ -314,10 +314,6 @@ export default function Customers({ type }) {
       const finalBanks = Array.isArray(banksData) ? banksData : [];
       setRecords(finalRecs);
       setBankAccounts(finalBanks);
-      try {
-        localStorage.setItem(`cache_customers_${activeTab}`, JSON.stringify(finalRecs));
-        localStorage.setItem(`cache_banks_list`, JSON.stringify(finalBanks));
-      } catch (e) { }
       return finalRecs;
     } catch (err) {
       console.error("Failed to fetch data", err);
@@ -327,31 +323,21 @@ export default function Customers({ type }) {
 
   useEffect(() => {
     if (!activeTab) return;
-    try {
-      const cachedCusts = localStorage.getItem(`cache_customers_${activeTab}`);
-      const cachedBanks = localStorage.getItem(`cache_banks_list`);
-      if (cachedCusts) setRecords(JSON.parse(cachedCusts));
-      if (cachedBanks) setBankAccounts(JSON.parse(cachedBanks));
-    } catch (e) { }
     fetchRecords();
 
-    // Smart polling: only poll when tab is active
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        fetchRecords();
-      }
-    }, 90000);
-
-    const handleVisibilityChange = () => {
+    const handleSync = () => {
       if (!document.hidden) {
         fetchRecords();
       }
     };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const interval = setInterval(handleSync, 30000);
+    document.addEventListener('visibilitychange', handleSync);
+    window.addEventListener('erp:db-sync', handleSync);
 
     return () => {
       clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('visibilitychange', handleSync);
+      window.removeEventListener('erp:db-sync', handleSync);
     };
   }, [activeTab]);
 
@@ -411,22 +397,8 @@ export default function Customers({ type }) {
       setLedgerTo(filter === 'today' ? todayDate : "");
     }
     setShowLedgerModal(true);
-
-    // Instant 0ms render from in-memory or sessionStorage cache if available (only if non-empty)
-    const cachedLedger = ledgerCacheRef.current[customer.id] || (() => {
-      try {
-        const raw = sessionStorage.getItem(`cache_ledger_v2_${customer.id}`);
-        const parsed = raw ? JSON.parse(raw) : null;
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
-      } catch (e) { return null; }
-    })();
-
-    if (cachedLedger && cachedLedger.length > 0) {
-      setLedgerData(cachedLedger);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
+    setLedgerData([]);
+    setLoading(true);
 
     try {
       const url = `${API_BASE_URL}/sales/ledger/${customer.id}`;
@@ -435,17 +407,13 @@ export default function Customers({ type }) {
       });
       const data = await res.json();
       if (res.ok && Array.isArray(data)) {
-        ledgerCacheRef.current[customer.id] = data;
-        try {
-          sessionStorage.setItem(`cache_ledger_v2_${customer.id}`, JSON.stringify(data));
-        } catch (e) { }
         setLedgerData(data);
-      } else if (!cachedLedger) {
+      } else {
         setLedgerData([]);
       }
     } catch (err) {
       console.error("Failed to fetch ledger", err);
-      if (!cachedLedger) setLedgerData([]);
+      setLedgerData([]);
     }
     setLoading(false);
   };

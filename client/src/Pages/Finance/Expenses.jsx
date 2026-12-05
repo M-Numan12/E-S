@@ -202,10 +202,20 @@ export default function Expenses({ type }) {
     fetchRecords();
     fetchBanks();
     fetchPersonalVehicles();
-    const interval = setInterval(() => {
-      fetchRecords();
-    }, 15000);
-    return () => clearInterval(interval);
+    const handleSync = () => {
+      if (!document.hidden) {
+        fetchRecords();
+        fetchBanks();
+      }
+    };
+    const interval = setInterval(handleSync, 30000);
+    document.addEventListener('visibilitychange', handleSync);
+    window.addEventListener('erp:db-sync', handleSync);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleSync);
+      window.removeEventListener('erp:db-sync', handleSync);
+    };
   }, [activeTab]);
 
   const handleSubmit = async (e) => {

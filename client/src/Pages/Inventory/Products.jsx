@@ -99,8 +99,17 @@ export default function Products({ type }) {
   useEffect(() => { 
     if (!activeTab) return;
     fetchProducts(); 
-    const interval = setInterval(() => { if (!document.hidden) fetchProducts(); }, 60000);
-    return () => clearInterval(interval);
+    const handleSync = () => {
+      if (!document.hidden) fetchProducts();
+    };
+    const interval = setInterval(handleSync, 30000);
+    document.addEventListener('visibilitychange', handleSync);
+    window.addEventListener('erp:db-sync', handleSync);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleSync);
+      window.removeEventListener('erp:db-sync', handleSync);
+    };
   }, [activeTab]);
 
   // If Admin and no counter selected, show selection screen

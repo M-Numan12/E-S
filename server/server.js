@@ -38,6 +38,29 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// Live Multi-User DB Sync Revision Tracker (zero DB overhead)
+let dbSyncVersion = Date.now();
+app.get('/api/sync/version', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.json({ version: dbSyncVersion });
+});
+
+// Enforce fresh DB reads (no HTTP caching) & bump live sync revision after every DB write
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !req.path.startsWith('/auth')) {
+    res.on('finish', () => {
+      if (res.statusCode >= 200 && res.statusCode < 400) {
+        dbSyncVersion = Date.now();
+      }
+    });
+  }
+  next();
+});
+
 // Define Routes
 app.use('/api/auth', require('./api/routes/authRoutes'));
 app.use('/api/users', require('./api/routes/userRoutes'));
