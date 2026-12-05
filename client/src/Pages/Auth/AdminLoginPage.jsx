@@ -190,12 +190,13 @@ const AdminLoginPage = () => {
           ) : (
             <form onSubmit={handleSubmit} className="login-form">
               <div className="form-group">
-                <label>Admin Email</label>
+                <label>Admin Name or Email</label>
                 <input
-                  type="email"
+                  type="text"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter admin email"
+                  placeholder="Enter admin name or email"
                   required
                 />
               </div>

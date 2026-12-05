@@ -191,12 +191,13 @@ const LoginPage = () => {
           ) : (
             <form onSubmit={handleSubmit} className="login-form">
               <div className="form-group">
-                <label>Email Address</label>
+                <label>Name or Email</label>
                 <input
-                  type="email"
+                  type="text"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="operator@hajitariqcement.com"
+                  placeholder="Enter your name or email"
                   required
                 />
               </div>

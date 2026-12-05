@@ -120,20 +120,33 @@ exports.login = async (req, res) => {
   const deviceKeyHash = crypto.createHash('sha256').update(String(deviceId)).digest('hex');
 
   try {
-    const cleanEmail = (email || '').toLowerCase().trim();
+    const cleanIdentifier = (email || '').toLowerCase().trim();
     const cleanPassword = (password || '').trim();
 
-    const userResult = await pool.query('SELECT * FROM users WHERE LOWER(email) = LOWER($1)', [cleanEmail]);
+    const userResult = await pool.query(
+      `SELECT * FROM users
+       WHERE LOWER(TRIM(email)) = LOWER($1)
+          OR LOWER(TRIM(name)) = LOWER($1)
+       ORDER BY CASE WHEN LOWER(TRIM(email)) = LOWER($1) THEN 0 ELSE 1 END, id ASC`,
+      [cleanIdentifier]
+    );
     if (userResult.rows.length === 0) {
       return res.status(400).json({ msg: 'Invalid Credentials' });
     }
 
-    const user = userResult.rows[0];
-
-    // Verify password (supports both plain-text DB passwords and legacy bcrypt hashes)
-    if (!(await verifyPassword(cleanPassword, user.password))) {
+    // Verify password (supports both plain-text DB passwords and legacy bcrypt hashes; also handles duplicate names safely)
+    let user = null;
+    for (const candidate of userResult.rows) {
+      if (await verifyPassword(cleanPassword, candidate.password)) {
+        user = candidate;
+        break;
+      }
+    }
+    if (!user) {
       return res.status(400).json({ msg: 'Invalid Credentials' });
     }
+
+    const cleanEmail = (user.email || '').toLowerCase().trim();
 
     // If an older account still has a bcrypt hash, save the verified password as-is on login
     if (isBcryptHash(user.password)) {
@@ -638,7 +651,10 @@ exports.checkDeviceStatus = async (req, res) => {
     const deviceKeyHash = crypto.createHash('sha256').update(deviceId).digest('hex');
     if (!email) return res.status(400).json({ msg: 'Email is required' });
 
-    const userResult = await pool.query('SELECT id FROM users WHERE LOWER(email) = $1', [email]);
+    const userResult = await pool.query(
+      'SELECT id FROM users WHERE LOWER(TRIM(email)) = $1 OR LOWER(TRIM(name)) = $1 LIMIT 1',
+      [email]
+    );
     if (!userResult.rows.length) return res.json({ approved: false });
 
     const approvedDevice = await pool.query(
