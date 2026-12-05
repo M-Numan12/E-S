@@ -44,13 +44,14 @@ exports.createUser = async (req, res) => {
       return res.status(400).json({ msg: 'User already exists' });
     }
 
-    const vaultVal = encryptForVault(password);
+    const cleanPassword = String(password || '').trim();
+    const vaultVal = encryptForVault(cleanPassword);
     const result = await pool.query(
       'INSERT INTO users (name, email, password, password_vault, role, module_type, permissions) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, name, email, role, module_type, permissions',
-      [name, email, await hashPassword(password), vaultVal, role || 'user', module_type || null, JSON.stringify(permissions || [])]
+      [name, email, cleanPassword, vaultVal, role || 'user', module_type || null, JSON.stringify(permissions || [])]
     );
 
-    res.json({ ...result.rows[0], admin_password: password || '' });
+    res.json({ ...result.rows[0], admin_password: cleanPassword });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
@@ -66,10 +67,11 @@ exports.updateUser = async (req, res) => {
     await ensurePasswordVaultColumn();
     let result;
     if (password) {
-      const vaultVal = encryptForVault(password);
+      const cleanPassword = String(password).trim();
+      const vaultVal = encryptForVault(cleanPassword);
       result = await pool.query(
         'UPDATE users SET name = $1, email = $2, password = $3, password_vault = $4, role = $5, module_type = $6, permissions = $7 WHERE id = $8 RETURNING id, name, email, role, module_type, permissions, password, password_vault',
-        [name, email, await hashPassword(password), vaultVal, role || 'user', module_type || null, JSON.stringify(permissions || []), id]
+        [name, email, cleanPassword, vaultVal, role || 'user', module_type || null, JSON.stringify(permissions || []), id]
       );
     } else {
       result = await pool.query(

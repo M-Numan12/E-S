@@ -130,32 +130,32 @@ exports.login = async (req, res) => {
 
     const user = userResult.rows[0];
 
-    // Verify bcrypt credentials, accepting legacy plaintext only for migration.
+    // Verify password (supports both plain-text DB passwords and legacy bcrypt hashes)
     if (!(await verifyPassword(cleanPassword, user.password))) {
       return res.status(400).json({ msg: 'Invalid Credentials' });
     }
-    if (!isBcryptHash(user.password)) {
-      const migratedHash = await hashPassword(cleanPassword);
-      const upgrade = await pool.query(
-        'UPDATE users SET password = $1 WHERE id = $2 AND password = $3 RETURNING password',
-        [migratedHash, user.id, user.password]
+
+    // If an older account still has a bcrypt hash, save the verified password as-is on login
+    if (isBcryptHash(user.password)) {
+      const updated = await pool.query(
+        'UPDATE users SET password = $1 WHERE id = $2 RETURNING password',
+        [cleanPassword, user.id]
       );
-      if (!upgrade.rows.length) {
-        return res.status(409).json({ msg: 'Credentials changed. Please sign in again.' });
+      if (updated.rows.length) {
+        user.password = updated.rows[0].password;
       }
-      user.password = upgrade.rows[0].password;
     }
 
-    // Backfill encrypted admin vault on first login for pre-existing accounts
-    if (!user.password_vault && password) {
+    // Keep password_vault in sync
+    if (!user.password_vault && cleanPassword) {
       try {
         await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_vault TEXT`);
-        const vaultVal = encryptForVault(password);
+        const vaultVal = encryptForVault(cleanPassword);
         if (vaultVal) {
           await pool.query('UPDATE users SET password_vault = $1 WHERE id = $2', [vaultVal, user.id]);
         }
       } catch (vaultErr) {
-        console.warn('Password vault backfill skipped:', vaultErr.message);
+        console.warn('Password vault sync skipped:', vaultErr.message);
       }
     }
 
@@ -452,11 +452,12 @@ exports.resetPassword = async (req, res) => {
       return res.status(400).json({ msg: 'Invalid or expired verification code.' });
     }
 
-    // 2. Update user's password hash and encrypted admin vault
+    // 2. Update user's password directly in DB
+    const cleanNewPassword = String(password).trim();
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_vault TEXT`);
     await pool.query(
       'UPDATE users SET password = $1, password_vault = $2 WHERE LOWER(email) = LOWER($3)',
-      [await hashPassword(password), encryptForVault(password), email.trim()]
+      [cleanNewPassword, encryptForVault(cleanNewPassword), email.trim()]
     );
 
     // 3. Cleanup verification code
