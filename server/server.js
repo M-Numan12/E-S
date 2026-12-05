@@ -7,18 +7,26 @@ const fs = require('fs');
 
 const app = express();
 
-// High-speed response compression for JSON APIs (gzip/deflate)
-const compression = require('compression');
-app.use(compression());
-
 // Ensure temp directory exists for PDF uploads
 const tempDir = path.join(__dirname, 'public', 'temp');
 if (!fs.existsSync(tempDir)) {
   fs.mkdirSync(tempDir, { recursive: true });
 }
 
-// Serve temp PDF files publicly (for UltraMsg to fetch)
-app.use('/temp', express.static(path.join(__dirname, 'public', 'temp')));
+// Serve temp PDF files publicly BEFORE compression so WhatsApp gateways always receive raw unmodified PDF bytes
+app.use('/temp', express.static(path.join(__dirname, 'public', 'temp'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.pdf')) {
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'inline');
+      res.setHeader('Cache-Control', 'no-store');
+    }
+  }
+}));
+
+// High-speed response compression for JSON APIs (gzip/deflate)
+const compression = require('compression');
+app.use(compression());
 
 // Init Middleware - allow large base64 JSON payloads (PDFs can be 2-5MB encoded)
 app.use(express.json({ limit: '15mb' }));

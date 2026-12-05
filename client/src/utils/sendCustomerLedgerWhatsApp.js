@@ -71,6 +71,24 @@ export async function sendCustomerLedgerWhatsApp({
     ? `${effectiveFrom} (${periodLabel})`
     : `${effectiveFrom} to ${effectiveTo} (${periodLabel})`;
 
+  const entryLines = (rows || []).slice(0, 20).map((r, idx) => {
+    let items = [];
+    try { items = typeof r.items === 'string' ? JSON.parse(r.items) : (r.items || []); } catch (_) { items = []; }
+    const net = parseFloat(r.net_amount) || 0;
+    const paid = parseFloat(r.paid_amount) || 0;
+    const dr = net > 0 ? Math.round(net).toLocaleString() : '0';
+    const cr = net < 0 ? Math.round(Math.abs(net)).toLocaleString() : (paid > 0 ? Math.round(paid).toLocaleString() : '0');
+    const desc = items.length > 0
+      ? items.map((it) => `${it.name || it.product_name || 'Item'} x${Math.abs(parseFloat(it.qty || 0))}`).join(', ')
+      : (net < 0 ? 'Sale Return' : (r.notes || `Cash Receive${r.payment_type && r.payment_type !== 'Cash' ? ` (${r.payment_type})` : ''}`));
+    const dt = r.created_at ? formatDate(r.created_at) : effectiveFrom;
+    return `${idx + 1}. ${dt} | ${desc} | Dr: ${dr} | Cr: ${cr} | Bal: ${formatBalWithSign(r.running_balance)}`;
+  });
+
+  const entriesBlock = entryLines.length > 0
+    ? `\n*Entries:*\n${entryLines.join('\n')}${rows.length > 20 ? `\n...and ${rows.length - 20} more in attached PDF` : ''}\n`
+    : '';
+
   const caption = `🌟 *HAJI CEMENT TRADERS* 🌟\n` +
     `-----------------------------------------\n` +
     `🧾 *GENERAL LEDGER STATEMENT*\n\n` +
@@ -79,6 +97,7 @@ export async function sendCustomerLedgerWhatsApp({
     `*Sent On:* ${sentAtDisplay}\n` +
     `*Records in Period:* ${(rows || []).length}\n\n` +
     `*Opening Balance:* Rs. ${formatBalWithSign(periodOpeningBal)}\n` +
+    entriesBlock +
     `*Total Debit (Billed):* Rs. ${Math.round(totalDebit).toLocaleString()}\n` +
     `*Total Credit (Paid):* Rs. ${Math.round(totalCredit).toLocaleString()}\n` +
     `-----------------------------------------\n` +

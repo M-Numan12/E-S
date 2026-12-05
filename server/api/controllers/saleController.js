@@ -1078,15 +1078,16 @@ exports.sendCustomerLedger = async (req, res) => {
 
     const safeFilename = (filename && String(filename).trim()) || 'Customer_Ledger.pdf';
     let pdfBuffer = null;
+    let pdfEngine = 'base64';
 
-    // Prefer crisp server-side vector PDF generation (never blank, multi-page, tiny size)
+    // Generate crisp server-side A4 PDF via PDFKit (never blank, multi-page, iOS/Android compatible)
     if (ledgerPayload && typeof ledgerPayload === 'object') {
       const mergedCustomer = {
         ...(ledgerPayload.customer || {}),
         ...(dbCustomer || {}),
         name: (ledgerPayload.customer && ledgerPayload.customer.name) || (dbCustomer && dbCustomer.name) || 'Customer'
       };
-      pdfBuffer = generateCustomerLedgerPdfBuffer({
+      const pdfResult = await generateCustomerLedgerPdfBuffer({
         customer: mergedCustomer,
         rows: Array.isArray(ledgerPayload.rows) ? ledgerPayload.rows : [],
         periodOpeningBal: ledgerPayload.periodOpeningBal,
@@ -1096,6 +1097,8 @@ exports.sendCustomerLedger = async (req, res) => {
         sentAtDisplay: ledgerPayload.sentAtDisplay,
         periodLabel: ledgerPayload.periodLabel
       });
+      pdfBuffer = pdfResult.buffer;
+      pdfEngine = pdfResult.engine;
     } else if (docBase64) {
       let rawBase64 = String(docBase64);
       if (rawBase64.startsWith('data:')) {
@@ -1117,7 +1120,11 @@ exports.sendCustomerLedger = async (req, res) => {
       setTimeout(() => {
         try { fs.unlinkSync(tempFilePath); } catch (e) { }
       }, 15 * 60 * 1000);
-      const backendUrl = (process.env.BACKEND_URL || 'https://e-s-gsag.onrender.com').replace(/\/$/, '');
+      const reqHost = req.get('host') || '';
+      const inferredUrl = reqHost && !reqHost.includes('localhost') && !reqHost.startsWith('127.')
+        ? `https://${reqHost}`
+        : null;
+      const backendUrl = (inferredUrl || process.env.BACKEND_URL || 'https://e-s-gsag.onrender.com').replace(/\/$/, '');
       fileUrl = `${backendUrl}/temp/${uniqueName}`;
       generatedBase64 = `data:application/pdf;base64,${pdfBuffer.toString('base64')}`;
     }
@@ -1148,6 +1155,8 @@ exports.sendCustomerLedger = async (req, res) => {
         deliveredDirectly: true,
         sentTo: cleanPhones,
         fileUrl,
+        pdfEngine,
+        pdfSizeBytes: pdfBuffer ? pdfBuffer.length : 0,
         message: `Ledger WhatsApp par send ho gaya (${cleanPhones.join(', ')})`
       });
     }
@@ -1157,6 +1166,8 @@ exports.sendCustomerLedger = async (req, res) => {
       deliveredDirectly: false,
       sentTo: cleanPhones,
       fileUrl,
+      pdfEngine,
+      pdfSizeBytes: pdfBuffer ? pdfBuffer.length : 0,
       message: 'WhatsApp gateway configured nahi hai — direct WhatsApp link ready hai.'
     });
   } catch (err) {
