@@ -14,6 +14,7 @@ import { Row } from 'primereact/row';
 import ActionMenu from '../../components/ActionMenu';
 import DateInput from '../../components/DateInput';
 import { formatDate, formatDateTime } from '../../utils/dateUtils';
+import { formatCnic } from '../../utils/cnicUtils';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -379,7 +380,7 @@ export default function Customers({ type }) {
       name: rec.name,
       phone: rec.phone || "",
       email: rec.email || "",
-      cnic: rec.cnic || "",
+      cnic: formatCnic(rec.cnic || ""),
       address: rec.address || "",
       balance: rec.balance,
     });
@@ -973,8 +974,14 @@ export default function Customers({ type }) {
                   <label>CNIC Number (Optional)</label>
                   <div className="input-wrapper">
                     <CreditCard size={18} />
-                    <input type="text" value={form.cnic} placeholder="e.g. 35202-1234567-1 (Optional)"
-                      onChange={(e) => setForm({ ...form, cnic: e.target.value })} />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={15}
+                      value={form.cnic}
+                      placeholder="e.g. 35202-1234567-1"
+                      onChange={(e) => setForm({ ...form, cnic: formatCnic(e.target.value) })}
+                    />
                   </div>
                 </div>
                 <div className="form-group">

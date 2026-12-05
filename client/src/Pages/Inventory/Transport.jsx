@@ -7,6 +7,7 @@ import {
 import { AuthContext } from "../../context/AuthContext";
 import ActionMenu from '../../components/ActionMenu';
 import DateInput from '../../components/DateInput';
+import { formatCnic } from '../../utils/cnicUtils';
 import api from "../../services/api"; // Use system-wide dynamic api service instead of hardcoded string
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -721,8 +722,8 @@ export default function Transport({ type }) {
                   <label>Driver CNIC</label>
                   <div className="input-wrapper">
                     <CreditCard size={18} />
-                    <input type="text" value={form.driver_cnic} placeholder="XXXXX-XXXXXXX-X"
-                      onChange={(e) => setForm({...form, driver_cnic: e.target.value})} />
+                    <input type="text" inputMode="numeric" maxLength={15} value={form.driver_cnic} placeholder="XXXXX-XXXXXXX-X"
+                      onChange={(e) => setForm({...form, driver_cnic: formatCnic(e.target.value)})} />
                   </div>
                 </div>
 

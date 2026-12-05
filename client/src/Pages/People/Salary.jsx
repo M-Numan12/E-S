@@ -9,6 +9,7 @@ import {
 import ActionMenu from '../../components/ActionMenu';
 import DateInput from '../../components/DateInput';
 import { formatDateTime } from '../../utils/dateUtils';
+import { formatCnic } from '../../utils/cnicUtils';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -645,7 +646,7 @@ export default function Salary({ type }) {
                     <label>CNIC Number</label>
                     <div className="input-wrapper">
                         <Tag size={18} />
-                        <input type="text" placeholder="xxxxx-xxxxxxx-x" value={form.cnic} onChange={(e) => setForm({...form, cnic: e.target.value})} />
+                        <input type="text" inputMode="numeric" maxLength={15} placeholder="35202-1234567-1" value={form.cnic} onChange={(e) => setForm({...form, cnic: formatCnic(e.target.value)})} />
                     </div>
                 </div>
                 <div className="form-group" style={{marginBottom:'12px'}}>
