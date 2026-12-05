@@ -42,4 +42,7 @@ router.post('/send-message', auth, saleController.sendCustomMessage);
 // Send Custom WhatsApp Document (PDF)
 router.post('/send-document', auth, saleController.sendCustomDocument);
 
+// Send Full Customer Ledger (PDF + Period Summary) to WhatsApp immediately
+router.post('/send-ledger', auth, saleController.sendCustomerLedger);
+
 module.exports = router;

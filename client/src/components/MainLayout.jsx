@@ -33,7 +33,7 @@ const MainLayout = ({ children }) => {
           <div className="exec-footer-inner">
             <div className="footer-left">
               <span className="footer-dot" />
-              <span>Haji Cement Traders ERP</span>
+              <span>Haji Cement Traders</span>
               <span className="footer-sep">·</span>
               <span>Enterprise Operations Platform</span>
             </div>

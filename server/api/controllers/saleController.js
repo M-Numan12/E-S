@@ -1,5 +1,5 @@
 const pool = require('../config/db');
-const { sendWhatsAppBill, sendWhatsAppMessage, sanitizeWhatsAppPhone, extractWhatsAppPhones } = require('../utils/whatsapp');
+const { sendWhatsAppBill, sendWhatsAppMessage, sendWhatsAppDocument, sanitizeWhatsAppPhone, extractWhatsAppPhones, isWhatsAppGatewayConfigured } = require('../utils/whatsapp');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -1041,5 +1041,99 @@ exports.sendCustomDocument = async (req, res) => {
   } catch (err) {
     console.error('Send Custom WhatsApp Document Error:', err.message);
     res.status(500).json({ error: `Failed to generate WhatsApp PDF: ${err.message}` });
+  }
+};
+
+// Send Customer Ledger (PDF + Summary) Immediately to Customer's WhatsApp Number(s)
+exports.sendCustomerLedger = async (req, res) => {
+  try {
+    const { customerId, to, document: docBase64, filename, caption, summaryText } = req.body;
+
+    let phoneParts = [];
+    if (customerId) {
+      try {
+        await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone2 VARCHAR(100)`);
+        await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone3 VARCHAR(100)`);
+        const custRes = await pool.query('SELECT phone, phone2, phone3 FROM customers WHERE id = $1', [customerId]);
+        if (custRes.rows.length > 0) {
+          const row = custRes.rows[0];
+          [row.phone, row.phone2, row.phone3].forEach((p) => {
+            if (p && String(p).trim()) phoneParts.push(String(p).trim());
+          });
+        }
+      } catch (lookupErr) {
+        console.warn('Customer phone lookup skipped in sendCustomerLedger:', lookupErr.message);
+      }
+    }
+    if (to && String(to).trim()) {
+      phoneParts.push(String(to).trim());
+    }
+
+    const cleanPhones = extractWhatsAppPhones(phoneParts.join(', '));
+    if (cleanPhones.length === 0) {
+      return res.status(400).json({ error: 'Customer ka koi valid WhatsApp phone number save nahi hai.' });
+    }
+
+    const safeFilename = (filename && String(filename).trim()) || 'Customer_Ledger.pdf';
+    let fileUrl = '';
+    if (docBase64) {
+      let rawBase64 = String(docBase64);
+      if (rawBase64.startsWith('data:')) {
+        rawBase64 = rawBase64.split(',')[1];
+      }
+      if (rawBase64) {
+        const uniqueName = `ledger_${crypto.randomBytes(8).toString('hex')}.pdf`;
+        const tempDir = path.join(__dirname, '..', '..', 'public', 'temp');
+        if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
+        const tempFilePath = path.join(tempDir, uniqueName);
+        fs.writeFileSync(tempFilePath, Buffer.from(rawBase64, 'base64'));
+        setTimeout(() => {
+          try { fs.unlinkSync(tempFilePath); } catch (e) { }
+        }, 15 * 60 * 1000);
+        const backendUrl = (process.env.BACKEND_URL || 'https://e-s-gsag.onrender.com').replace(/\/$/, '');
+        fileUrl = `${backendUrl}/temp/${uniqueName}`;
+      }
+    }
+
+    const targetPhonesStr = cleanPhones.join(', ');
+    const finalCaption = (caption || summaryText || `Haji Cement Traders — ${safeFilename}`).trim();
+    const hasWaSender = Boolean((process.env.WASENDER_API_KEY || '').trim() || (process.env.WHATSAPP_API_URL || '').includes('wasenderapi'));
+    const hasUltraMsg = Boolean((process.env.WHATSAPP_API_URL || '').trim() && (process.env.WHATSAPP_TOKEN || '').trim() && !hasWaSender);
+    const hasTwilio = Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN);
+
+    if (isWhatsAppGatewayConfigured()) {
+      if (hasWaSender && fileUrl) {
+        await sendWhatsAppDocument(targetPhonesStr, fileUrl, safeFilename, finalCaption);
+      } else if (hasUltraMsg && docBase64) {
+        await sendWhatsAppDocument(targetPhonesStr, docBase64, safeFilename);
+        if (finalCaption) {
+          await sendWhatsAppMessage(targetPhonesStr, finalCaption);
+        }
+      } else if (hasTwilio || !fileUrl) {
+        const msgWithLink = fileUrl ? `${finalCaption}\n\n📄 *Ledger PDF:*\n${fileUrl}` : finalCaption;
+        await sendWhatsAppMessage(targetPhonesStr, msgWithLink);
+      } else {
+        await sendWhatsAppMessage(targetPhonesStr, fileUrl ? `${finalCaption}\n\n📄 *Ledger PDF:*\n${fileUrl}` : finalCaption);
+      }
+
+      return res.json({
+        success: true,
+        deliveredDirectly: true,
+        sentTo: cleanPhones,
+        fileUrl,
+        message: `Ledger WhatsApp par send ho gaya (${cleanPhones.join(', ')})`
+      });
+    }
+
+    return res.json({
+      success: true,
+      deliveredDirectly: false,
+      sentTo: cleanPhones,
+      fileUrl,
+      message: 'WhatsApp gateway configured nahi hai — direct WhatsApp link ready hai.'
+    });
+  } catch (err) {
+    console.error('Send Customer Ledger WhatsApp Error:', err.message);
+    res.status(500).json({ error: `Ledger WhatsApp par send nahi ho saka: ${err.message}` });
   }
 };

@@ -108,7 +108,7 @@ const checkAndAlertNewDevice = async (user, ip, userAgent, coords = null) => {
 // The former public registration endpoint could inherit the database's admin role default.
 exports.register = async (req, res) => {
   return res.status(403).json({
-    msg: 'Public registration is disabled. Contact your ERP administrator to create an account.'
+    msg: 'Public registration is disabled. Contact your administrator to create an account.'
   });
 };
 

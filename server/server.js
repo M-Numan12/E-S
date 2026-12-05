@@ -32,7 +32,7 @@ app.use(cors({
 
 // Health check endpoint for Render
 app.get('/', (req, res) => {
-  res.json({ status: 'ok', service: 'Haji Cement Traders ERP API' });
+  res.json({ status: 'ok', service: 'Haji Cement Traders API' });
 });
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

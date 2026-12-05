@@ -6,6 +6,7 @@ import {
   FileText, X, Printer, Search, Phone, CreditCard, MapPin, ChevronRight, ClipboardList
 } from 'lucide-react';
 import DateInput from './DateInput';
+import SendLedgerWhatsAppButton from './SendLedgerWhatsAppButton';
 import { formatDate } from '../utils/dateUtils';
 
 const formatItemName = (brand, name) => {
@@ -295,6 +296,16 @@ export default function PosCustomerLedgerBar({ customer, onOpenFullLedger }) {
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                <SendLedgerWhatsAppButton
+                  customer={customer}
+                  rows={visibleRows}
+                  periodOpeningBal={periodOpening}
+                  liveBalance={liveBalance}
+                  fromDateDisplay={fromDate ? formatDate(fromDate) : (visibleRows[0]?.created_at ? formatDate(visibleRows[0].created_at) : formatDate(new Date()))}
+                  toDateDisplay={toDate ? formatDate(toDate) : (visibleRows[visibleRows.length - 1]?.created_at ? formatDate(visibleRows[visibleRows.length - 1].created_at) : formatDate(new Date()))}
+                  filterKey={filter}
+                  compact
+                />
                 {onOpenFullLedger && (
                   <button
                     type="button"

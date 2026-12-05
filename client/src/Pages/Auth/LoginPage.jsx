@@ -99,7 +99,7 @@ const LoginPage = () => {
           <BrandLogo size={42} />
           <div className="showcase-brand-copy">
             <span className="sb-name">Haji Cement Traders</span>
-            <span className="sb-tag">Enterprise ERP</span>
+            <span className="sb-tag">Building Materials</span>
           </div>
         </div>
 

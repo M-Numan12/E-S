@@ -13,6 +13,7 @@ import { ColumnGroup } from 'primereact/columngroup';
 import { Row } from 'primereact/row';
 import { AuthContext } from "../../context/AuthContext";
 import DateInput from "../../components/DateInput";
+import SendLedgerWhatsAppButton from "../../components/SendLedgerWhatsAppButton";
 import { formatDate, formatDateTime } from "../../utils/dateUtils";
 import { checkCustomerOverdue } from "../People/Customers";
 import "../../Styles/ModulePages.scss";
@@ -974,7 +975,16 @@ export default function BalanceSheet() {
                   <UsersIcon size={24} color="#2563eb" />
                   <h3>Customer Ledger: {selectedCustomer.name}</h3>
                 </div>
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <SendLedgerWhatsAppButton
+                    customer={selectedCustomer}
+                    rows={filteredLedgerData}
+                    periodOpeningBal={periodOpeningBal}
+                    liveBalance={liveBalance}
+                    fromDateDisplay={fromDateDisplay}
+                    toDateDisplay={toDateDisplay}
+                    filterKey={ledgerFilter}
+                  />
                   <button
                     className="btn-secondary"
                     onClick={() => window.print()}

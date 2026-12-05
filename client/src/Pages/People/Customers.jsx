@@ -13,6 +13,7 @@ import { ColumnGroup } from 'primereact/columngroup';
 import { Row } from 'primereact/row';
 import ActionMenu from '../../components/ActionMenu';
 import DateInput from '../../components/DateInput';
+import SendLedgerWhatsAppButton from '../../components/SendLedgerWhatsAppButton';
 import { formatDate, formatDateTime } from '../../utils/dateUtils';
 import { formatCnic } from '../../utils/cnicUtils';
 import { AuthContext } from "../../context/AuthContext";
@@ -896,7 +897,7 @@ export default function Customers({ type }) {
       {/* Print Only Layout */}
       <div className="print-only" style={{ padding: '20px', fontFamily: 'Inter, sans-serif' }}>
         <div style={{ textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid #1e293b', paddingBottom: '10px' }}>
-          <h2 style={{ margin: '0 0 5px 0', fontSize: '1.6rem', color: '#1e293b' }}>HAJI CEMENT TRADERS ERP</h2>
+          <h2 style={{ margin: '0 0 5px 0', fontSize: '1.6rem', color: '#1e293b' }}>HAJI CEMENT TRADERS</h2>
           <h3 style={{ margin: '0', fontSize: '1.25rem', color: '#475569', textTransform: 'uppercase' }}>{activeTab} CUSTOMER LIST REPORT</h3>
           <p style={{ margin: '5px 0 0 0', fontSize: '0.85rem', color: '#64748b' }}>Date Generated: {formatDateTime(new Date())}</p>
         </div>
@@ -1166,7 +1167,16 @@ export default function Customers({ type }) {
                   <UsersIcon size={24} color="#3b82f6" />
                   <h3>Customer Ledger: {selectedCustomer.name}</h3>
                 </div>
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <SendLedgerWhatsAppButton
+                    customer={selectedCustomer}
+                    rows={filteredLedgerData}
+                    periodOpeningBal={periodOpeningBal}
+                    liveBalance={liveBalance}
+                    fromDateDisplay={fromDateDisplay}
+                    toDateDisplay={toDateDisplay}
+                    filterKey={ledgerFilter}
+                  />
                   <button className="btn-secondary" onClick={() => window.print()} style={{ padding: '6px 12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <FileText size={16} /> Print Ledger
                   </button>

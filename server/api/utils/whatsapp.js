@@ -244,7 +244,7 @@ async function sendWhatsAppMessage(to, body) {
  * Sends a PDF/Document via WaSenderAPI (preferred) or UltraMsg gateway.
  * Automatically handles multiple recipient phone numbers.
  */
-async function sendWhatsAppDocument(to, base64Data, filename = 'Ledger.pdf') {
+async function sendWhatsAppDocument(to, base64Data, filename = 'Ledger.pdf', caption = '') {
   const wasenderKey = (process.env.WASENDER_API_KEY || '').trim();
   const instanceUrl = (process.env.WHATSAPP_API_URL || '').trim();
   const token = (process.env.WHATSAPP_TOKEN || '').trim();
@@ -283,7 +283,7 @@ async function sendWhatsAppDocument(to, base64Data, filename = 'Ledger.pdf') {
           key,
           {
             to: `+${cleanPhone}`,
-            text: `Haji Cement Traders — ${filename}`,
+            text: (caption && caption.trim()) ? caption.trim() : `Haji Cement Traders — ${filename}`,
             documentUrl,
             fileName: filename
           },
@@ -412,7 +412,7 @@ async function sendWhatsAppBill(sale, items) {
 
   // 3. Build Message Body for Admin (always has full details)
   const adminMessage = `🚨 *ADMIN COPY: NEW BILL GENERATED*\n\n` +
-    `🌟 *HAJI CEMENT TRADERS ERP* 🌟\n` +
+    `🌟 *HAJI CEMENT TRADERS* 🌟\n` +
     `-----------------------------------------\n` +
     `🧾 *NEW BILL GENERATED*\n\n` +
     `*Bill No:* #00${sale.id}\n` +
@@ -436,7 +436,7 @@ async function sendWhatsAppBill(sale, items) {
   // 4. Build Message Body for Customer
   let customerMessage = '';
   if (isWholesale) {
-    customerMessage = `🌟 *HAJI CEMENT TRADERS ERP* 🌟\n` +
+    customerMessage = `🌟 *HAJI CEMENT TRADERS* 🌟\n` +
       `-----------------------------------------\n` +
       `🧾 *NEW BILL GENERATED*\n\n` +
       `*Bill No:* #00${sale.id}\n` +
@@ -450,7 +450,7 @@ async function sendWhatsAppBill(sale, items) {
       `-----------------------------------------\n` +
       `THANK YOU FOR YOUR TRUST ❤️`;
   } else {
-    customerMessage = `🌟 *HAJI CEMENT TRADERS ERP* 🌟\n` +
+    customerMessage = `🌟 *HAJI CEMENT TRADERS* 🌟\n` +
       `-----------------------------------------\n` +
       `🧾 *NEW BILL GENERATED*\n\n` +
       `*Bill No:* #00${sale.id}\n` +
@@ -483,4 +483,19 @@ async function sendWhatsAppBill(sale, items) {
   }
 }
 
-module.exports = { sendWhatsAppBill, sendWhatsAppMessage, sendWhatsAppDocument, sanitizeWhatsAppPhone, extractWhatsAppPhones };
+function isWhatsAppGatewayConfigured() {
+  return Boolean(
+    (process.env.WASENDER_API_KEY || '').trim() ||
+    (process.env.WHATSAPP_API_URL || '').trim() ||
+    (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN)
+  );
+}
+
+module.exports = {
+  sendWhatsAppBill,
+  sendWhatsAppMessage,
+  sendWhatsAppDocument,
+  sanitizeWhatsAppPhone,
+  extractWhatsAppPhones,
+  isWhatsAppGatewayConfigured
+};

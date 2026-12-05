@@ -19,6 +19,7 @@ import { MultiSelect } from 'primereact/multiselect';
 import ActionMenu from '../../components/ActionMenu';
 import DateInput from '../../components/DateInput';
 import PosCustomerLedgerBar from '../../components/PosCustomerLedgerBar';
+import SendLedgerWhatsAppButton from '../../components/SendLedgerWhatsAppButton';
 import { AuthContext } from "../../context/AuthContext";
 import { formatDate, formatDateTime, formatInputDate } from "../../utils/dateUtils";
 import { rebalanceVehicleFares, updateSingleVehicleFare } from "../../utils/vehicleFareUtils";
@@ -148,7 +149,7 @@ export default function Retail3Billing({ type }) {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        const text = encodeURIComponent(`🌟 *HAJI CEMENT TRADERS ERP* 🌟\n\n🧾 *LEDGER STATEMENT REPORT*\n\nDear Customer, please view/download your ledger PDF statement using this link:\n🔗 ${data.fileUrl}\n\nTHANK YOU FOR YOUR TRUST ❤️`);
+        const text = encodeURIComponent(`🌟 *HAJI CEMENT TRADERS* 🌟\n\n🧾 *LEDGER STATEMENT REPORT*\n\nDear Customer, please view/download your ledger PDF statement using this link:\n🔗 ${data.fileUrl}\n\nTHANK YOU FOR YOUR TRUST ❤️`);
         const url = `https://api.whatsapp.com/send?phone=${phone}&text=${text}`;
         window.open(url, '_blank');
         closeWhatsAppModal();
@@ -2030,7 +2031,20 @@ export default function Retail3Billing({ type }) {
                 <FileText size={24} color="#3b82f6" />
                 <h3>Customer Ledger: {selectedCustForLedger.name}</h3>
               </div>
-              <div style={{ display: 'flex', gap: '10px' }}>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <SendLedgerWhatsAppButton
+                  customer={selectedCustForLedger}
+                  rows={filteredLedgerData}
+                  periodOpeningBal={
+                    filteredLedgerData[0]
+                      ? (parseFloat(filteredLedgerData[0].running_balance || 0) - ((parseFloat(filteredLedgerData[0].net_amount) || 0) - (parseFloat(filteredLedgerData[0].paid_amount) || 0)))
+                      : (parseFloat(selectedCustForLedger.balance) || 0)
+                  }
+                  liveBalance={parseFloat(selectedCustForLedger.balance) || 0}
+                  fromDateDisplay={ledgerFrom ? formatDate(ledgerFrom) : (filteredLedgerData[0]?.created_at ? formatDate(filteredLedgerData[0].created_at) : formatDate(new Date()))}
+                  toDateDisplay={ledgerTo ? formatDate(ledgerTo) : (filteredLedgerData[filteredLedgerData.length - 1]?.created_at ? formatDate(filteredLedgerData[filteredLedgerData.length - 1].created_at) : formatDate(new Date()))}
+                  filterKey={ledgerFilter}
+                />
                 <button className="btn-secondary" onClick={() => window.print()} style={{ padding: '6px 12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Printer size={16} /> Print Report
                 </button>

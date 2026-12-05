@@ -181,7 +181,7 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
             {!collapsed && (
               <div className="rail-brand-copy">
                 <span className="rb-title">Haji Cement Traders</span>
-                <span className="rb-sub">ERP System</span>
+                <span className="rb-sub">Building Materials</span>
               </div>
             )}
           </NavLink>

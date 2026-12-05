@@ -20,7 +20,7 @@ const PrivateRoute = ({ children }) => {
         fontFamily: "'Space Grotesk', sans-serif"
       }}>
         <BrandLogo size={68} />
-        <h2 style={{ margin: 0, letterSpacing: '-0.02em' }}>Haji Cement Traders ERP</h2>
+        <h2 style={{ margin: 0, letterSpacing: '-0.02em' }}>Haji Cement Traders</h2>
         <span style={{ fontSize: '0.85rem', color: '#a1a1aa' }}>Loading your workspace...</span>
       </div>
     );

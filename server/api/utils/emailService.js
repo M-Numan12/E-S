@@ -125,13 +125,13 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
         
         <!-- Header -->
         <div class="header" style="background: linear-gradient(135deg, #18181b 0%, #27272a 100%); padding: 24px; text-align: center; color: #ffffff;">
-          <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">🔑 ERP System Login Notification</h1>
+          <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">🔑 Account Login Notification</h1>
         </div>
         
         <!-- Content Area -->
         <div class="content" style="padding: 32px 24px;">
           <p class="warning-text" style="font-size: 15px; line-height: 1.6; margin-bottom: 24px; color: #475569;">
-            A user account has successfully logged in to the <strong>Haji Cement Traders ERP System</strong>.
+            A user account has successfully logged in to the <strong>Haji Cement Traders</strong>.
           </p>
           
           <table class="details-table" style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
@@ -175,7 +175,7 @@ exports.sendNewDeviceAlert = async ({ user, ip, userAgent, location, latitude, l
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security notification from Haji Cement Traders ERP System.<br>
+          This is an automated security notification from Haji Cement Traders.<br>
           © 2026 Haji Cement Traders. All Rights Reserved.
         </div>
       </div>
@@ -214,7 +214,7 @@ exports.sendResetCode = async (email, username, code) => {
         <div class="content" style="padding: 32px 24px; text-align: center;">
           <p class="greeting" style="font-size: 16px; color: #0f172a; margin: 0 0 12px 0; text-align: left; font-weight: 600;">Dear Admin,</p>
           <p class="instruction" style="font-size: 15px; line-height: 1.6; color: #475569; margin: 0 0 24px 0; text-align: left;">
-            We received a request to reset the password for the following user account on the <strong>Haji Cement Traders ERP System</strong>:
+            We received a request to reset the password for the following user account on the <strong>Haji Cement Traders</strong>:
           </p>
           
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; text-align: left;">
@@ -245,7 +245,7 @@ exports.sendResetCode = async (email, username, code) => {
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security notification from Haji Cement Traders ERP System.<br>
+          This is an automated security notification from Haji Cement Traders.<br>
           © 2026 Haji Cement Traders. All Rights Reserved.
         </div>
       </div>
@@ -316,7 +316,7 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
         <!-- Content Area -->
         <div class="content" style="padding: 32px 24px;">
           <p class="warning-text" style="font-size: 15px; line-height: 1.6; margin-bottom: 24px; color: #475569;">
-            A login attempt was made on the <strong>Haji Cement Traders ERP System</strong> from an unrecognized device. Admin approval is required to allow access.
+            A login attempt was made on the <strong>Haji Cement Traders</strong> from an unrecognized device. Admin approval is required to allow access.
           </p>
           
           <table class="details-table" style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
@@ -359,12 +359,12 @@ exports.sendDeviceApprovalRequest = async ({ user, ip, userAgent, location, lati
             <a href="${adminPortalUrl}" style="background:#b45309;color:white;padding:14px 20px;border-radius:8px;text-decoration:none">
               Open Admin Portal to Review
             </a>
-          </p>` : '<p>Open your ERP Admin Portal and review this pending device in Users Manager.</p>'}
+          </p>` : '<p>Open your Admin Portal and review this pending device in Users Manager.</p>'}
         </div>
         
         <!-- Footer -->
         <div class="footer" style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0;">
-          This is an automated security verification notification from Haji Cement Traders ERP System.<br>
+          This is an automated security verification notification from Haji Cement Traders.<br>
           © 2026 Haji Cement Traders. All Rights Reserved.
         </div>
       </div>
