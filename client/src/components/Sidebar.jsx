@@ -21,7 +21,8 @@ import {
   Plus,
   PanelLeftClose,
   PanelLeftOpen,
-  ChevronRight
+  ChevronRight,
+  FileSpreadsheet
 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import BrandLogo from './BrandLogo';
@@ -62,6 +63,7 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
       tone: 'blue',
       items: [
         { id: 'customers', name: 'Customers CRM', path: '/customers', icon: <UsersIcon size={16} />, tone: 'blue' },
+        { id: 'balance-sheet', permissionKey: 'customers', name: 'Balance Sheet', path: '/balance-sheet', icon: <FileSpreadsheet size={16} />, tone: 'emerald' },
         { id: 'suppliers', name: 'Suppliers / Factory', path: '/suppliers', icon: <UserSquare2 size={16} />, tone: 'violet' },
         { id: 'transport', name: 'Transport Fleet', path: '/transport', icon: <Truck size={16} />, tone: 'cyan' }
       ]
@@ -94,7 +96,7 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
       return item.id !== 'wholesale' && item.id !== 'retail1';
     }
     if (item.id === 'dashboard') return true;
-    return user?.permissions?.includes(item.id);
+    return user?.permissions?.includes(item.permissionKey || item.id);
   };
 
   const visibleSections = useMemo(() => {
@@ -110,7 +112,7 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
     const list = [];
     navSections.forEach(sec => {
       sec.items.forEach(item => {
-        const permitted = user?.role === 'admin' || item.id === 'dashboard' || user?.permissions?.includes(item.id);
+        const permitted = user?.role === 'admin' || item.id === 'dashboard' || user?.permissions?.includes(item.permissionKey || item.id);
         if (permitted) list.push({ ...item, group: sec.label });
       });
     });
