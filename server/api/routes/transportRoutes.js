@@ -18,6 +18,9 @@ router.get('/steel-labour/ledger/:moduleType', auth, transportController.getStee
 // Pay Steel Labour
 router.post('/steel-labour/payment', auth, transportController.paySteelLabour);
 
+// Get Delivery Adjustments Ledger
+router.get('/delivery-adjustments/:moduleType', auth, transportController.getDeliveryAdjustments);
+
 // Get Vehicle Ledger (Combined Sales & Purchases & Payments)
 router.get('/ledger/:id', auth, transportController.getVehicleLedger);
 

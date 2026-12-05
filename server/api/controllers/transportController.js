@@ -314,3 +314,85 @@ exports.paySteelLabour = async (req, res) => {
   }
 };
 
+// Get Delivery Adjustments (Remaining delivery fare after paying individual transport vehicles)
+exports.getDeliveryAdjustments = async (req, res) => {
+  try {
+    const { moduleType } = req.params;
+    const activeModule = isAdmin(req) ? (moduleType || 'Wholesale') : (req.user.module_type || 'Retail 1');
+
+    await pool.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS vehicle_fares JSONB`);
+    await pool.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS delivery_adjustment NUMERIC(15, 2) DEFAULT 0`);
+
+    const [salesRes, vehRes] = await Promise.all([
+      pool.query(
+        `SELECT id, customer_name, delivery_charges, delivery_adjustment, vehicle_fares, vehicle_number, vehicle_type, created_at
+         FROM sales
+         WHERE (sale_type = $1 OR ($1 = 'Wholesale' AND sale_type IS NULL))
+           AND (
+             (delivery_adjustment IS NOT NULL AND delivery_adjustment > 0)
+             OR (vehicle_fares IS NOT NULL AND delivery_charges > 0)
+           )
+         ORDER BY created_at DESC`,
+        [activeModule]
+      ),
+      pool.query(`SELECT id, vehicle_number, driver_name FROM vehicles`)
+    ]);
+
+    const vehicleMap = {};
+    vehRes.rows.forEach((v) => {
+      vehicleMap[String(v.id)] = `${v.vehicle_number}${v.driver_name ? ` (${v.driver_name})` : ''}`;
+    });
+
+    const records = [];
+    let totalDelivery = 0;
+    let totalAssigned = 0;
+    let totalAdjustment = 0;
+
+    for (const row of salesRes.rows) {
+      const del = parseFloat(row.delivery_charges || 0);
+      let faresMap = {};
+      if (row.vehicle_fares) {
+        try {
+          faresMap = typeof row.vehicle_fares === 'string' ? JSON.parse(row.vehicle_fares) : row.vehicle_fares;
+        } catch (_) { faresMap = {}; }
+      }
+      const assigned = Object.values(faresMap || {}).reduce((s, v) => s + (parseFloat(v) || 0), 0);
+      const savedAdj = parseFloat(row.delivery_adjustment || 0);
+      const adjustment = savedAdj > 0 ? savedAdj : Math.max(0, Math.round((del - assigned) * 100) / 100);
+
+      if (adjustment <= 0.001) continue;
+
+      const breakdown = Object.entries(faresMap || {}).map(([vid, amt]) => ({
+        vehicle_id: vid,
+        vehicle_label: vehicleMap[String(vid)] || `Vehicle #${vid}`,
+        amount: parseFloat(amt) || 0
+      }));
+
+      records.push({
+        id: row.id,
+        date: row.created_at,
+        customer_name: row.customer_name || 'Walk-in Customer',
+        delivery_charges: del,
+        assigned_amount: assigned,
+        adjustment_amount: adjustment,
+        vehicle_number: row.vehicle_number || '',
+        breakdown
+      });
+
+      totalDelivery += del;
+      totalAssigned += assigned;
+      totalAdjustment += adjustment;
+    }
+
+    res.json({
+      records,
+      totalDelivery,
+      totalAssigned,
+      totalAdjustment
+    });
+  } catch (err) {
+    console.error('Delivery Adjustments Error:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
+

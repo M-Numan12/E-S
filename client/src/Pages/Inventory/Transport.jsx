@@ -59,6 +59,13 @@ export default function Transport({ type }) {
   const [steelLedgerFrom, setSteelLedgerFrom] = useState(transportTodayStr);
   const [steelLedgerTo, setSteelLedgerTo] = useState(transportTodayStr);
 
+  // ── Delivery Adjustment State ──
+  const [deliveryAdjData, setDeliveryAdjData] = useState({ records: [], totalDelivery: 0, totalAssigned: 0, totalAdjustment: 0 });
+  const [deliveryAdjLoading, setDeliveryAdjLoading] = useState(false);
+  const [adjFilter, setAdjFilter] = useState('today');
+  const [adjFrom, setAdjFrom] = useState(transportTodayStr);
+  const [adjTo, setAdjTo] = useState(transportTodayStr);
+
   useEffect(() => {
     if (type) {
       setActiveCounter(type);
@@ -232,10 +239,30 @@ export default function Transport({ type }) {
     }
   }, [activeCounter, activeTab]);
 
+  const fetchDeliveryAdjustments = async () => {
+    if (!activeCounter) return;
+    setDeliveryAdjLoading(true);
+    try {
+      const res = await api.get(`/transport/delivery-adjustments/${activeCounter}`);
+      setDeliveryAdjData(res.data || { records: [], totalDelivery: 0, totalAssigned: 0, totalAdjustment: 0 });
+    } catch (err) { console.error(err); }
+    setDeliveryAdjLoading(false);
+  };
+
   useEffect(() => {
     if (activeTab === 'SteelLabour' && activeCounter && activeCounter !== 'Wholesale') {
       fetchSteelLabourLedger();
+    } else if (activeTab === 'DeliveryAdjustment' && activeCounter) {
+      fetchDeliveryAdjustments();
     }
+    const handleSync = () => {
+      if (document.hidden || !activeCounter) return;
+      fetchRecords();
+      if (activeTab === 'SteelLabour' && activeCounter !== 'Wholesale') fetchSteelLabourLedger();
+      if (activeTab === 'DeliveryAdjustment') fetchDeliveryAdjustments();
+    };
+    window.addEventListener('erp:db-sync', handleSync);
+    return () => window.removeEventListener('erp:db-sync', handleSync);
   }, [activeTab, activeCounter]);
 
   useEffect(() => {
@@ -512,7 +539,7 @@ export default function Transport({ type }) {
           </div>
         )}
 
-        {activeTab !== 'SteelLabour' && (
+        {activeTab !== 'SteelLabour' && activeTab !== 'DeliveryAdjustment' && (
           <button className="btn-primary" onClick={() => { setForm({...emptyForm, ownership_type: activeTab}); setEditId(null); setShowModal(true); }}>
             <Plus size={18} /> Add New Vehicle
           </button>
@@ -536,6 +563,13 @@ export default function Transport({ type }) {
            <button className={`tab-btn ${activeTab === 'Rent' ? 'active' : ''}`} onClick={() => setActiveTab('Rent')}>
              Rent Vehicles
            </button>
+           <button
+             className={`tab-btn ${activeTab === 'DeliveryAdjustment' ? 'active' : ''}`}
+             onClick={() => setActiveTab('DeliveryAdjustment')}
+             style={activeTab === 'DeliveryAdjustment' ? { background: '#d97706', color: 'white', borderColor: '#d97706' } : { borderColor: '#fde68a', color: '#b45309' }}
+           >
+             ⚖️ Delivery Adjustment
+           </button>
            {activeCounter !== 'Wholesale' && (
              <button className={`tab-btn ${activeTab === 'SteelLabour' ? 'active' : ''}`}
                onClick={() => setActiveTab('SteelLabour')}
@@ -546,7 +580,129 @@ export default function Transport({ type }) {
         </div>
       </div>
 
-      {activeTab !== 'SteelLabour' ? (
+      {activeTab === 'DeliveryAdjustment' ? (() => {
+        const filteredAdj = (deliveryAdjData.records || []).filter((r) => {
+          const q = search.trim().toLowerCase();
+          if (q) {
+            const matchText = (r.customer_name || '').toLowerCase().includes(q) ||
+              String(r.id).includes(q) ||
+              (r.vehicle_number || '').toLowerCase().includes(q) ||
+              (r.breakdown || []).some(b => (b.vehicle_label || '').toLowerCase().includes(q));
+            if (!matchText) return false;
+          }
+          if (adjFilter === 'all') return true;
+          if (!r.date) return false;
+          const dStr = new Date(r.date).toLocaleDateString('en-CA');
+          const today = new Date();
+          const tStr = today.toLocaleDateString('en-CA');
+          if (adjFilter === 'today') return dStr === tStr;
+          if (adjFilter === 'week') {
+            const w = new Date(); w.setDate(today.getDate() - 7);
+            return dStr >= w.toLocaleDateString('en-CA') && dStr <= tStr;
+          }
+          if (adjFilter === 'month') {
+            return dStr >= new Date(today.getFullYear(), today.getMonth(), 1).toLocaleDateString('en-CA') && dStr <= tStr;
+          }
+          if (adjFilter === 'custom' && adjFrom && adjTo) {
+            return dStr >= adjFrom && dStr <= adjTo;
+          }
+          return true;
+        });
+        const sumDelivery = filteredAdj.reduce((s, r) => s + (parseFloat(r.delivery_charges) || 0), 0);
+        const sumAssigned = filteredAdj.reduce((s, r) => s + (parseFloat(r.assigned_amount) || 0), 0);
+        const sumAdjustment = filteredAdj.reduce((s, r) => s + (parseFloat(r.adjustment_amount) || 0), 0);
+
+        return (
+          <div>
+            <div style={{ display: 'flex', gap: '16px', margin: '0 0 18px 0', flexWrap: 'wrap' }}>
+              <div style={{ flex: 1, minWidth: '180px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '12px', padding: '16px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#1d4ed8', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' }}>Total Delivery Billed</div>
+                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1e3a8a' }}>Rs. {sumDelivery.toLocaleString()}</div>
+              </div>
+              <div style={{ flex: 1, minWidth: '180px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '12px', padding: '16px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#166534', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' }}>Paid to Transport Drivers</div>
+                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#15803d' }}>Rs. {sumAssigned.toLocaleString()}</div>
+              </div>
+              <div style={{ flex: 1, minWidth: '180px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '12px', padding: '16px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#b45309', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' }}>Total Delivery Adjustment (Baki)</div>
+                <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#b45309' }}>Rs. {sumAdjustment.toLocaleString()}</div>
+              </div>
+            </div>
+
+            <div style={{ background: '#f8fafc', borderRadius: '8px', padding: '10px 14px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 600, color: '#64748b', fontSize: '0.85rem' }}>📅 Period:</span>
+              {[{ key: 'today', label: 'Today' }, { key: 'week', label: '7 Days' }, { key: 'month', label: 'Month' }, { key: 'all', label: 'All Time' }, { key: 'custom', label: 'Custom' }].map(f => (
+                <button key={f.key} onClick={() => setAdjFilter(f.key)}
+                  style={{
+                    padding: '4px 12px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.85rem', cursor: 'pointer',
+                    background: adjFilter === f.key ? '#d97706' : 'white',
+                    color: adjFilter === f.key ? 'white' : '#64748b', fontWeight: 600
+                  }}>
+                  {f.label}
+                </button>
+              ))}
+              {adjFilter === 'custom' && (
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <DateInput value={adjFrom} onChange={e => setAdjFrom(e.target.value)} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                  <span>→</span>
+                  <DateInput value={adjTo} onChange={e => setAdjTo(e.target.value)} style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }} />
+                </div>
+              )}
+            </div>
+
+            <div className="module-table-container">
+              {deliveryAdjLoading ? (
+                <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>Loading delivery adjustments...</div>
+              ) : (
+                <table className="module-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '50px' }}>S.No</th>
+                      <th>Date</th>
+                      <th>Bill #</th>
+                      <th>Customer</th>
+                      <th>Transport Breakdown</th>
+                      <th style={{ textAlign: 'right' }}>Total Delivery</th>
+                      <th style={{ textAlign: 'right' }}>Transport Share</th>
+                      <th style={{ textAlign: 'right', color: '#b45309' }}>Adjustment (Baki)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredAdj.length === 0 ? (
+                      <tr><td colSpan="8" className="empty-state">No delivery adjustments found for this period.</td></tr>
+                    ) : (
+                      filteredAdj.map((row, idx) => (
+                        <tr key={row.id}>
+                          <td style={{ fontWeight: 700, color: '#64748b' }}>{idx + 1}</td>
+                          <td>{row.date ? new Date(row.date).toLocaleDateString('en-GB') : '—'}</td>
+                          <td style={{ fontWeight: 700, color: '#1d4ed8' }}>#SAL-{row.id}</td>
+                          <td style={{ fontWeight: 700 }}>{row.customer_name}</td>
+                          <td>
+                            {row.breakdown && row.breakdown.length > 0 ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '0.8rem' }}>
+                                {row.breakdown.map((b, bi) => (
+                                  <span key={bi} style={{ color: '#334155' }}>
+                                    🚛 <strong>{b.vehicle_label}</strong>: Rs. {parseFloat(b.amount || 0).toLocaleString()}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <span>{row.vehicle_number || '—'}</span>
+                            )}
+                          </td>
+                          <td style={{ textAlign: 'right', fontWeight: 700 }}>Rs. {parseFloat(row.delivery_charges || 0).toLocaleString()}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: '#15803d' }}>Rs. {parseFloat(row.assigned_amount || 0).toLocaleString()}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: '#b45309', background: '#fffbeb' }}>Rs. {parseFloat(row.adjustment_amount || 0).toLocaleString()}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        );
+      })() : activeTab !== 'SteelLabour' ? (
         <div className="module-table-container">
           <table className="module-table">
             <thead>

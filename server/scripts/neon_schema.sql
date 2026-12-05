@@ -165,6 +165,7 @@ CREATE TABLE IF NOT EXISTS sales (
   total_amount NUMERIC(15, 2) DEFAULT 0,
   discount NUMERIC(15, 2) DEFAULT 0,
   delivery_charges NUMERIC(15, 2) DEFAULT 0,
+  delivery_adjustment NUMERIC(15, 2) DEFAULT 0,
   net_amount NUMERIC(15, 2) DEFAULT 0,
   paid_amount NUMERIC(15, 2) DEFAULT 0,
   balance_amount NUMERIC(15, 2) DEFAULT 0,

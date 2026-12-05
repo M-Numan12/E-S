@@ -51,6 +51,7 @@ let salesVehicleFaresColReady = false;
 const ensureSalesVehicleFaresColumn = async (dbClient = pool) => {
   if (salesVehicleFaresColReady) return;
   await dbClient.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS vehicle_fares JSONB`);
+  await dbClient.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS delivery_adjustment NUMERIC(15, 2) DEFAULT 0`);
   salesVehicleFaresColReady = true;
 };
 
@@ -67,9 +68,16 @@ const resolveVehicleFareMap = (vehicleIds, deliveryCharges, rawVehicleFares) => 
     (id) => parsed[String(id)] !== undefined && parsed[String(id)] !== '' && !isNaN(parseFloat(parsed[String(id)]))
   );
   if (hasExplicitFares) {
+    let explicitSum = 0;
     for (const id of vehicleIds) {
       const v = parseFloat(parsed[String(id)]);
-      result[String(id)] = isNaN(v) ? 0 : v;
+      const safeV = (isNaN(v) || v < 0) ? 0 : v;
+      result[String(id)] = safeV;
+      explicitSum += safeV;
+    }
+    const maxDelivery = Math.max(0, parseFloat(deliveryCharges) || 0);
+    if (explicitSum > maxDelivery + 0.01) {
+      throw new Error(`Total per-vehicle fares (Rs. ${explicitSum.toLocaleString()}) cannot exceed Delivery Charges (Rs. ${maxDelivery.toLocaleString()}).`);
     }
     return result;
   }
@@ -156,12 +164,18 @@ exports.createSale = async (req, res) => {
       ? resolveVehicleFareMap(vehicleIds, delivery_charges, req.body.vehicle_fares)
       : null;
     const vehicleFaresJSON = resolvedVehicleFares ? JSON.stringify(resolvedVehicleFares) : null;
+    const assignedFareSum = resolvedVehicleFares
+      ? Object.values(resolvedVehicleFares).reduce((s, v) => s + (parseFloat(v) || 0), 0)
+      : 0;
+    const deliveryAdjustment = (vehicle_type && vehicleIds.length > 0)
+      ? Math.max(0, Math.round(((parseFloat(delivery_charges) || 0) - assignedFareSum) * 100) / 100)
+      : 0;
 
     const saleResult = await client.query(
       `INSERT INTO sales 
-      (customer_id, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, vehicle_id, vehicle_id2, vehicle_number, vehicle_number2, vehicle_ids, vehicle_fares, items, status, labour_group, vehicle_type, steel_labour) 
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) RETURNING id, created_at`,
-      [finalCustomerId, customer_name, customer_phone || '', req.body.customer_address || '', total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, finalModule, req.user.id, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), 'Completed', labour_group || null, vehicle_type || null, parseFloat(steel_labour || 0)]
+      (customer_id, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, delivery_adjustment, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, vehicle_id, vehicle_id2, vehicle_number, vehicle_number2, vehicle_ids, vehicle_fares, items, status, labour_group, vehicle_type, steel_labour) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25) RETURNING id, created_at`,
+      [finalCustomerId, customer_name, customer_phone || '', req.body.customer_address || '', total_amount, discount, delivery_charges, deliveryAdjustment, net_amount, paid_amount, balance_amount, payment_type, finalModule, req.user.id, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), 'Completed', labour_group || null, vehicle_type || null, parseFloat(steel_labour || 0)]
     );
     const saleId = saleResult.rows[0].id;
     const saleCreatedAt = saleResult.rows[0].created_at;
@@ -568,6 +582,12 @@ exports.updateSale = async (req, res) => {
       ? resolveVehicleFareMap(vehicleIds, delivery_charges, req.body.vehicle_fares)
       : null;
     const vehicleFaresJSON = resolvedNewVehicleFares ? JSON.stringify(resolvedNewVehicleFares) : null;
+    const newAssignedFareSum = resolvedNewVehicleFares
+      ? Object.values(resolvedNewVehicleFares).reduce((s, v) => s + (parseFloat(v) || 0), 0)
+      : 0;
+    const newDeliveryAdjustment = (vehicle_type && vehicleIds.length > 0)
+      ? Math.max(0, Math.round(((parseFloat(delivery_charges) || 0) - newAssignedFareSum) * 100) / 100)
+      : 0;
 
     // Revert old stock
     const oldItems = await client.query('SELECT product_id, qty FROM sale_items WHERE sale_id = $1', [req.params.id]);
@@ -649,16 +669,16 @@ exports.updateSale = async (req, res) => {
       newCustomerId = null;
     }
 
-    // Update sales table — including customer_id and per-vehicle fares
+    // Update sales table — including customer_id, per-vehicle fares, and delivery adjustment
     await client.query(
       `UPDATE sales SET 
         customer_id=$1, customer_name=$2, customer_phone=$3, customer_address=$4, total_amount=$5, 
-        discount=$6, delivery_charges=$7, net_amount=$8, paid_amount=$9, 
-        balance_amount=$10, payment_type=$11, vehicle_id=$12, vehicle_id2=$13,
-        vehicle_number=$14, vehicle_number2=$15, vehicle_ids=$16, vehicle_fares=$17, items=$18,
-        vehicle_type=$19, steel_labour=$20
-      WHERE id=$21`,
-      [newCustomerId, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), vehicle_type || null, parseFloat(steel_labour || 0), req.params.id]
+        discount=$6, delivery_charges=$7, delivery_adjustment=$8, net_amount=$9, paid_amount=$10, 
+        balance_amount=$11, payment_type=$12, vehicle_id=$13, vehicle_id2=$14,
+        vehicle_number=$15, vehicle_number2=$16, vehicle_ids=$17, vehicle_fares=$18, items=$19,
+        vehicle_type=$20, steel_labour=$21
+      WHERE id=$22`,
+      [newCustomerId, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, newDeliveryAdjustment, net_amount, paid_amount, balance_amount, payment_type, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), vehicle_type || null, parseFloat(steel_labour || 0), req.params.id]
     );
 
     // Insert new items and update stock
