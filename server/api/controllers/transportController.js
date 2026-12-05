@@ -89,10 +89,11 @@ exports.updateVehicle = async (req, res) => {
 exports.getVehicleLedger = async (req, res) => {
   try {
     const vId = req.params.id;
+    await pool.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS vehicle_fares JSONB`);
     
     // 1. Trips from Sales
     const salesTrips = await pool.query(
-      `SELECT id, customer_name as party_name, delivery_charges, vehicle_id, vehicle_id2, vehicle_ids, created_at as date, 
+      `SELECT id, customer_name as party_name, delivery_charges, vehicle_id, vehicle_id2, vehicle_ids, vehicle_fares, created_at as date, 
               CASE WHEN status = 'Returned' THEN 'Inward (Return)' ELSE 'Outward (Sale)' END as trip_type, 
               payment_type
        FROM sales 
@@ -102,16 +103,28 @@ exports.getVehicleLedger = async (req, res) => {
 
     const formattedSalesTrips = salesTrips.rows.map(row => {
       let amount = parseFloat(row.delivery_charges || 0);
-      if (row.vehicle_ids) {
-        let ids = [];
+      let usedCustomFare = false;
+      if (row.vehicle_fares) {
         try {
-          ids = typeof row.vehicle_ids === 'string' ? JSON.parse(row.vehicle_ids) : row.vehicle_ids;
-        } catch(e){}
-        if (Array.isArray(ids) && ids.length > 0) {
-          amount = amount / ids.length;
+          const faresMap = typeof row.vehicle_fares === 'string' ? JSON.parse(row.vehicle_fares) : row.vehicle_fares;
+          if (faresMap && faresMap[String(vId)] !== undefined && faresMap[String(vId)] !== '' && !isNaN(parseFloat(faresMap[String(vId)]))) {
+            amount = parseFloat(faresMap[String(vId)]);
+            usedCustomFare = true;
+          }
+        } catch (e) {}
+      }
+      if (!usedCustomFare) {
+        if (row.vehicle_ids) {
+          let ids = [];
+          try {
+            ids = typeof row.vehicle_ids === 'string' ? JSON.parse(row.vehicle_ids) : row.vehicle_ids;
+          } catch(e){}
+          if (Array.isArray(ids) && ids.length > 0) {
+            amount = amount / ids.length;
+          }
+        } else if (row.vehicle_id && row.vehicle_id2) {
+          amount = amount / 2.0;
         }
-      } else if (row.vehicle_id && row.vehicle_id2) {
-        amount = amount / 2.0;
       }
       return {
         id: row.id,

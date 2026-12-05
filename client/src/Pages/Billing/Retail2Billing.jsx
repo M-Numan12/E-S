@@ -209,6 +209,7 @@ export default function Retail2Billing({ type }) {
   const [customerAddress, setCustomerAddress] = useState('');
   const [transportType, setTransportType] = useState('');
   const [selectedVehicleIds, setSelectedVehicleIds] = useState([]);
+  const [vehicleFares, setVehicleFares] = useState({});
   const [supplierVehicleNumber, setSupplierVehicleNumber] = useState("");
   const [viewSale, setViewSale] = useState(null);
   const [showCustomerSection, setShowCustomerSection] = useState(true);
@@ -683,6 +684,13 @@ export default function Retail2Billing({ type }) {
         vehicle_id: selectedVehicleIds[0] || null,
         vehicle_id2: selectedVehicleIds[1] || null,
         vehicle_ids: selectedVehicleIds,
+        vehicle_fares: (transportType !== 'Supplier' && selectedVehicleIds.length > 0 && Object.keys(vehicleFares).length > 0)
+          ? selectedVehicleIds.reduce((acc, id) => {
+              const v = parseFloat(vehicleFares[String(id)]);
+              if (!isNaN(v)) acc[String(id)] = v;
+              return acc;
+            }, {})
+          : null,
         vehicle_number: transportType === 'Supplier' ? supplierVehicleNumber : '',
         total_amount: subtotal,
         discount: parseFloat(discount || 0),
@@ -786,6 +794,7 @@ export default function Retail2Billing({ type }) {
         setSelectedCustomer(null);
         setTransportType('');
         setSelectedVehicleIds([]);
+        setVehicleFares({});
         setSupplierVehicleNumber('');
         setSelectedBank('');
         setBankDigits('');
@@ -1242,6 +1251,7 @@ export default function Retail2Billing({ type }) {
                     } onChange={(e) => {
                       setTransportType(e.value);
                       setSelectedVehicleIds([]);
+                      setVehicleFares({});
                       setSupplierVehicleNumber('');
                     }} placeholder="Transport Type" className="w-full" />
 
@@ -1254,17 +1264,83 @@ export default function Retail2Billing({ type }) {
                           className="w-full"
                         />
                       ) : (
-                        <MultiSelect
-                          value={selectedVehicleIds}
-                          options={vehicles.filter(v => v && !v.is_deleted && (v.ownership_type || '').toString().toLowerCase().trim() === transportType.toLowerCase().trim()).map(v => ({
-                            label: `${v.vehicle_number} (${v.driver_name})`,
-                            value: v.id
-                          }))}
-                          onChange={(e) => setSelectedVehicleIds(e.value)}
-                          placeholder="Select Vehicles"
-                          maxSelectedLabels={3}
-                          className="w-full"
-                        />
+                        <>
+                          <MultiSelect
+                            value={selectedVehicleIds}
+                            options={vehicles.filter(v => v && !v.is_deleted && (v.ownership_type || '').toString().toLowerCase().trim() === transportType.toLowerCase().trim()).map(v => ({
+                              label: `${v.vehicle_number} (${v.driver_name})`,
+                              value: v.id
+                            }))}
+                            onChange={(e) => {
+                              const nextIds = Array.isArray(e.value) ? e.value : [];
+                              setSelectedVehicleIds(nextIds);
+                              setVehicleFares(prev => {
+                                const cleaned = {};
+                                nextIds.forEach(id => {
+                                  if (prev[String(id)] !== undefined) cleaned[String(id)] = prev[String(id)];
+                                });
+                                const hasAny = Object.values(cleaned).some(v => v !== '' && !isNaN(parseFloat(v)));
+                                if (hasAny) {
+                                  const sum = nextIds.reduce((s, id) => s + (parseFloat(cleaned[String(id)]) || 0), 0);
+                                  setDelivery(String(sum));
+                                }
+                                return cleaned;
+                              });
+                            }}
+                            placeholder="Select Vehicles"
+                            maxSelectedLabels={3}
+                            className="w-full"
+                          />
+                          {selectedVehicleIds.length > 0 && (
+                            <div style={{
+                              marginTop: '6px',
+                              padding: '8px 10px',
+                              borderRadius: '8px',
+                              background: 'rgba(255, 255, 255, 0.85)',
+                              border: '1px solid #99f6e4',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '6px'
+                            }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', fontWeight: 800, color: '#0f766e', textTransform: 'uppercase' }}>
+                                <span>Per-Vehicle Fare (Alag Alag)</span>
+                                <span>Total: Rs. {selectedVehicleIds.reduce((s, id) => s + (parseFloat(vehicleFares[String(id)]) || 0), 0).toLocaleString()}</span>
+                              </div>
+                              {selectedVehicleIds.map((vid) => {
+                                const veh = vehicles.find(v => v && String(v.id) === String(vid));
+                                const label = veh ? `${veh.vehicle_number}${veh.driver_name ? ` (${veh.driver_name})` : ''}` : `Vehicle #${vid}`;
+                                return (
+                                  <div key={vid} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1e293b', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={label}>
+                                      🚛 {label}
+                                    </span>
+                                    <div className="p-inputgroup p-inputgroup-sm" style={{ width: '112px', flexShrink: 0 }}>
+                                      <span className="p-inputgroup-addon font-bold" style={{ fontSize: '0.72rem', padding: '0 5px', color: '#0f766e' }}>Rs</span>
+                                      <InputText
+                                        type="text"
+                                        inputMode="decimal"
+                                        placeholder="0"
+                                        value={vehicleFares[String(vid)] ?? ''}
+                                        onChange={(e) => {
+                                          let val = e.target.value.replace(/[^0-9.]/g, '');
+                                          const parts = val.split('.');
+                                          if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join('');
+                                          setVehicleFares(prev => {
+                                            const next = { ...prev, [String(vid)]: val };
+                                            const totalSum = selectedVehicleIds.reduce((s, id) => s + (parseFloat(next[String(id)]) || 0), 0);
+                                            setDelivery(String(totalSum));
+                                            return next;
+                                          });
+                                        }}
+                                        style={{ fontSize: '0.8rem', fontWeight: 700, textAlign: 'right', padding: '4px 6px' }}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </>
                       )
                     )}
                   </div>
@@ -1667,6 +1743,13 @@ export default function Retail2Billing({ type }) {
                     if (s.vehicle_id2) vIds.push(s.vehicle_id2);
                   }
                   setSelectedVehicleIds(Array.isArray(vIds) ? vIds.map(Number) : []);
+                  let parsedFares = {};
+                  if (s.vehicle_fares) {
+                    try {
+                      parsedFares = typeof s.vehicle_fares === 'string' ? JSON.parse(s.vehicle_fares) : s.vehicle_fares;
+                    } catch (_) { parsedFares = {}; }
+                  }
+                  setVehicleFares(parsedFares && typeof parsedFares === 'object' ? parsedFares : {});
                   const matchedVeh = vehicles.find(v => v && String(v.id) === String(vIds[0] || s.vehicle_id));
                   setTransportType(s.vehicle_type || (matchedVeh ? matchedVeh.ownership_type : ''));
                   if (s.vehicle_type === 'Supplier') {

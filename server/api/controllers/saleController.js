@@ -47,10 +47,45 @@ exports.getSales = async (req, res) => {
   }
 };
 
+let salesVehicleFaresColReady = false;
+const ensureSalesVehicleFaresColumn = async (dbClient = pool) => {
+  if (salesVehicleFaresColReady) return;
+  await dbClient.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS vehicle_fares JSONB`);
+  salesVehicleFaresColReady = true;
+};
+
+const resolveVehicleFareMap = (vehicleIds, deliveryCharges, rawVehicleFares) => {
+  const result = {};
+  if (!Array.isArray(vehicleIds) || vehicleIds.length === 0) return result;
+  let parsed = null;
+  if (rawVehicleFares) {
+    try {
+      parsed = typeof rawVehicleFares === 'string' ? JSON.parse(rawVehicleFares) : rawVehicleFares;
+    } catch (_) { parsed = null; }
+  }
+  const hasExplicitFares = parsed && typeof parsed === 'object' && vehicleIds.some(
+    (id) => parsed[String(id)] !== undefined && parsed[String(id)] !== '' && !isNaN(parseFloat(parsed[String(id)]))
+  );
+  if (hasExplicitFares) {
+    for (const id of vehicleIds) {
+      const v = parseFloat(parsed[String(id)]);
+      result[String(id)] = isNaN(v) ? 0 : v;
+    }
+    return result;
+  }
+  const totalFare = parseFloat(deliveryCharges) || 0;
+  const equalShare = totalFare / vehicleIds.length;
+  for (const id of vehicleIds) {
+    result[String(id)] = equalShare;
+  }
+  return result;
+};
+
 // Create a new sale (Bill)
 exports.createSale = async (req, res) => {
   const client = await pool.connect();
   try {
+    await ensureSalesVehicleFaresColumn(client);
     await client.query('BEGIN');
 
     const {
@@ -117,12 +152,16 @@ exports.createSale = async (req, res) => {
     const vId2 = vehicleIds[1] || null;
     const vNumber2 = vehicleNumbers[1] || null;
     const vehicleIdsJSON = vehicleIds.length > 0 ? JSON.stringify(vehicleIds) : null;
+    const resolvedVehicleFares = (vehicle_type && vehicleIds.length > 0)
+      ? resolveVehicleFareMap(vehicleIds, delivery_charges, req.body.vehicle_fares)
+      : null;
+    const vehicleFaresJSON = resolvedVehicleFares ? JSON.stringify(resolvedVehicleFares) : null;
 
     const saleResult = await client.query(
       `INSERT INTO sales 
-      (customer_id, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, vehicle_id, vehicle_id2, vehicle_number, vehicle_number2, vehicle_ids, items, status, labour_group, vehicle_type, steel_labour) 
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23) RETURNING id, created_at`,
-      [finalCustomerId, customer_name, customer_phone || '', req.body.customer_address || '', total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, finalModule, req.user.id, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, JSON.stringify(items), 'Completed', labour_group || null, vehicle_type || null, parseFloat(steel_labour || 0)]
+      (customer_id, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, vehicle_id, vehicle_id2, vehicle_number, vehicle_number2, vehicle_ids, vehicle_fares, items, status, labour_group, vehicle_type, steel_labour) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) RETURNING id, created_at`,
+      [finalCustomerId, customer_name, customer_phone || '', req.body.customer_address || '', total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, finalModule, req.user.id, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), 'Completed', labour_group || null, vehicle_type || null, parseFloat(steel_labour || 0)]
     );
     const saleId = saleResult.rows[0].id;
     const saleCreatedAt = saleResult.rows[0].created_at;
@@ -183,15 +222,16 @@ exports.createSale = async (req, res) => {
       );
     }
 
-    // Automatic Transport Earnings Update
-    if (vehicle_type && vehicleIds.length > 0) {
-      const fareAmount = parseFloat(delivery_charges) || 0;
-      const farePerVehicle = fareAmount / vehicleIds.length;
+    // Automatic Transport Earnings Update (supports custom per-vehicle fare split)
+    if (vehicle_type && vehicleIds.length > 0 && resolvedVehicleFares) {
       for (const id of vehicleIds) {
-        await client.query(
-          `UPDATE vehicles SET total_earnings = total_earnings + $1 WHERE id = $2`,
-          [farePerVehicle, id]
-        );
+        const fareForVehicle = parseFloat(resolvedVehicleFares[String(id)]) || 0;
+        if (fareForVehicle !== 0) {
+          await client.query(
+            `UPDATE vehicles SET total_earnings = total_earnings + $1 WHERE id = $2`,
+            [fareForVehicle, id]
+          );
+        }
       }
     }
 
@@ -523,6 +563,11 @@ exports.updateSale = async (req, res) => {
     const vId2 = vehicleIds[1] || null;
     const vNumber2 = vehicleNumbers[1] || null;
     const vehicleIdsJSON = vehicleIds.length > 0 ? JSON.stringify(vehicleIds) : null;
+    await ensureSalesVehicleFaresColumn(client);
+    const resolvedNewVehicleFares = (vehicle_type && vehicleIds.length > 0)
+      ? resolveVehicleFareMap(vehicleIds, delivery_charges, req.body.vehicle_fares)
+      : null;
+    const vehicleFaresJSON = resolvedNewVehicleFares ? JSON.stringify(resolvedNewVehicleFares) : null;
 
     // Revert old stock
     const oldItems = await client.query('SELECT product_id, qty FROM sale_items WHERE sale_id = $1', [req.params.id]);
@@ -531,7 +576,7 @@ exports.updateSale = async (req, res) => {
     }
 
     // Revert old customer balance and vehicle earnings
-    const oldSaleRes = await client.query('SELECT customer_id, balance_amount, vehicle_id, vehicle_id2, vehicle_ids, delivery_charges, vehicle_type FROM sales WHERE id = $1', [req.params.id]);
+    const oldSaleRes = await client.query('SELECT customer_id, balance_amount, vehicle_id, vehicle_id2, vehicle_ids, vehicle_fares, delivery_charges, vehicle_type FROM sales WHERE id = $1', [req.params.id]);
     const oldSale = oldSaleRes.rows[0];
     const oldBalanceAmt = parseFloat(oldSale?.balance_amount);
     if (oldSale && oldSale.customer_id && !isNaN(oldBalanceAmt) && oldBalanceAmt !== 0) {
@@ -550,13 +595,15 @@ exports.updateSale = async (req, res) => {
       oldVehicleIds = oldVehicleIds.filter(id => !isNaN(id) && id > 0);
 
       if (oldVehicleIds.length > 0) {
-        const oldFareAmount = parseFloat(oldSale.delivery_charges) || 0;
-        const oldFarePerVehicle = oldFareAmount / oldVehicleIds.length;
+        const oldFareMap = resolveVehicleFareMap(oldVehicleIds, oldSale.delivery_charges, oldSale.vehicle_fares);
         for (const id of oldVehicleIds) {
-          await client.query(
-            `UPDATE vehicles SET total_earnings = total_earnings - $1 WHERE id = $2`,
-            [oldFarePerVehicle, id]
-          );
+          const oldFareForVehicle = parseFloat(oldFareMap[String(id)]) || 0;
+          if (oldFareForVehicle !== 0) {
+            await client.query(
+              `UPDATE vehicles SET total_earnings = total_earnings - $1 WHERE id = $2`,
+              [oldFareForVehicle, id]
+            );
+          }
         }
       }
     }
@@ -602,16 +649,16 @@ exports.updateSale = async (req, res) => {
       newCustomerId = null;
     }
 
-    // Update sales table — including customer_id so the ledger link is correct
+    // Update sales table — including customer_id and per-vehicle fares
     await client.query(
       `UPDATE sales SET 
         customer_id=$1, customer_name=$2, customer_phone=$3, customer_address=$4, total_amount=$5, 
         discount=$6, delivery_charges=$7, net_amount=$8, paid_amount=$9, 
         balance_amount=$10, payment_type=$11, vehicle_id=$12, vehicle_id2=$13,
-        vehicle_number=$14, vehicle_number2=$15, vehicle_ids=$16, items=$17,
-        vehicle_type=$18, steel_labour=$19
-      WHERE id=$20`,
-      [newCustomerId, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, JSON.stringify(items), vehicle_type || null, parseFloat(steel_labour || 0), req.params.id]
+        vehicle_number=$14, vehicle_number2=$15, vehicle_ids=$16, vehicle_fares=$17, items=$18,
+        vehicle_type=$19, steel_labour=$20
+      WHERE id=$21`,
+      [newCustomerId, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount, payment_type, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), vehicle_type || null, parseFloat(steel_labour || 0), req.params.id]
     );
 
     // Insert new items and update stock
@@ -635,15 +682,16 @@ exports.updateSale = async (req, res) => {
       await client.query('UPDATE customers SET balance = balance + $1 WHERE id = $2', [newBalanceAmt, newCustomerId]);
     }
 
-    // Update new vehicle earnings
-    if (vehicle_type && vehicleIds.length > 0) {
-      const fareAmount = parseFloat(delivery_charges) || 0;
-      const farePerVehicle = fareAmount / vehicleIds.length;
+    // Update new vehicle earnings (custom per-vehicle fare split)
+    if (vehicle_type && vehicleIds.length > 0 && resolvedNewVehicleFares) {
       for (const id of vehicleIds) {
-        await client.query(
-          `UPDATE vehicles SET total_earnings = total_earnings + $1 WHERE id = $2`,
-          [farePerVehicle, id]
-        );
+        const fareForVehicle = parseFloat(resolvedNewVehicleFares[String(id)]) || 0;
+        if (fareForVehicle !== 0) {
+          await client.query(
+            `UPDATE vehicles SET total_earnings = total_earnings + $1 WHERE id = $2`,
+            [fareForVehicle, id]
+          );
+        }
       }
     }
 
@@ -677,7 +725,8 @@ exports.deleteSale = async (req, res) => {
       await client.query('UPDATE products SET stock_quantity = stock_quantity + $1 WHERE id = $2', [item.qty, item.product_id]);
     }
 
-    const oldSaleRes = await client.query('SELECT customer_id, balance_amount, vehicle_id, vehicle_id2, vehicle_ids, delivery_charges, vehicle_type FROM sales WHERE id = $1', [req.params.id]);
+    await ensureSalesVehicleFaresColumn(client);
+    const oldSaleRes = await client.query('SELECT customer_id, balance_amount, vehicle_id, vehicle_id2, vehicle_ids, vehicle_fares, delivery_charges, vehicle_type FROM sales WHERE id = $1', [req.params.id]);
     const oldSale = oldSaleRes.rows[0];
     if (oldSale) {
       const oldBalanceAmt = parseFloat(oldSale.balance_amount);
@@ -697,13 +746,15 @@ exports.deleteSale = async (req, res) => {
         oldVehicleIds = oldVehicleIds.filter(id => !isNaN(id) && id > 0);
 
         if (oldVehicleIds.length > 0) {
-          const oldFareAmount = parseFloat(oldSale.delivery_charges) || 0;
-          const oldFarePerVehicle = oldFareAmount / oldVehicleIds.length;
+          const oldFareMap = resolveVehicleFareMap(oldVehicleIds, oldSale.delivery_charges, oldSale.vehicle_fares);
           for (const id of oldVehicleIds) {
-            await client.query(
-              `UPDATE vehicles SET total_earnings = total_earnings - $1 WHERE id = $2`,
-              [oldFarePerVehicle, id]
-            );
+            const oldFareForVehicle = parseFloat(oldFareMap[String(id)]) || 0;
+            if (oldFareForVehicle !== 0) {
+              await client.query(
+                `UPDATE vehicles SET total_earnings = total_earnings - $1 WHERE id = $2`,
+                [oldFareForVehicle, id]
+              );
+            }
           }
         }
       }

@@ -176,6 +176,7 @@ CREATE TABLE IF NOT EXISTS sales (
   vehicle_number TEXT,
   vehicle_number2 VARCHAR(255),
   vehicle_ids JSONB,
+  vehicle_fares JSONB,
   vehicle_type VARCHAR(100),
   items JSONB,
   labour_group VARCHAR(255),
