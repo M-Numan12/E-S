@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const { sendWhatsAppBill, sendWhatsAppMessage, sendWhatsAppDocument, sanitizeWhatsAppPhone, extractWhatsAppPhones, isWhatsAppGatewayConfigured } = require('../utils/whatsapp');
+const { generateCustomerLedgerPdfBuffer } = require('../utils/ledgerPdfGenerator');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -1047,17 +1048,18 @@ exports.sendCustomDocument = async (req, res) => {
 // Send Customer Ledger (PDF + Summary) Immediately to Customer's WhatsApp Number(s)
 exports.sendCustomerLedger = async (req, res) => {
   try {
-    const { customerId, to, document: docBase64, filename, caption, summaryText } = req.body;
+    const { customerId, to, document: docBase64, filename, caption, summaryText, ledgerPayload } = req.body;
 
     let phoneParts = [];
+    let dbCustomer = null;
     if (customerId) {
       try {
         await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone2 VARCHAR(100)`);
         await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone3 VARCHAR(100)`);
-        const custRes = await pool.query('SELECT phone, phone2, phone3 FROM customers WHERE id = $1', [customerId]);
+        const custRes = await pool.query('SELECT id, name, phone, phone2, phone3, cnic, address, balance FROM customers WHERE id = $1', [customerId]);
         if (custRes.rows.length > 0) {
-          const row = custRes.rows[0];
-          [row.phone, row.phone2, row.phone3].forEach((p) => {
+          dbCustomer = custRes.rows[0];
+          [dbCustomer.phone, dbCustomer.phone2, dbCustomer.phone3].forEach((p) => {
             if (p && String(p).trim()) phoneParts.push(String(p).trim());
           });
         }
@@ -1075,24 +1077,49 @@ exports.sendCustomerLedger = async (req, res) => {
     }
 
     const safeFilename = (filename && String(filename).trim()) || 'Customer_Ledger.pdf';
-    let fileUrl = '';
-    if (docBase64) {
+    let pdfBuffer = null;
+
+    // Prefer crisp server-side vector PDF generation (never blank, multi-page, tiny size)
+    if (ledgerPayload && typeof ledgerPayload === 'object') {
+      const mergedCustomer = {
+        ...(ledgerPayload.customer || {}),
+        ...(dbCustomer || {}),
+        name: (ledgerPayload.customer && ledgerPayload.customer.name) || (dbCustomer && dbCustomer.name) || 'Customer'
+      };
+      pdfBuffer = generateCustomerLedgerPdfBuffer({
+        customer: mergedCustomer,
+        rows: Array.isArray(ledgerPayload.rows) ? ledgerPayload.rows : [],
+        periodOpeningBal: ledgerPayload.periodOpeningBal,
+        liveBalance: ledgerPayload.liveBalance,
+        fromDateDisplay: ledgerPayload.fromDateDisplay,
+        toDateDisplay: ledgerPayload.toDateDisplay,
+        sentAtDisplay: ledgerPayload.sentAtDisplay,
+        periodLabel: ledgerPayload.periodLabel
+      });
+    } else if (docBase64) {
       let rawBase64 = String(docBase64);
       if (rawBase64.startsWith('data:')) {
         rawBase64 = rawBase64.split(',')[1];
       }
       if (rawBase64) {
-        const uniqueName = `ledger_${crypto.randomBytes(8).toString('hex')}.pdf`;
-        const tempDir = path.join(__dirname, '..', '..', 'public', 'temp');
-        if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
-        const tempFilePath = path.join(tempDir, uniqueName);
-        fs.writeFileSync(tempFilePath, Buffer.from(rawBase64, 'base64'));
-        setTimeout(() => {
-          try { fs.unlinkSync(tempFilePath); } catch (e) { }
-        }, 15 * 60 * 1000);
-        const backendUrl = (process.env.BACKEND_URL || 'https://e-s-gsag.onrender.com').replace(/\/$/, '');
-        fileUrl = `${backendUrl}/temp/${uniqueName}`;
+        pdfBuffer = Buffer.from(rawBase64, 'base64');
       }
+    }
+
+    let fileUrl = '';
+    let generatedBase64 = docBase64 || '';
+    if (pdfBuffer && pdfBuffer.length > 0) {
+      const uniqueName = `ledger_${crypto.randomBytes(8).toString('hex')}.pdf`;
+      const tempDir = path.join(__dirname, '..', '..', 'public', 'temp');
+      if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
+      const tempFilePath = path.join(tempDir, uniqueName);
+      fs.writeFileSync(tempFilePath, pdfBuffer);
+      setTimeout(() => {
+        try { fs.unlinkSync(tempFilePath); } catch (e) { }
+      }, 15 * 60 * 1000);
+      const backendUrl = (process.env.BACKEND_URL || 'https://e-s-gsag.onrender.com').replace(/\/$/, '');
+      fileUrl = `${backendUrl}/temp/${uniqueName}`;
+      generatedBase64 = `data:application/pdf;base64,${pdfBuffer.toString('base64')}`;
     }
 
     const targetPhonesStr = cleanPhones.join(', ');
@@ -1104,8 +1131,8 @@ exports.sendCustomerLedger = async (req, res) => {
     if (isWhatsAppGatewayConfigured()) {
       if (hasWaSender && fileUrl) {
         await sendWhatsAppDocument(targetPhonesStr, fileUrl, safeFilename, finalCaption);
-      } else if (hasUltraMsg && docBase64) {
-        await sendWhatsAppDocument(targetPhonesStr, docBase64, safeFilename);
+      } else if (hasUltraMsg && generatedBase64) {
+        await sendWhatsAppDocument(targetPhonesStr, generatedBase64, safeFilename);
         if (finalCaption) {
           await sendWhatsAppMessage(targetPhonesStr, finalCaption);
         }
