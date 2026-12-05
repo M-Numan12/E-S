@@ -29,6 +29,8 @@ export default function UsersManager() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [originalPassword, setOriginalPassword] = useState('');
+  const [visibleRowPasswords, setVisibleRowPasswords] = useState({});
   const [formData, setFormData] = useState({ name: '', email: '', password: '', role: 'user', module_type: '', permissions: [] });
   const [devices, setDevices] = useState([]);
   const [loadingDevices, setLoadingDevices] = useState(false);
@@ -77,15 +79,17 @@ export default function UsersManager() {
     }
     if (!Array.isArray(userPermissions)) userPermissions = [];
 
+    const savedPwd = user.admin_password || '';
+    setOriginalPassword(savedPwd);
     setFormData({
       name: user.name,
       email: user.email,
-      password: '', // Passwords are write-only; leave blank to keep existing password. 
+      password: savedPwd,
       role: user.role,
       module_type: user.module_type || '',
       permissions: userPermissions
     });
-    setShowPassword(false);
+    setShowPassword(true);
     setShowForm(true);
     fetchDevices(user.id);
   };
@@ -96,6 +100,10 @@ export default function UsersManager() {
     if (!dataToSend.module_type) {
       dataToSend.module_type = null;
     }
+    // Avoid needlessly re-hashing unchanged password on edit
+    if (editingId && dataToSend.password === originalPassword) {
+      delete dataToSend.password;
+    }
     try {
       if (editingId) {
         await api.put(`/users/${editingId}`, dataToSend);
@@ -104,6 +112,7 @@ export default function UsersManager() {
       }
       setShowForm(false);
       setEditingId(null);
+      setOriginalPassword('');
       setFormData({ name: '', email: '', password: '', role: 'user', module_type: '', permissions: [] });
       setDevices([]);
       fetchUsers();
@@ -155,6 +164,7 @@ export default function UsersManager() {
           setShowForm(!showForm);
           if (editingId) {
             setEditingId(null);
+            setOriginalPassword('');
             setFormData({ name: '', email: '', password: '', role: 'user', module_type: '', permissions: [] });
             setDevices([]);
           }
@@ -173,7 +183,7 @@ export default function UsersManager() {
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%' }}>
                 <input 
                   type={showPassword ? "text" : "password"} 
-                  placeholder={editingId ? "New password (leave blank to keep current)" : "Password"} 
+                  placeholder={editingId ? "Enter password" : "Password"} 
                   value={formData.password} 
                   onChange={e => setFormData({...formData, password: e.target.value})} 
                   required={!editingId} 
@@ -201,9 +211,9 @@ export default function UsersManager() {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {editingId && (
+              {editingId && !originalPassword && (
                 <small style={{ fontSize: '0.73rem', color: '#64748b' }}>
-                  Current password encrypted hai (show nahi hota). Naya password set karne ke liye yahan likhein, ya khaali chhor dein.
+                  Purane account ka password ek dafa yahan update (ya user login) karne ke baad yahan hamesha show hoga.
                 </small>
               )}
             </div>
@@ -398,6 +408,7 @@ export default function UsersManager() {
               <tr>
                 <th>Name</th>
                 <th>Email</th>
+                <th>Password</th>
                 <th>Role</th>
                 <th>Module Type</th>
                 <th>Permissions</th>
@@ -405,10 +416,32 @@ export default function UsersManager() {
               </tr>
             </thead>
             <tbody>
-              {users.map(u => (
+              {users.map(u => {
+                const isPwdShown = !!visibleRowPasswords[u.id];
+                const hasSavedPwd = !!u.admin_password;
+                return (
                 <tr key={u.id}>
                   <td>{u.name}</td>
                   <td>{u.email}</td>
+                  <td>
+                    {hasSavedPwd ? (
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontFamily: 'monospace', fontSize: '0.88rem', fontWeight: 600, color: '#0f172a' }}>
+                          {isPwdShown ? u.admin_password : '••••••••'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setVisibleRowPasswords(prev => ({ ...prev, [u.id]: !prev[u.id] }))}
+                          title={isPwdShown ? 'Hide password' : 'Show password'}
+                          style={{ background: 'none', border: 'none', padding: '2px', cursor: 'pointer', color: '#64748b', display: 'inline-flex', alignItems: 'center' }}
+                        >
+                          {isPwdShown ? <EyeOff size={15} /> : <Eye size={15} />}
+                        </button>
+                      </div>
+                    ) : (
+                      <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Not synced yet</span>
+                    )}
+                  </td>
                   <td style={{ textTransform: 'capitalize' }}>{u.role}</td>
                   <td>{u.module_type || 'None'}</td>
                   <td className="perms-cell">
@@ -421,7 +454,8 @@ export default function UsersManager() {
                     />
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

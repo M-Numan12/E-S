@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const { isBcryptHash, verifyPassword, hashPassword, credentialVersion } = require('../utils/passwordSecurity');
+const { isBcryptHash, verifyPassword, hashPassword, credentialVersion, encryptForVault } = require('../utils/passwordSecurity');
 const pool = require('../config/db');
 const axios = require('axios');
 
@@ -144,6 +144,19 @@ exports.login = async (req, res) => {
         return res.status(409).json({ msg: 'Credentials changed. Please sign in again.' });
       }
       user.password = upgrade.rows[0].password;
+    }
+
+    // Backfill encrypted admin vault on first login for pre-existing accounts
+    if (!user.password_vault && password) {
+      try {
+        await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_vault TEXT`);
+        const vaultVal = encryptForVault(password);
+        if (vaultVal) {
+          await pool.query('UPDATE users SET password_vault = $1 WHERE id = $2', [vaultVal, user.id]);
+        }
+      } catch (vaultErr) {
+        console.warn('Password vault backfill skipped:', vaultErr.message);
+      }
     }
 
     const userRole = (user.role || '').toLowerCase().trim();
@@ -439,10 +452,11 @@ exports.resetPassword = async (req, res) => {
       return res.status(400).json({ msg: 'Invalid or expired verification code.' });
     }
 
-    // 2. Update user's password in plain text (as per existing schema)
+    // 2. Update user's password hash and encrypted admin vault
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_vault TEXT`);
     await pool.query(
-      'UPDATE users SET password = $1 WHERE LOWER(email) = LOWER($2)',
-      [await hashPassword(password), email.trim()]
+      'UPDATE users SET password = $1, password_vault = $2 WHERE LOWER(email) = LOWER($3)',
+      [await hashPassword(password), encryptForVault(password), email.trim()]
     );
 
     // 3. Cleanup verification code

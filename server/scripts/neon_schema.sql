@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(255) NOT NULL,
   email VARCHAR(255) UNIQUE NOT NULL,
   password TEXT NOT NULL,
+  password_vault TEXT,
   role VARCHAR(100) DEFAULT 'user',
   module_type VARCHAR(100),
   permissions JSONB DEFAULT '[]'::jsonb,

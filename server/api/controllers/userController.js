@@ -1,13 +1,33 @@
 const pool = require('../config/db');
-const { hashPassword } = require('../utils/passwordSecurity');
+const { isBcryptHash, hashPassword, encryptForVault, decryptFromVault } = require('../utils/passwordSecurity');
 const auth = require('../middleware/auth');
+
+let passwordVaultColReady = false;
+const ensurePasswordVaultColumn = async () => {
+  if (passwordVaultColReady) return;
+  await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_vault TEXT`);
+  passwordVaultColReady = true;
+};
+
+const resolveAdminPassword = (passwordVault, storedPassword) => {
+  const fromVault = decryptFromVault(passwordVault);
+  if (fromVault) return fromVault;
+  if (storedPassword && !isBcryptHash(storedPassword)) {
+    return storedPassword;
+  }
+  return '';
+};
 
 // GET all users (Admin only)
 exports.getUsers = async (req, res) => {
   try {
-    // Never return credentials or password hashes in user listings
-    const result = await pool.query('SELECT id, name, email, role, module_type, permissions, created_at FROM users ORDER BY created_at DESC');
-    res.json(result.rows);
+    await ensurePasswordVaultColumn();
+    const result = await pool.query('SELECT id, name, email, role, module_type, permissions, created_at, password, password_vault FROM users ORDER BY created_at DESC');
+    const rows = result.rows.map(({ password, password_vault, ...rest }) => ({
+      ...rest,
+      admin_password: resolveAdminPassword(password_vault, password)
+    }));
+    res.json(rows);
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
@@ -18,17 +38,19 @@ exports.getUsers = async (req, res) => {
 exports.createUser = async (req, res) => {
   const { name, email, password, role, module_type, permissions } = req.body;
   try {
+    await ensurePasswordVaultColumn();
     const userExists = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
     if (userExists.rows.length > 0) {
       return res.status(400).json({ msg: 'User already exists' });
     }
 
+    const vaultVal = encryptForVault(password);
     const result = await pool.query(
-      'INSERT INTO users (name, email, password, role, module_type, permissions) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, name, email, role, module_type, permissions',
-      [name, email, await hashPassword(password), role || 'user', module_type || null, JSON.stringify(permissions || [])]
+      'INSERT INTO users (name, email, password, password_vault, role, module_type, permissions) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, name, email, role, module_type, permissions',
+      [name, email, await hashPassword(password), vaultVal, role || 'user', module_type || null, JSON.stringify(permissions || [])]
     );
 
-    res.json(result.rows[0]);
+    res.json({ ...result.rows[0], admin_password: password || '' });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
@@ -41,15 +63,17 @@ exports.updateUser = async (req, res) => {
   const { id } = req.params;
 
   try {
+    await ensurePasswordVaultColumn();
     let result;
     if (password) {
+      const vaultVal = encryptForVault(password);
       result = await pool.query(
-        'UPDATE users SET name = $1, email = $2, password = $3, role = $4, module_type = $5, permissions = $6 WHERE id = $7 RETURNING id, name, email, role, module_type, permissions',
-        [name, email, await hashPassword(password), role || 'user', module_type || null, JSON.stringify(permissions || []), id]
+        'UPDATE users SET name = $1, email = $2, password = $3, password_vault = $4, role = $5, module_type = $6, permissions = $7 WHERE id = $8 RETURNING id, name, email, role, module_type, permissions, password, password_vault',
+        [name, email, await hashPassword(password), vaultVal, role || 'user', module_type || null, JSON.stringify(permissions || []), id]
       );
     } else {
       result = await pool.query(
-        'UPDATE users SET name = $1, email = $2, role = $3, module_type = $4, permissions = $5 WHERE id = $6 RETURNING id, name, email, role, module_type, permissions',
+        'UPDATE users SET name = $1, email = $2, role = $3, module_type = $4, permissions = $5 WHERE id = $6 RETURNING id, name, email, role, module_type, permissions, password, password_vault',
         [name, email, role || 'user', module_type || null, JSON.stringify(permissions || []), id]
       );
     }
@@ -59,7 +83,8 @@ exports.updateUser = async (req, res) => {
     }
 
     if (auth.clearCache) auth.clearCache();
-    res.json(result.rows[0]);
+    const { password: storedPassword, password_vault, ...rest } = result.rows[0];
+    res.json({ ...rest, admin_password: resolveAdminPassword(password_vault, storedPassword) });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
