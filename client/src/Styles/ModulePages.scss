@@ -5756,3 +5756,13 @@ form {
     grid-template-columns: 1fr !important;
   }
 }
+
+.p-datatable .p-datatable-tbody > tr.bs-selected-row,
+.p-datatable .p-datatable-tbody > tr.bs-selected-row > td,
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.bs-selected-row,
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.bs-selected-row > td,
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd.bs-selected-row,
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd.bs-selected-row > td {
+  background: #ecfdf5 !important;
+  background-color: #ecfdf5 !important;
+}

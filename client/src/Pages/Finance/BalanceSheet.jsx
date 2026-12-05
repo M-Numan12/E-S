@@ -5,7 +5,7 @@ import React, { useState, useEffect, useContext, useMemo, useRef } from "react";
 import {
   FileSpreadsheet, Search, Phone, CreditCard, MapPin, Users as UsersIcon,
   Printer, X, FileText, Maximize2, Minimize2, Banknote, TrendingUp,
-  AlertTriangle, ClipboardList, ChevronRight
+  AlertTriangle, ClipboardList, ChevronRight, Check, Minus
 } from "lucide-react";
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -52,6 +52,7 @@ export default function BalanceSheet() {
   const [loadingList, setLoadingList] = useState(true);
   const [search, setSearch] = useState("");
   const [balanceFilter, setBalanceFilter] = useState("all");
+  const [selectedCustomerIds, setSelectedCustomerIds] = useState([]);
 
   // Ledger modal state
   const [showLedgerModal, setShowLedgerModal] = useState(false);
@@ -140,6 +141,64 @@ export default function BalanceSheet() {
   );
 
   const netBalance = totalReceivable - totalAdvance;
+
+  // Clear selection when admin switches counter
+  useEffect(() => {
+    setSelectedCustomerIds([]);
+  }, [activeCounter]);
+
+  const selectedIdSet = useMemo(() => new Set(selectedCustomerIds), [selectedCustomerIds]);
+
+  const selectedCustomers = useMemo(() => {
+    if (selectedCustomerIds.length === 0) return [];
+    return customers.filter(c => {
+      if (isAdmin && activeCounter === 'All') {
+        const mod = (c.module_type || 'Wholesale').trim();
+        if (mod === 'Retail 2' || mod === 'Retail 3') return false;
+      }
+      return selectedIdSet.has(c.id);
+    });
+  }, [customers, selectedCustomerIds.length, selectedIdSet, isAdmin, activeCounter]);
+
+  const allFilteredSelected = filteredCustomers.length > 0 && filteredCustomers.every(c => selectedIdSet.has(c.id));
+  const someFilteredSelected = filteredCustomers.some(c => selectedIdSet.has(c.id)) && !allFilteredSelected;
+
+  // Include _selected on each row object so PrimeReact DataTable always re-renders row checkboxes immediately
+  const tableRows = useMemo(
+    () => filteredCustomers.map(c => ({ ...c, _selected: selectedIdSet.has(c.id) })),
+    [filteredCustomers, selectedIdSet]
+  );
+
+  const toggleCustomerSelection = (id) => {
+    setSelectedCustomerIds(prev =>
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAllFiltered = () => {
+    const filteredIds = filteredCustomers.map(c => c.id);
+    if (allFilteredSelected) {
+      const filteredSet = new Set(filteredIds);
+      setSelectedCustomerIds(prev => prev.filter(id => !filteredSet.has(id)));
+    } else {
+      setSelectedCustomerIds(prev => Array.from(new Set([...prev, ...filteredIds])));
+    }
+  };
+
+  const isPrintingSelected = selectedCustomers.length > 0;
+  const customersToPrint = isPrintingSelected ? selectedCustomers : filteredCustomers;
+
+  const printTotalReceivable = useMemo(
+    () => customersToPrint.reduce((sum, c) => sum + (parseFloat(c.balance) > 0 ? parseFloat(c.balance) : 0), 0),
+    [customersToPrint]
+  );
+
+  const printTotalAdvance = useMemo(
+    () => customersToPrint.reduce((sum, c) => sum + (parseFloat(c.balance) < 0 ? Math.abs(parseFloat(c.balance)) : 0), 0),
+    [customersToPrint]
+  );
+
+  const printNetBalance = printTotalReceivable - printTotalAdvance;
 
   // Open customer's General Ledger
   const openLedger = async (customer, filter = "today") => {
@@ -327,12 +386,25 @@ export default function BalanceSheet() {
                 <button className={activeCounter === 'Retail 1' ? 'active' : ''} onClick={() => setActiveCounter('Retail 1')}>Retail 1</button>
               </div>
             )}
+            {isPrintingSelected && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setSelectedCustomerIds([])}
+                style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 14px', borderColor: '#fca5a5', color: '#b91c1c', background: '#fef2f2' }}
+              >
+                <X size={16} /> Clear ({selectedCustomers.length})
+              </button>
+            )}
             <button
               className="btn-secondary"
               onClick={() => window.print()}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 16px' }}
+              style={isPrintingSelected
+                ? { display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 16px', background: '#059669', color: '#ffffff', borderColor: '#047857', fontWeight: 700 }
+                : { display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 16px' }
+              }
             >
-              <Printer size={17} /> Print Balance Sheet
+              <Printer size={17} /> {isPrintingSelected ? `Print Selected (${selectedCustomers.length})` : 'Print Balance Sheet'}
             </button>
           </div>
         </div>
@@ -397,10 +469,84 @@ export default function BalanceSheet() {
           </div>
         </div>
 
+        {/* Selected Customers Banner */}
+        {isPrintingSelected && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '10px',
+              marginBottom: '12px',
+              padding: '10px 16px',
+              borderRadius: '12px',
+              background: '#ecfdf5',
+              border: '1px solid #6ee7b7',
+              color: '#065f46'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.88rem' }}>
+              <strong style={{ fontSize: '0.94rem' }}>
+                ✓ {selectedCustomers.length} {selectedCustomers.length === 1 ? 'Customer' : 'Customers'} Selected
+              </strong>
+              <span>•</span>
+              <span>Receivable: <strong>Rs. {Math.round(printTotalReceivable).toLocaleString()}</strong></span>
+              <span>•</span>
+              <span>Advance: <strong>Rs. {Math.round(printTotalAdvance).toLocaleString()}</strong></span>
+              <span>•</span>
+              <span>
+                Net: <strong>Rs. {Math.round(Math.abs(printNetBalance)).toLocaleString()} {printNetBalance > 0 ? 'Dr' : printNetBalance < 0 ? 'Cr' : ''}</strong>
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 14px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#059669',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer'
+                }}
+              >
+                <Printer size={15} /> Print Selected ({selectedCustomers.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedCustomerIds([])}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #a7f3d0',
+                  background: '#ffffff',
+                  color: '#047857',
+                  fontWeight: 600,
+                  fontSize: '0.82rem',
+                  cursor: 'pointer'
+                }}
+              >
+                <X size={14} /> Clear
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Clickable Balance Sheet Table */}
         <div className="module-table-container" style={{ padding: '18px', background: 'white', borderRadius: '16px', boxShadow: '0 4px 12px rgba(15,23,42,0.05)' }}>
           <DataTable
-            value={filteredCustomers}
+            value={tableRows}
+            dataKey="id"
             loading={loadingList}
             paginator
             rows={25}
@@ -410,12 +556,97 @@ export default function BalanceSheet() {
             responsiveLayout="scroll"
             className="p-datatable-sm"
             emptyMessage="No customers found matching your filter."
-            onRowClick={(e) => openLedger(e.data)}
-            rowClassName={() => 'cursor-pointer'}
+            onRowClick={(e) => {
+              if (e.originalEvent?.target?.closest?.('.bs-select-cell')) return;
+              openLedger(e.data);
+            }}
+            rowClassName={(rec) => rec._selected ? 'cursor-pointer bs-selected-row' : 'cursor-pointer'}
             pt={{
               bodyRow: { style: { cursor: 'pointer' } }
             }}
           >
+            <Column
+              field="_selected"
+              headerClassName="bs-select-cell"
+              bodyClassName="bs-select-cell"
+              header={
+                <div
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSelectAllFiltered();
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: '2px' }}
+                  title={allFilteredSelected ? 'Deselect all visible customers' : 'Select all visible customers'}
+                >
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={allFilteredSelected ? 'true' : someFilteredSelected ? 'mixed' : 'false'}
+                    aria-label="Select all customers"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleSelectAllFiltered();
+                    }}
+                    style={{
+                      width: '20px',
+                      height: '20px',
+                      borderRadius: '5px',
+                      border: (allFilteredSelected || someFilteredSelected) ? '2px solid #059669' : '2px solid #94a3b8',
+                      background: (allFilteredSelected || someFilteredSelected) ? '#059669' : '#ffffff',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      padding: 0,
+                      transition: 'all 0.12s ease'
+                    }}
+                  >
+                    {allFilteredSelected && <Check size={13} strokeWidth={3} color="#ffffff" />}
+                    {someFilteredSelected && <Minus size={13} strokeWidth={3} color="#ffffff" />}
+                  </button>
+                </div>
+              }
+              body={(rec) => {
+                const isSelected = Boolean(rec._selected);
+                return (
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleCustomerSelection(rec.id);
+                    }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px', cursor: 'pointer' }}
+                    title={isSelected ? `Unselect ${rec.name}` : `Select ${rec.name}`}
+                  >
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={isSelected}
+                      aria-label={`Select ${rec.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleCustomerSelection(rec.id);
+                      }}
+                      style={{
+                        width: '20px',
+                        height: '20px',
+                        borderRadius: '5px',
+                        border: isSelected ? '2px solid #059669' : '2px solid #94a3b8',
+                        background: isSelected ? '#059669' : '#ffffff',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        padding: 0,
+                        transition: 'all 0.12s ease'
+                      }}
+                    >
+                      {isSelected && <Check size={13} strokeWidth={3} color="#ffffff" />}
+                    </button>
+                  </div>
+                );
+              }}
+              style={{ width: '50px', textAlign: 'center' }}
+            />
             <Column
               header="Sr#"
               body={(_, options) => (
@@ -587,7 +818,7 @@ export default function BalanceSheet() {
             <div>
               <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>HAJI CEMENT TRADERS</h2>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#333', marginTop: '2px' }}>
-                CUSTOMER BALANCE SHEET ({isAdmin ? activeCounter : (user?.module_type || 'Wholesale')})
+                CUSTOMER BALANCE SHEET ({isAdmin ? activeCounter : (user?.module_type || 'Wholesale')}){isPrintingSelected ? ` — SELECTED (${customersToPrint.length})` : ''}
               </div>
               <div style={{ fontSize: '11px', color: '#333', marginTop: '4px' }}>
                 Lahore - Sheikhupura - Faisalabad Rd, Kot Abdul Malik, 39250
@@ -596,7 +827,7 @@ export default function BalanceSheet() {
             <div style={{ textAlign: 'right', fontSize: '11.5px', lineHeight: '1.5' }}>
               <div>Tariq Mehmood: 0300-8485288 | Adeel: 0304-4556294</div>
               <div><strong>Date Generated:</strong> {formatDateTime(new Date())}</div>
-              <div><strong>Total Customers:</strong> {filteredCustomers.length}</div>
+              <div><strong>Total Customers:</strong> {customersToPrint.length}</div>
             </div>
           </div>
 
@@ -612,7 +843,7 @@ export default function BalanceSheet() {
               </tr>
             </thead>
             <tbody>
-              {filteredCustomers.map((rec, idx) => {
+              {customersToPrint.map((rec, idx) => {
                 const bal = parseFloat(rec.balance || 0);
                 return (
                   <tr key={rec.id} style={idx % 2 === 1 ? { background: '#f9fafb' } : {}}>
@@ -631,10 +862,10 @@ export default function BalanceSheet() {
             <tfoot>
               <tr style={{ background: '#e5e7eb', fontWeight: 800 }}>
                 <td colSpan="5" style={{ border: '1px solid #000', padding: '6px 8px', textAlign: 'right' }}>
-                  Total Receivable: Rs. {Math.round(totalReceivable).toLocaleString()} | Total Advance: Rs. {Math.round(totalAdvance).toLocaleString()} | Net Balance:
+                  Total Receivable: Rs. {Math.round(printTotalReceivable).toLocaleString()} | Total Advance: Rs. {Math.round(printTotalAdvance).toLocaleString()} | Net Balance:
                 </td>
                 <td style={{ border: '1px solid #000', padding: '6px', textAlign: 'right' }}>
-                  {Math.round(Math.abs(netBalance)).toLocaleString()} {netBalance > 0 ? 'Dr' : netBalance < 0 ? 'Cr' : ''}
+                  {Math.round(Math.abs(printNetBalance)).toLocaleString()} {printNetBalance > 0 ? 'Dr' : printNetBalance < 0 ? 'Cr' : ''}
                 </td>
               </tr>
             </tfoot>
