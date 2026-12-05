@@ -195,22 +195,34 @@ exports.createSale = async (req, res) => {
       }
     }
 
-    // Fetch updated customer balance
+    // Fetch updated customer balance & all customer phone numbers (phone, phone2, phone3)
     let customerBalance = 0;
+    let allCustomerPhones = customer_phone || '';
     if (finalCustomerId) {
-      const custRes = await client.query('SELECT balance FROM customers WHERE id = $1', [finalCustomerId]);
+      await client.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone2 VARCHAR(100)`);
+      await client.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone3 VARCHAR(100)`);
+      const custRes = await client.query('SELECT balance, phone, phone2, phone3 FROM customers WHERE id = $1', [finalCustomerId]);
       if (custRes.rows.length > 0) {
         customerBalance = parseFloat(custRes.rows[0].balance || 0);
+        const phoneList = [
+          customer_phone,
+          custRes.rows[0].phone,
+          custRes.rows[0].phone2,
+          custRes.rows[0].phone3
+        ]
+          .map(p => (p || '').trim())
+          .filter(Boolean);
+        allCustomerPhones = [...new Set(phoneList)].join(', ');
       }
     }
 
     await client.query('COMMIT');
 
-    // WhatsApp notification async
+    // WhatsApp notification async (automatically delivers to 1st, 2nd & 3rd saved numbers)
     const fullSale = {
       id: saleId,
       customer_name,
-      customer_phone,
+      customer_phone: allCustomerPhones,
       payment_type,
       sale_type: finalModule,
       total_amount,
@@ -339,8 +351,11 @@ exports.receivePayment = async (req, res) => {
 
     await client.query('COMMIT');
 
-    const custPhoneRes = await pool.query('SELECT phone FROM customers WHERE id = $1', [customer_id]);
-    const custPhone = custPhoneRes.rows[0]?.phone;
+    await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone2 VARCHAR(100)`);
+    await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone3 VARCHAR(100)`);
+    const custPhoneRes = await pool.query('SELECT phone, phone2, phone3 FROM customers WHERE id = $1', [customer_id]);
+    const custRow = custPhoneRes.rows[0] || {};
+    const custPhone = [...new Set([custRow.phone, custRow.phone2, custRow.phone3].map(p => (p || '').trim()).filter(Boolean))].join(', ');
     const paymentMessage = `💰 *PAYMENT RECEIPT*\n` +
       `-----------------------------------------\n` +
       `🧾 *Customer:* ${custName}\n` +
@@ -391,8 +406,11 @@ exports.undoPayment = async (req, res) => {
 
     await client.query('COMMIT');
 
-    const custRes = await pool.query('SELECT phone FROM customers WHERE id = $1', [customer_id]);
-    const custPhone = custRes.rows[0]?.phone;
+    await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone2 VARCHAR(100)`);
+    await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone3 VARCHAR(100)`);
+    const custRes = await pool.query('SELECT phone, phone2, phone3 FROM customers WHERE id = $1', [customer_id]);
+    const undoCustRow = custRes.rows[0] || {};
+    const custPhone = [...new Set([undoCustRow.phone, undoCustRow.phone2, undoCustRow.phone3].map(p => (p || '').trim()).filter(Boolean))].join(', ');
     const message = `⚠️ *PAYMENT REVERSED*\n` +
       `-----------------------------\n` +
       `🧾 Customer ID: ${customer_id}\n` +

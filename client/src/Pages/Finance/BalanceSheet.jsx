@@ -120,6 +120,8 @@ export default function BalanceSheet() {
       return (
         (c.name || '').toLowerCase().includes(q) ||
         (c.phone || '').toLowerCase().includes(q) ||
+        (c.phone2 || '').toLowerCase().includes(q) ||
+        (c.phone3 || '').toLowerCase().includes(q) ||
         (c.cnic || '').toLowerCase().includes(q) ||
         (c.address || '').toLowerCase().includes(q) ||
         String(c.id || '').includes(q)
@@ -459,9 +461,21 @@ export default function BalanceSheet() {
               header="Phone Number"
               sortable
               body={(rec) => (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.88rem', fontWeight: 600, color: '#334155' }}>
-                  <Phone size={13} color="#64748b" /> {rec.phone || '—'}
-                </span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.88rem', fontWeight: 600, color: '#334155' }}>
+                    <Phone size={13} color="#64748b" /> {rec.phone || '—'}
+                  </span>
+                  {rec.phone2 && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#475569' }}>
+                      <Phone size={11} color="#94a3b8" /> {rec.phone2}
+                    </span>
+                  )}
+                  {rec.phone3 && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#475569' }}>
+                      <Phone size={11} color="#94a3b8" /> {rec.phone3}
+                    </span>
+                  )}
+                </div>
               )}
             />
             <Column
@@ -604,7 +618,7 @@ export default function BalanceSheet() {
                   <tr key={rec.id} style={idx % 2 === 1 ? { background: '#f9fafb' } : {}}>
                     <td style={{ border: '1px solid #000', padding: '4px', textAlign: 'center' }}>{idx + 1}</td>
                     <td style={{ border: '1px solid #000', padding: '4px 6px', fontWeight: 700 }}>{rec.name}</td>
-                    <td style={{ border: '1px solid #000', padding: '4px 6px' }}>{rec.phone || '—'}</td>
+                    <td style={{ border: '1px solid #000', padding: '4px 6px' }}>{[rec.phone, rec.phone2, rec.phone3].filter(Boolean).join(' / ') || '—'}</td>
                     <td style={{ border: '1px solid #000', padding: '4px 6px' }}>{rec.cnic || '—'}</td>
                     <td style={{ border: '1px solid #000', padding: '4px 6px' }}>{rec.address || '—'}</td>
                     <td style={{ border: '1px solid #000', padding: '4px 6px', textAlign: 'right', fontWeight: 700 }}>
@@ -761,7 +775,7 @@ export default function BalanceSheet() {
                       <tbody>
                         <tr><td style={{ fontWeight: 700, paddingRight: '12px' }}>Customer Name:</td><td style={{ fontWeight: 700 }}>{selectedCustomer.name}</td></tr>
                         <tr><td style={{ fontWeight: 700, paddingRight: '12px' }}>Customer Address:</td><td>{selectedCustomer.address || '—'}</td></tr>
-                        <tr><td style={{ fontWeight: 700, paddingRight: '12px' }}>Contact No:</td><td>{selectedCustomer.phone || '—'}</td></tr>
+                        <tr><td style={{ fontWeight: 700, paddingRight: '12px' }}>Contact No:</td><td>{[selectedCustomer.phone, selectedCustomer.phone2, selectedCustomer.phone3].filter(Boolean).join(' / ') || '—'}</td></tr>
                         <tr><td style={{ fontWeight: 700, paddingRight: '12px' }}>CNIC No:</td><td>{selectedCustomer.cnic || '—'}</td></tr>
                       </tbody>
                     </table>
@@ -945,7 +959,7 @@ export default function BalanceSheet() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '3px 14px', color: '#1e293b' }}>
                     <strong style={{ color: '#475569' }}>Customer Name:</strong><span style={{ fontWeight: 700 }}>{selectedCustomer.name}</span>
                     <strong style={{ color: '#475569' }}>Customer Address:</strong><span>{selectedCustomer.address || '—'}</span>
-                    <strong style={{ color: '#475569' }}>Contact No:</strong><span>{selectedCustomer.phone || '—'}</span>
+                    <strong style={{ color: '#475569' }}>Contact No:</strong><span>{[selectedCustomer.phone, selectedCustomer.phone2, selectedCustomer.phone3].filter(Boolean).join(' / ') || '—'}</span>
                     <strong style={{ color: '#475569' }}>CNIC No:</strong><span>{selectedCustomer.cnic || '—'}</span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '3px 14px', color: '#1e293b', alignContent: 'start' }}>

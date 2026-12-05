@@ -105,6 +105,8 @@ CREATE TABLE IF NOT EXISTS customers (
   id SERIAL PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
   phone VARCHAR(100),
+  phone2 VARCHAR(100),
+  phone3 VARCHAR(100),
   email VARCHAR(255),
   cnic VARCHAR(50),
   address TEXT,

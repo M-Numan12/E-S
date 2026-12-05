@@ -86,6 +86,8 @@ export const checkCustomerOverdue = (customer) => {
 const emptyForm = {
   name: "",
   phone: "",
+  phone2: "",
+  phone3: "",
   email: "",
   cnic: "",
   address: "",
@@ -379,6 +381,8 @@ export default function Customers({ type }) {
     setForm({
       name: rec.name,
       phone: rec.phone || "",
+      phone2: rec.phone2 || "",
+      phone3: rec.phone3 || "",
       email: rec.email || "",
       cnic: formatCnic(rec.cnic || ""),
       address: rec.address || "",
@@ -643,6 +647,8 @@ export default function Customers({ type }) {
     const matchesSearch =
       r.name.toLowerCase().includes(q) ||
       (r.phone || "").toLowerCase().includes(q) ||
+      (r.phone2 || "").toLowerCase().includes(q) ||
+      (r.phone3 || "").toLowerCase().includes(q) ||
       (r.cnic || "").toLowerCase().includes(q);
     if (!matchesSearch) return false;
 
@@ -845,6 +851,12 @@ export default function Customers({ type }) {
             <Column header="Contact Details" body={(rec) => (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: '600', color: '#334155' }}><Phone size={12} /> {rec.phone || "—"}</div>
+                {rec.phone2 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: '500', color: '#475569' }}><Phone size={11} /> {rec.phone2}</div>
+                )}
+                {rec.phone3 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: '500', color: '#475569' }}><Phone size={11} /> {rec.phone3}</div>
+                )}
                 {rec.email && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#64748b' }}><Mail size={12} /> {rec.email}</div>
                 )}
@@ -925,7 +937,7 @@ export default function Customers({ type }) {
                       </span>
                     ) : null; })()}
                   </td>
-                  <td style={{ padding: '8px', border: '1px solid #cbd5e1' }}>{rec.phone || '—'}</td>
+                  <td style={{ padding: '8px', border: '1px solid #cbd5e1' }}>{[rec.phone, rec.phone2, rec.phone3].filter(Boolean).join(' / ') || '—'}</td>
                   <td style={{ padding: '8px', border: '1px solid #cbd5e1' }}>{rec.cnic || '—'}</td>
                   <td style={{ padding: '8px', border: '1px solid #cbd5e1' }}>{rec.address || '—'}</td>
                   <td style={{ padding: '8px', border: '1px solid #cbd5e1', textAlign: 'right', fontWeight: 'bold', color: bal > 0 ? '#b91c1c' : bal < 0 ? '#15803d' : '#64748b' }}>
@@ -957,7 +969,7 @@ export default function Customers({ type }) {
                   </div>
                 </div>
                 <div className="form-group">
-                  <label>Phone Number</label>
+                  <label>Phone Number 1</label>
                   <div className="input-wrapper">
                     <Phone size={18} />
                     <input type="text" value={form.phone} placeholder="e.g. 300-1234567"
@@ -967,6 +979,34 @@ export default function Customers({ type }) {
                           val = val.substring(1);
                         }
                         setForm({ ...form, phone: val });
+                      }} />
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label>Phone Number 2 (Optional)</label>
+                  <div className="input-wrapper">
+                    <Phone size={18} />
+                    <input type="text" value={form.phone2} placeholder="e.g. 301-1234567 (Optional)"
+                      onChange={(e) => {
+                        let val = e.target.value;
+                        if (val.startsWith('0')) {
+                          val = val.substring(1);
+                        }
+                        setForm({ ...form, phone2: val });
+                      }} />
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label>Phone Number 3 (Optional)</label>
+                  <div className="input-wrapper">
+                    <Phone size={18} />
+                    <input type="text" value={form.phone3} placeholder="e.g. 302-1234567 (Optional)"
+                      onChange={(e) => {
+                        let val = e.target.value;
+                        if (val.startsWith('0')) {
+                          val = val.substring(1);
+                        }
+                        setForm({ ...form, phone3: val });
                       }} />
                   </div>
                 </div>
@@ -1160,7 +1200,7 @@ export default function Customers({ type }) {
                         </tr>
                         <tr>
                           <td style={{ fontWeight: 700, paddingRight: '12px' }}>Contact No:</td>
-                          <td>{selectedCustomer.phone || '—'}</td>
+                          <td>{[selectedCustomer.phone, selectedCustomer.phone2, selectedCustomer.phone3].filter(Boolean).join(' / ') || '—'}</td>
                         </tr>
                         <tr>
                           <td style={{ fontWeight: 700, paddingRight: '12px' }}>CNIC No:</td>
@@ -1389,7 +1429,7 @@ export default function Customers({ type }) {
                   <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '3px 14px', color: '#1e293b' }}>
                     <strong style={{ color: '#475569' }}>Customer Name:</strong><span style={{ fontWeight: 700 }}>{selectedCustomer.name}</span>
                     <strong style={{ color: '#475569' }}>Customer Address:</strong><span>{selectedCustomer.address || '—'}</span>
-                    <strong style={{ color: '#475569' }}>Contact No:</strong><span>{selectedCustomer.phone || '—'}</span>
+                    <strong style={{ color: '#475569' }}>Contact No:</strong><span>{[selectedCustomer.phone, selectedCustomer.phone2, selectedCustomer.phone3].filter(Boolean).join(' / ') || '—'}</span>
                     <strong style={{ color: '#475569' }}>CNIC No:</strong><span>{selectedCustomer.cnic || '—'}</span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '3px 14px', color: '#1e293b', alignContent: 'start' }}>
