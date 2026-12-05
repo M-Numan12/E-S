@@ -421,7 +421,7 @@ exports.receivePayment = async (req, res) => {
       `-----------------------------------------\n\n` +
       `THANK YOU FOR YOUR TRUST ❤️`;
 
-    const adminPhone = (process.env.ADMIN_PHONE || '923259773687').trim();
+    const adminPhone = (process.env.ADMIN_PHONE || '923008485288').trim();
     const adminMessage = `🚨 *ADMIN COPY: PAYMENT RECEIPT*\n\n${paymentMessage}`;
     (async () => {
       if (custPhone) await sendWhatsAppMessage(custPhone, paymentMessage);
@@ -475,7 +475,7 @@ exports.undoPayment = async (req, res) => {
       `THANK YOU FOR YOUR TRUST ❤️`;
 
     if (custPhone) await sendWhatsAppMessage(custPhone, message);
-    const adminPhone = process.env.ADMIN_PHONE || '923259773687';
+    const adminPhone = (process.env.ADMIN_PHONE || '923008485288').trim();
     const adminMsg = `🚨 *ADMIN COPY: PAYMENT REVERSED*\n\n${message}`;
     await sendWhatsAppMessage(adminPhone, adminMsg);
 
