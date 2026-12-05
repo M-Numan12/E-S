@@ -18,6 +18,7 @@ import { Column } from 'primereact/column';
 import { MultiSelect } from 'primereact/multiselect';
 import ActionMenu from '../../components/ActionMenu';
 import DateInput from '../../components/DateInput';
+import PosCustomerLedgerBar from '../../components/PosCustomerLedgerBar';
 import { AuthContext } from "../../context/AuthContext";
 import { formatDate, formatDateTime, formatInputDate } from "../../utils/dateUtils";
 import "../../Styles/ModulePages.scss";
@@ -428,7 +429,10 @@ export default function Retail3Billing({ type }) {
 
   const handleCustomerChange = (val) => {
     setCustomerName(val);
-    const existing = customers.find(c => (c.name || '').toLowerCase() === (val || '').toLowerCase());
+    const cleaned = (val || '').trim().toLowerCase();
+    const existing = cleaned
+      ? customers.find(c => (c.name || '').trim().toLowerCase() === cleaned)
+      : null;
     if (existing) {
       setCustomerPhone(existing.phone || '');
       setCustomerAddress(existing.address || '');
@@ -1132,6 +1136,10 @@ export default function Retail3Billing({ type }) {
       {view === 'POS' ? (
         <div className="pos-container no-print">
           <div className="pos-main">
+            <PosCustomerLedgerBar
+              customer={selectedCustomer}
+              onOpenFullLedger={(cust) => openLedger(cust)}
+            />
             <div className="category-tabs">
               {CATEGORIES.map(cat => (
                 <button key={cat} className={selectedCategory === cat ? 'active' : ''} onClick={() => setSelectedCategory(cat)}>{cat}</button>
