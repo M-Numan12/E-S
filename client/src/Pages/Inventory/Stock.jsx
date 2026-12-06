@@ -37,7 +37,7 @@ export default function Stock({ type }) {
   const [purchaseReturnForm, setPurchaseReturnForm] = useState({
     supplier_id: "", quantity: "", vehicle_number: "", vehicle_id: "",
     rate: "", received_amount: "0", delivery_charges: "0", fare_status: "Pending",
-    vehicle_type: "External"
+    vehicle_type: "External", purchase_date: new Date().toLocaleDateString('en-CA')
   });
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -70,6 +70,7 @@ export default function Stock({ type }) {
   const [returnItems, setReturnItems] = useState([]);
   const [returnVehicleId, setReturnVehicleId] = useState("");
   const [returnFare, setReturnFare] = useState("0");
+  const [saleReturnDate, setSaleReturnDate] = useState(() => new Date().toLocaleDateString('en-CA'));
 
   useEffect(() => {
     if (type) {
@@ -302,6 +303,7 @@ export default function Stock({ type }) {
           received_amount: purchaseReturnForm.received_amount,
           delivery_charges: purchaseReturnForm.delivery_charges,
           fare_status: purchaseReturnForm.fare_status,
+          purchase_date: purchaseReturnForm.purchase_date,
           module_type: activeTab
         })
       });
@@ -310,7 +312,7 @@ export default function Stock({ type }) {
         setPurchaseReturnForm({
           supplier_id: "", quantity: "", vehicle_number: "", vehicle_id: "",
           rate: "", received_amount: "0", delivery_charges: "0", fare_status: "Pending",
-          vehicle_type: "External"
+          vehicle_type: "External", purchase_date: new Date().toLocaleDateString('en-CA')
         });
         fetchData();
         alert("Stock successfully returned to supplier!");
@@ -373,6 +375,7 @@ export default function Stock({ type }) {
           })),
           vehicle_id: returnVehicleId,
           delivery_charges: returnFare,
+          return_date: saleReturnDate,
           refund_amount: "0",
           refund_method: "Cash"
         })
@@ -385,6 +388,7 @@ export default function Stock({ type }) {
         setReturnItems([]);
         setReturnVehicleId("");
         setReturnFare("0");
+        setSaleReturnDate(new Date().toLocaleDateString('en-CA'));
         fetchData();
         alert("Stock successfully returned and recorded!");
       } else {
@@ -953,7 +957,16 @@ export default function Stock({ type }) {
             </div>
             <form onSubmit={handlePurchaseReturn} className="custom-form">
               <div className="form-grid">
-                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                <div className="form-group">
+                  <label>Return Date *</label>
+                  <DateInput
+                    required
+                    value={purchaseReturnForm.purchase_date}
+                    onChange={(e) => setPurchaseReturnForm({ ...purchaseReturnForm, purchase_date: e.target.value })}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  />
+                </div>
+                <div className="form-group">
                   <label>Supplier / Vendor *</label>
                   <div className="input-wrapper">
                     <User size={18} />
@@ -1159,6 +1172,16 @@ export default function Stock({ type }) {
                       ))}
                     </tbody>
                   </table>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: '14px' }}>
+                  <label style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: '6px' }}>Return Date *</label>
+                  <DateInput
+                    required
+                    value={saleReturnDate}
+                    onChange={(e) => setSaleReturnDate(e.target.value)}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  />
                 </div>
 
                 <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '20px' }}>

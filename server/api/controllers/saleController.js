@@ -1,6 +1,7 @@
 const pool = require('../config/db');
 const { sendWhatsAppBill, sendWhatsAppMessage, sendWhatsAppDocument, sanitizeWhatsAppPhone, extractWhatsAppPhones, isWhatsAppGatewayConfigured } = require('../utils/whatsapp');
 const { generateCustomerLedgerPdfBuffer } = require('../utils/ledgerPdfGenerator');
+const { resolveEntryTimestamp, resolveEntryDateOnly } = require('../utils/entryDate');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -172,11 +173,12 @@ exports.createSale = async (req, res) => {
       ? Math.max(0, Math.round(((parseFloat(delivery_charges) || 0) - assignedFareSum) * 100) / 100)
       : 0;
 
+    const saleCreatedAtParam = resolveEntryTimestamp(req.body.sale_date || req.body.date || req.body.created_at);
     const saleResult = await client.query(
       `INSERT INTO sales 
-      (customer_id, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, delivery_adjustment, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, vehicle_id, vehicle_id2, vehicle_number, vehicle_number2, vehicle_ids, vehicle_fares, items, status, labour_group, vehicle_type, steel_labour) 
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25) RETURNING id, created_at`,
-      [finalCustomerId, customer_name, customer_phone || '', req.body.customer_address || '', total_amount, discount, delivery_charges, deliveryAdjustment, net_amount, paid_amount, balance_amount, payment_type, finalModule, req.user.id, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), 'Completed', labour_group || null, vehicle_type || null, parseFloat(steel_labour || 0)]
+      (customer_id, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, delivery_adjustment, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, vehicle_id, vehicle_id2, vehicle_number, vehicle_number2, vehicle_ids, vehicle_fares, items, status, labour_group, vehicle_type, steel_labour, created_at) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, COALESCE($26::timestamp, CURRENT_TIMESTAMP)) RETURNING id, created_at`,
+      [finalCustomerId, customer_name, customer_phone || '', req.body.customer_address || '', total_amount, discount, delivery_charges, deliveryAdjustment, net_amount, paid_amount, balance_amount, payment_type, finalModule, req.user.id, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), 'Completed', labour_group || null, vehicle_type || null, parseFloat(steel_labour || 0), saleCreatedAtParam]
     );
     const saleId = saleResult.rows[0].id;
     const saleCreatedAt = saleResult.rows[0].created_at;
@@ -397,14 +399,19 @@ exports.receivePayment = async (req, res) => {
       [parsedAmount, customer_id]
     );
 
+    const paymentCreatedAtParam = resolveEntryTimestamp(req.body.payment_date || req.body.date || req.body.created_at);
     const insertRes = await client.query(
       `INSERT INTO sales 
-      (customer_id, customer_name, total_amount, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id) 
-      VALUES ($1, $2, 0, 0, $3, $4, $5, $6, $7) RETURNING id`,
-      [customer_id, custName, amount, -amount, payment_reference ? `${payment_type || 'Cash'} (${payment_reference})` : (payment_type || 'Cash'), finalModule, req.user.id]
+      (customer_id, customer_name, total_amount, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, created_at) 
+      VALUES ($1, $2, 0, 0, $3, $4, $5, $6, $7, COALESCE($8::timestamp, CURRENT_TIMESTAMP)) RETURNING id, created_at`,
+      [customer_id, custName, amount, -amount, payment_reference ? `${payment_type || 'Cash'} (${payment_reference})` : (payment_type || 'Cash'), finalModule, req.user.id, paymentCreatedAtParam]
     );
 
     await client.query('COMMIT');
+
+    const savedPaymentDate = insertRes.rows[0]?.created_at ? new Date(insertRes.rows[0].created_at) : new Date();
+    const waPayDateStr = savedPaymentDate.toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' });
+    const waPayTimeStr = savedPaymentDate.toLocaleTimeString('en-US', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', hour12: true });
 
     await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone2 VARCHAR(100)`);
     await pool.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone3 VARCHAR(100)`);
@@ -418,7 +425,7 @@ exports.receivePayment = async (req, res) => {
       `💵 *Amount Received:* Rs. ${parseFloat(amount).toLocaleString()}\n` +
       `🆔 *Reference:* ${payment_reference || 'N/A'}\n` +
       `💳 *Payment Type:* ${payment_type || 'Cash'}\n` +
-      `🗓️ *Date:* ${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString()}\n` +
+      `🗓️ *Date:* ${waPayDateStr} ${waPayTimeStr}\n` +
       `-----------------------------------------\n\n` +
       `THANK YOU FOR YOUR TRUST ❤️`;
 
@@ -522,11 +529,12 @@ exports.postAdjustment = async (req, res) => {
     const custName = cust.rows[0]?.name || 'Unknown';
 
     // 1. Insert Adjustment into Sales Table
+    const adjCreatedAtParam = resolveEntryTimestamp(req.body.adjustment_date || req.body.date || req.body.created_at);
     const adjustRes = await client.query(
       `INSERT INTO sales 
-      (customer_id, customer_name, total_amount, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, vehicle_number) 
-      VALUES ($1, $2, 0, $3, $4, $5, $6, $7, $8, NULL) RETURNING *`,
-      [customer_id, custName, netAmount, paidAmount, balanceImpact, desc, finalModule, req.user.id]
+      (customer_id, customer_name, total_amount, net_amount, paid_amount, balance_amount, payment_type, sale_type, user_id, vehicle_number, created_at) 
+      VALUES ($1, $2, 0, $3, $4, $5, $6, $7, $8, NULL, COALESCE($9::timestamp, CURRENT_TIMESTAMP)) RETURNING *`,
+      [customer_id, custName, netAmount, paidAmount, balanceImpact, desc, finalModule, req.user.id, adjCreatedAtParam]
     );
 
     // 2. Update Customer Running Balance
@@ -670,16 +678,17 @@ exports.updateSale = async (req, res) => {
       newCustomerId = null;
     }
 
-    // Update sales table — including customer_id, per-vehicle fares, and delivery adjustment
+    // Update sales table — including customer_id, per-vehicle fares, delivery adjustment, and optional updated date
+    const updatedCreatedAtParam = resolveEntryTimestamp(req.body.sale_date || req.body.date || req.body.created_at);
     await client.query(
       `UPDATE sales SET 
         customer_id=$1, customer_name=$2, customer_phone=$3, customer_address=$4, total_amount=$5, 
         discount=$6, delivery_charges=$7, delivery_adjustment=$8, net_amount=$9, paid_amount=$10, 
         balance_amount=$11, payment_type=$12, vehicle_id=$13, vehicle_id2=$14,
         vehicle_number=$15, vehicle_number2=$16, vehicle_ids=$17, vehicle_fares=$18, items=$19,
-        vehicle_type=$20, steel_labour=$21
-      WHERE id=$22`,
-      [newCustomerId, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, newDeliveryAdjustment, net_amount, paid_amount, balance_amount, payment_type, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), vehicle_type || null, parseFloat(steel_labour || 0), req.params.id]
+        vehicle_type=$20, steel_labour=$21, created_at=COALESCE($22::timestamp, created_at)
+      WHERE id=$23`,
+      [newCustomerId, customer_name, customer_phone, customer_address, total_amount, discount, delivery_charges, newDeliveryAdjustment, net_amount, paid_amount, balance_amount, payment_type, vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, vehicleFaresJSON, JSON.stringify(items), vehicle_type || null, parseFloat(steel_labour || 0), updatedCreatedAtParam, req.params.id]
     );
 
     // Insert new items and update stock
@@ -916,18 +925,20 @@ exports.processReturn = async (req, res) => {
     const vNumber2 = vehicleNumbers[1] || null;
     const vehicleIdsJSON = vehicleIds.length > 0 ? JSON.stringify(vehicleIds) : null;
 
+    const returnCreatedAtParam = resolveEntryTimestamp(req.body.return_date || req.body.date || req.body.created_at);
+    const returnDateOnlyParam = resolveEntryDateOnly(req.body.return_date || req.body.date || req.body.created_at);
     const returnBillResult = await client.query(
       `INSERT INTO sales (
         sale_type, customer_id, customer_name, customer_phone, 
         net_amount, paid_amount, balance_amount, status, 
         payment_type, user_id, items, vehicle_id, vehicle_id2, vehicle_number, vehicle_number2, vehicle_ids, delivery_charges, created_at
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, CURRENT_TIMESTAMP) RETURNING id`,
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, COALESCE($18::timestamp, CURRENT_TIMESTAMP)) RETURNING id`,
       [
         sale.sale_type, sale.customer_id, sale.customer_name, sale.customer_phone,
         -totalReturnedValue, -refundAmount, -(totalReturnedValue - refundAmount),
         'Returned', refund_method || 'Cash', req.user.id,
         JSON.stringify(items.map(i => ({ ...i, quantity: i.return_qty || i.qty, name: i.product_name || i.name }))),
-        vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, delivery_charges || 0
+        vId, vId2, vNumber1, vNumber2, vehicleIdsJSON, delivery_charges || 0, returnCreatedAtParam
       ]
     );
     const newReturnId = returnBillResult.rows[0].id;
@@ -965,15 +976,17 @@ exports.processReturn = async (req, res) => {
 
     if (refundAmount > 0) {
       await client.query(
-        `INSERT INTO expenses (description, expense_type, amount, payment_type, user_id, module_type, created_at) 
-         VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP)`,
+        `INSERT INTO expenses (description, expense_type, amount, payment_type, user_id, module_type, expense_date, created_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7::date, CURRENT_DATE), COALESCE($8::timestamp, CURRENT_TIMESTAMP))`,
         [
           `Sale Return Refund (Return Bill #${newReturnId}, Orig #${sId})`,
           'Sale Return Refund',
           refundAmount,
           refund_method || 'Cash',
           req.user.id,
-          sale.sale_type
+          sale.sale_type,
+          returnDateOnlyParam,
+          returnCreatedAtParam
         ]
       );
     }

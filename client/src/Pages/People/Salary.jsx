@@ -716,6 +716,16 @@ export default function Salary({ type }) {
                    </div>
                 )}
 
+                <div className="form-group" style={{marginBottom:'15px'}}>
+                    <label>Payment Date *</label>
+                    <DateInput
+                        required
+                        value={payForm.payment_date}
+                        onChange={(e) => setPayForm({...payForm, payment_date: e.target.value})}
+                        style={{width:'100%', padding:'10px 12px', borderRadius:'8px', border:'1px solid #cbd5e1'}}
+                    />
+                </div>
+
                 {/* TRANSACTION CONDITIONAL FIELD BUNDLES */}
 
                 {/* CASE A: Disbursing Monthly Salary */}

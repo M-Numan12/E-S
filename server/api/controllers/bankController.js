@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { resolveEntryDateOnly, resolveEntryTimestamp } = require('../utils/entryDate');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
@@ -442,19 +443,23 @@ exports.getMethodBalance = async (req, res) => {
 // Register Closeout / Galla Transfer
 exports.closeout = async (req, res) => {
   try {
-    const { amount_sent_to_admin, amount_kept_as_opening, notes, payment_type, module_type } = req.body;
+    const { amount_sent_to_admin, amount_kept_as_opening, notes, payment_type, module_type, date, expense_date } = req.body;
     const userId = req.user.id;
     const moduleType = module_type || req.user.module_type || 'Retail 1';
+    const dOnly = resolveEntryDateOnly(date || expense_date);
+    const dTs = resolveEntryTimestamp(date || expense_date);
 
     const result = await pool.query(
-      `INSERT INTO expenses (description, expense_type, category, amount, payment_type, expense_date, notes, user_id, module_type) 
-       VALUES ($1, $2, $3, $4, $5, CURRENT_DATE, $6, $7, $8) RETURNING *`,
+      `INSERT INTO expenses (description, expense_type, category, amount, payment_type, expense_date, created_at, notes, user_id, module_type) 
+       VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), COALESCE($7::timestamp, CURRENT_TIMESTAMP), $8, $9, $10) RETURNING *`,
       [
         `Daily Galla Closeout: Handover to Admin`,
         'Galla Closeout',
         'Handover',
         amount_sent_to_admin,
         payment_type || 'Cash',
+        dOnly,
+        dTs,
         notes || `Galla cleared. Opening balance Rs. ${amount_kept_as_opening} kept for tomorrow.`,
         userId,
         moduleType
@@ -470,19 +475,23 @@ exports.closeout = async (req, res) => {
 // Send Admin Payment to Shop
 exports.adminPayment = async (req, res) => {
   try {
-    const { amount, notes, payment_type, module_type } = req.body;
+    const { amount, notes, payment_type, module_type, date, expense_date } = req.body;
     const userId = req.user.id;
     const moduleType = module_type || req.user.module_type || 'Retail 1';
+    const dOnly = resolveEntryDateOnly(date || expense_date);
+    const dTs = resolveEntryTimestamp(date || expense_date);
 
     const result = await pool.query(
-      `INSERT INTO expenses (description, expense_type, category, amount, payment_type, expense_date, notes, user_id, module_type) 
-       VALUES ($1, $2, $3, $4, $5, CURRENT_DATE, $6, $7, $8) RETURNING *`,
+      `INSERT INTO expenses (description, expense_type, category, amount, payment_type, expense_date, created_at, notes, user_id, module_type) 
+       VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), COALESCE($7::timestamp, CURRENT_TIMESTAMP), $8, $9, $10) RETURNING *`,
       [
         `Received Admin Payment`,
         'Admin Payment',
         'Income',
         amount,
         payment_type || 'Cash',
+        dOnly,
+        dTs,
         notes || `Received payment from Admin bank.`,
         userId,
         moduleType
@@ -500,24 +509,28 @@ exports.transfer = async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { source_account, destination_account, amount, notes, module_type } = req.body;
+    const { source_account, destination_account, amount, notes, module_type, date, expense_date } = req.body;
     const finalModule = module_type || req.user.module_type || 'Retail 1';
     const userId = req.user.id;
     const transferAmount = parseFloat(amount) || 0;
+    const dOnly = resolveEntryDateOnly(date || expense_date);
+    const dTs = resolveEntryTimestamp(date || expense_date);
 
     if (transferAmount <= 0) throw new Error('Transfer amount must be greater than zero');
     if (source_account === destination_account) throw new Error('Source and Destination accounts cannot be the same');
 
     // 1. Insert Transfer Out
     await client.query(
-      `INSERT INTO expenses (description, expense_type, category, amount, payment_type, expense_date, notes, user_id, module_type) 
-       VALUES ($1, $2, $3, $4, $5, CURRENT_DATE, $6, $7, $8)`,
+      `INSERT INTO expenses (description, expense_type, category, amount, payment_type, expense_date, created_at, notes, user_id, module_type) 
+       VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), COALESCE($7::timestamp, CURRENT_TIMESTAMP), $8, $9, $10)`,
       [
         `Transfer to ${destination_account}`,
         'Transfer Out',
         'Transfer',
         transferAmount,
         source_account,
+        dOnly,
+        dTs,
         notes || `Internal transfer.`,
         userId,
         finalModule
@@ -526,14 +539,16 @@ exports.transfer = async (req, res) => {
 
     // 2. Insert Transfer In
     await client.query(
-      `INSERT INTO expenses (description, expense_type, category, amount, payment_type, expense_date, notes, user_id, module_type) 
-       VALUES ($1, $2, $3, $4, $5, CURRENT_DATE, $6, $7, $8)`,
+      `INSERT INTO expenses (description, expense_type, category, amount, payment_type, expense_date, created_at, notes, user_id, module_type) 
+       VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), COALESCE($7::timestamp, CURRENT_TIMESTAMP), $8, $9, $10)`,
       [
         `Transfer from ${source_account}`,
         'Transfer In',
         'Transfer',
         transferAmount,
         destination_account,
+        dOnly,
+        dTs,
         notes || `Internal transfer.`,
         userId,
         finalModule

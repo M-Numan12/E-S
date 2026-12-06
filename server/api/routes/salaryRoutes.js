@@ -211,8 +211,8 @@ router.post('/pay', auth, async (req, res) => {
           await pool.query(
             `INSERT INTO salary_payments 
             (staff_id, employee_name, amount, payment_type, transaction_type, month, payment_date, notes, module_type, user_id)
-            VALUES ($1, $2, $3, 'Internal System Adjustment', 'Deduct from Advance', $4, NOW(), $5, $6, $7)`,
-            [staff_id, employee_name, totalDeduction, targetMonth, `Auto-deducted scheduled advance from ${targetMonth} Salary Payout`, finalModule, req.user.id]
+            VALUES ($1, $2, $3, 'Internal System Adjustment', 'Deduct from Advance', $4, COALESCE($5::timestamp, NOW()), $6, $7, $8)`,
+            [staff_id, employee_name, totalDeduction, targetMonth, payment_date || null, `Auto-deducted scheduled advance from ${targetMonth} Salary Payout`, finalModule, req.user.id]
           );
         }
       }

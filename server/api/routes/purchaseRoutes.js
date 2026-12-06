@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
 const auth = require('../middleware/auth');
+const { resolveEntryDateOnly, resolveEntryTimestamp } = require('../utils/entryDate');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
@@ -467,11 +468,14 @@ router.post('/return', auth, async (req, res) => {
       if (vRes.rows.length > 0) vId = vRes.rows[0].id;
     }
 
+    const returnDateOnly = resolveEntryDateOnly(req.body.return_date || req.body.purchase_date || req.body.date);
+    const returnTs = resolveEntryTimestamp(req.body.return_date || req.body.purchase_date || req.body.date);
+
     const returnRes = await client.query(
       `INSERT INTO purchases 
-      (supplier_id, product_id, vehicle_number, vehicle_id, quantity, rate, total_amount, paid_amount, balance_amount, delivery_charges, fare_payment_type, module_type, user_id) 
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *`,
-      [supplier_id, product_id, vehicle_number, vId || null, -qty, rt, -returnTotal, -refund, balanceImpact, fare, fare_status || 'Pending', finalModule, req.user.id]
+      (supplier_id, product_id, vehicle_number, vehicle_id, quantity, rate, total_amount, paid_amount, balance_amount, delivery_charges, fare_payment_type, module_type, user_id, purchase_date) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, COALESCE($14::timestamp, CURRENT_TIMESTAMP)) RETURNING *`,
+      [supplier_id, product_id, vehicle_number, vId || null, -qty, rt, -returnTotal, -refund, balanceImpact, fare, fare_status || 'Pending', finalModule, req.user.id, returnTs]
     );
 
     await client.query(
@@ -514,13 +518,15 @@ router.post('/return', auth, async (req, res) => {
       }
 
       await client.query(
-        `INSERT INTO expenses (description, expense_type, category, amount, expense_date, notes, user_id, module_type, payment_type, vehicle_id) 
-         VALUES ($1, $2, $3, $4, CURRENT_DATE, $5, $6, $7, $8, $9)`,
+        `INSERT INTO expenses (description, expense_type, category, amount, expense_date, created_at, notes, user_id, module_type, payment_type, vehicle_id) 
+         VALUES ($1, $2, $3, $4, COALESCE($5::date, CURRENT_DATE), COALESCE($6::timestamp, CURRENT_TIMESTAMP), $7, $8, $9, $10, $11)`,
         [
           `Return Transport Fare: ${vehicle_number || 'Vehicle'}`,
           returnExpenseType,
           'Transport',
           fare,
+          returnDateOnly,
+          returnTs,
           JSON.stringify({ vehicle_id: vId, vehicle_number }),
           req.user.id,
           finalModule,

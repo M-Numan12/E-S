@@ -8,6 +8,7 @@ import { Column } from 'primereact/column';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -230,7 +231,8 @@ export default function Accounts() {
     amount_kept_as_opening: "",
     admin_bank_id: "",
     notes: "",
-    payment_type: "Cash"
+    payment_type: "Cash",
+    date: new Date().toLocaleDateString('en-CA')
   });
   const [showAdminBankModal, setShowAdminBankModal] = useState(false);
   const [adminBankForm, setAdminBankForm] = useState({ bank_name: "", account_title: "", account_number: "", opening_balance: "" });
@@ -243,7 +245,8 @@ export default function Accounts() {
     amount: "",
     admin_bank_id: "",
     payment_type: "Cash",
-    notes: ""
+    notes: "",
+    date: new Date().toLocaleDateString('en-CA')
   });
 
   const getAdminBankBalance = (acc) => {
@@ -397,7 +400,8 @@ export default function Accounts() {
     source_account: "Cash",
     destination_account: "",
     amount: "",
-    notes: ""
+    notes: "",
+    date: new Date().toLocaleDateString('en-CA')
   });
 
   const handleOpenTransfer = () => {
@@ -405,7 +409,8 @@ export default function Accounts() {
       source_account: "Cash",
       destination_account: "",
       amount: "",
-      notes: ""
+      notes: "",
+      date: new Date().toLocaleDateString('en-CA')
     });
     setShowTransferModal(true);
   };
@@ -437,6 +442,7 @@ export default function Accounts() {
           destination_account: transferForm.destination_account,
           amount: amt,
           notes: transferForm.notes,
+          date: transferForm.date,
           module_type: user?.role === 'admin' ? activeTab : (user?.module_type || 'Wholesale')
         })
       });
@@ -534,6 +540,7 @@ export default function Accounts() {
       const submissionData = {
         amount: parseFloat(adminPaymentForm.amount) || 0,
         payment_type: adminPaymentForm.payment_type,
+        date: adminPaymentForm.date,
         module_type: user?.role === 'admin' ? activeTab : (user?.module_type || 'Wholesale'),
         notes: bankDetailsText ? `${bankDetailsText}. ${adminPaymentForm.notes}` : adminPaymentForm.notes
       };
@@ -548,7 +555,7 @@ export default function Accounts() {
 
       if (res.ok) {
         setShowAdminPaymentModal(false);
-        setAdminPaymentForm({ amount: "", admin_bank_id: "", payment_type: "Cash", notes: "" });
+        setAdminPaymentForm({ amount: "", admin_bank_id: "", payment_type: "Cash", notes: "", date: new Date().toLocaleDateString('en-CA') });
         loadAllData();
       }
     } catch (err) {
@@ -2004,6 +2011,16 @@ export default function Accounts() {
             </div>
             <form onSubmit={handleTransferSubmit} className="custom-form p-fluid">
               <div className="field mb-3">
+                <label className="block mb-2 font-bold" style={{ color: '#1e293b' }}>Transfer Date *</label>
+                <DateInput
+                  required
+                  value={transferForm.date}
+                  onChange={e => setTransferForm({ ...transferForm, date: e.target.value })}
+                  style={{ width: '100%', borderRadius: '8px', padding: '10px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+
+              <div className="field mb-3">
                 <label className="block mb-2 font-bold" style={{ color: '#1e293b' }}>Source Account (From) *</label>
                 <select
                   required
@@ -2107,6 +2124,16 @@ export default function Accounts() {
               <button className="modal-close" onClick={() => setShowCloseoutModal(false)}><X size={20} /></button>
             </div>
             <form onSubmit={handleCloseoutSubmit} className="custom-form p-fluid">
+              <div className="field mb-3">
+                <label className="block mb-2 font-bold" style={{ color: '#1e293b' }}>Closeout Date *</label>
+                <DateInput
+                  required
+                  value={closeoutForm.date || new Date().toLocaleDateString('en-CA')}
+                  onChange={e => setCloseoutForm(prev => ({ ...prev, date: e.target.value }))}
+                  style={{ width: '100%', borderRadius: '8px', padding: '10px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+
               <div className="field mb-3">
                 <label className="block mb-2 font-bold" style={{ color: '#1e293b' }}>Send From (My Account/Cash) *</label>
                 <div className="p-inputgroup">
@@ -2241,6 +2268,16 @@ export default function Accounts() {
               <button className="modal-close" onClick={() => setShowAdminPaymentModal(false)}><X size={20} /></button>
             </div>
             <form onSubmit={handleAdminPaymentSubmit} className="custom-form p-fluid">
+              <div className="field mb-3">
+                <label className="block mb-2 font-bold" style={{ color: '#1e293b' }}>Payment Date *</label>
+                <DateInput
+                  required
+                  value={adminPaymentForm.date}
+                  onChange={e => setAdminPaymentForm(prev => ({ ...prev, date: e.target.value }))}
+                  style={{ width: '100%', borderRadius: '8px', padding: '10px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+
               <div className="field mb-3">
                 <label className="block mb-2 font-bold" style={{ color: '#1e293b' }}>Admin Bank Account (Source) *</label>
                 <div className="p-inputgroup">

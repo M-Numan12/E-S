@@ -315,7 +315,7 @@ export default function OtherExpenses({ type }) {
                   <label>Payment Date</label>
                   <div className="input-wrapper">
                     <Calendar size={18} />
-                    <DateInput hideIcon min={minAllowedDate} max={maxAllowedDate} value={form.date}
+                    <DateInput hideIcon value={form.date}
                       onChange={(e) => setForm({...form, date: e.target.value})} />
                   </div>
                 </div>

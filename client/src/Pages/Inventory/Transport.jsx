@@ -50,7 +50,7 @@ export default function Transport({ type }) {
   const [steelLabourData, setSteelLabourData] = useState({ records: [], totalEarnings: 0, totalPaid: 0, balance: 0 });
   const [steelLabourLoading, setSteelLabourLoading] = useState(false);
   const [showSteelPaymentModal, setShowSteelPaymentModal] = useState(false);
-  const [steelPaymentForm, setSteelPaymentForm] = useState({ amount: '', notes: 'Steel Labour Payment Sent' });
+  const [steelPaymentForm, setSteelPaymentForm] = useState({ amount: '', notes: 'Steel Labour Payment Sent', date: new Date().toLocaleDateString('en-CA') });
   const [steelPaymentSource, setSteelPaymentSource] = useState('Cash');
   const [steelSelectedBank, setSteelSelectedBank] = useState('');
   const [steelLiveBalances, setSteelLiveBalances] = useState({});
@@ -90,7 +90,7 @@ export default function Transport({ type }) {
   const [loading, setLoading] = useState(false);
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentForm, setPaymentForm] = useState({ amount: "", notes: "Payment Sent" });
+  const [paymentForm, setPaymentForm] = useState({ amount: "", notes: "Payment Sent", date: new Date().toLocaleDateString('en-CA') });
   const [paymentSource, setPaymentSource] = useState("Cash");
   const [bankAccounts, setBankAccounts] = useState([]);
   const [selectedBank, setSelectedBank] = useState("");
@@ -147,7 +147,7 @@ export default function Transport({ type }) {
 
   const openPayment = (vehicle) => {
     setSelectedVehicle(vehicle);
-    setPaymentForm({ amount: "", notes: "Payment Sent" });
+    setPaymentForm({ amount: "", notes: "Payment Sent", date: new Date().toLocaleDateString('en-CA') });
     setSelectedBank("");
     setPaymentSource("Cash");
     fetchBanks();
@@ -181,6 +181,7 @@ export default function Transport({ type }) {
         paid_amount: paymentForm.amount,
         notes: paymentForm.notes,
         payment_type: finalPaymentType,
+        date: paymentForm.date,
         module_type: activeCounter
       });
       setShowPaymentModal(false);
@@ -293,10 +294,11 @@ export default function Transport({ type }) {
         paid_amount: amt,
         notes: steelPaymentForm.notes,
         payment_type: finalType,
+        date: steelPaymentForm.date,
         module_type: activeCounter
       });
       setShowSteelPaymentModal(false);
-      setSteelPaymentForm({ amount: '', notes: 'Steel Labour Payment Sent' });
+      setSteelPaymentForm({ amount: '', notes: 'Steel Labour Payment Sent', date: new Date().toLocaleDateString('en-CA') });
       fetchSteelLabourLedger();
     } catch (err) { console.error(err); }
     setLoading(false);
@@ -1188,6 +1190,16 @@ export default function Transport({ type }) {
               </div>
 
               <div className="form-group" style={{marginBottom: '15px'}}>
+                <label>Payment Date *</label>
+                <DateInput
+                  required
+                  value={paymentForm.date}
+                  onChange={(e) => setPaymentForm({ ...paymentForm, date: e.target.value })}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+
+              <div className="form-group" style={{marginBottom: '15px'}}>
                 <label>Amount Paid (Rs.) *</label>
                 <div className="input-wrapper">
                   <Hash size={18} />
@@ -1329,6 +1341,16 @@ export default function Transport({ type }) {
                   <div style={{ fontWeight: 700, color: '#15803d' }}>Rs. {parseFloat(steelLabourData.totalEarnings || 0).toLocaleString()}</div>
                   <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>Total Paid: Rs. {parseFloat(steelLabourData.totalPaid || 0).toLocaleString()}</div>
                 </div>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '15px' }}>
+                <label>Payment Date *</label>
+                <DateInput
+                  required
+                  value={steelPaymentForm.date}
+                  onChange={(e) => setSteelPaymentForm({ ...steelPaymentForm, date: e.target.value })}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
               </div>
 
               <div className="form-group" style={{ marginBottom: '15px' }}>

@@ -727,7 +727,7 @@ export default function Expenses({ type }) {
                   <label>Expense Date</label>
                   <div className="input-wrapper">
                     <Calendar size={18} />
-                    <DateInput hideIcon min={minAllowedDate} max={maxAllowedDate} value={form.expense_date} onChange={(e) => setForm({...form, expense_date: e.target.value})} />
+                    <DateInput hideIcon value={form.expense_date} onChange={(e) => setForm({...form, expense_date: e.target.value})} />
                   </div>
                 </div>
                 <div className="form-group">
@@ -846,6 +846,16 @@ export default function Expenses({ type }) {
               </div>
 
               <div className="form-group" style={{marginBottom: '15px'}}>
+                <label style={{display: 'block', marginBottom: '8px', fontWeight: 600}}>Payment Date *</label>
+                <DateInput
+                  required
+                  value={payForm.expense_date || (selectedExpForPay?.expense_date ? String(selectedExpForPay.expense_date).slice(0, 10) : new Date().toLocaleDateString('en-CA'))}
+                  onChange={(e) => setPayForm({...payForm, expense_date: e.target.value})}
+                  style={{width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1'}}
+                />
+              </div>
+
+              <div className="form-group" style={{marginBottom: '15px'}}>
                 <label style={{display: 'block', marginBottom: '8px', fontWeight: 600}}>Payment Source *</label>
                 <select 
                   value={payForm.source}
@@ -915,7 +925,11 @@ export default function Expenses({ type }) {
                          "Content-Type": "application/json",
                          "Authorization": `Bearer ${localStorage.getItem('token')}`
                        },
-                       body: JSON.stringify({ ...selectedExpForPay, payment_type: finalPaymentType }),
+                       body: JSON.stringify({
+                         ...selectedExpForPay,
+                         payment_type: finalPaymentType,
+                         expense_date: payForm.expense_date || selectedExpForPay.expense_date
+                       }),
                      });
 
                      if (res.ok) {

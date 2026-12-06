@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { resolveEntryDateOnly, resolveEntryTimestamp } = require('../utils/entryDate');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
@@ -163,8 +164,10 @@ exports.getVehicleLedger = async (req, res) => {
 // Record payment to vehicle
 exports.payVehicle = async (req, res) => {
   try {
-    const { vehicle_id, paid_amount, notes, payment_type, module_type } = req.body;
+    const { vehicle_id, paid_amount, notes, payment_type, module_type, date, expense_date } = req.body;
     const finalModule = isAdmin(req) ? (module_type || 'Wholesale') : (req.user.module_type || 'Retail 1');
+    const dOnly = resolveEntryDateOnly(date || expense_date);
+    const dTs = resolveEntryTimestamp(date || expense_date);
 
     // 1. Fetch vehicle info
     const vehicleRes = await pool.query('SELECT * FROM vehicles WHERE id = $1', [vehicle_id]);
@@ -176,8 +179,8 @@ exports.payVehicle = async (req, res) => {
     // 2. Insert into expenses table
     if (payment_type !== 'Deduction') {
       await pool.query(
-        `INSERT INTO expenses (description, amount, expense_type, category, payment_type, notes, user_id, module_type, vehicle_id, expense_date)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_DATE)`,
+        `INSERT INTO expenses (description, amount, expense_type, category, payment_type, notes, user_id, module_type, vehicle_id, expense_date, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE($10::date, CURRENT_DATE), COALESCE($11::timestamp, CURRENT_TIMESTAMP))`,
         [
           `Payment to Vehicle: ${vehicle.vehicle_number} - ${vehicle.driver_name}`,
           paid_amount,
@@ -187,7 +190,9 @@ exports.payVehicle = async (req, res) => {
           notes || 'Payment Sent',
           req.user.id,
           finalModule,
-          vehicle_id
+          vehicle_id,
+          dOnly,
+          dTs
         ]
       );
     }
@@ -285,16 +290,18 @@ exports.getSteelLabourLedger = async (req, res) => {
 // Record payment to Steel Labour
 exports.paySteelLabour = async (req, res) => {
   try {
-    const { paid_amount, notes, payment_type, module_type } = req.body;
+    const { paid_amount, notes, payment_type, module_type, date, expense_date } = req.body;
     const finalModule = isAdmin(req) ? (module_type || 'Retail 1') : (req.user.module_type || 'Retail 1');
     const amt = parseFloat(paid_amount);
     if (isNaN(amt) || amt <= 0) {
       return res.status(400).json({ error: 'Valid payment amount is required' });
     }
+    const dOnly = resolveEntryDateOnly(date || expense_date);
+    const dTs = resolveEntryTimestamp(date || expense_date);
 
     const insertExp = await pool.query(
-      `INSERT INTO expenses (description, amount, expense_type, category, payment_type, notes, user_id, module_type, expense_date)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CURRENT_DATE) RETURNING *`,
+      `INSERT INTO expenses (description, amount, expense_type, category, payment_type, notes, user_id, module_type, expense_date, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9::date, CURRENT_DATE), COALESCE($10::timestamp, CURRENT_TIMESTAMP)) RETURNING *`,
       [
         `Payment to Steel Labour`,
         amt,
@@ -303,7 +310,9 @@ exports.paySteelLabour = async (req, res) => {
         payment_type || 'Cash',
         notes || 'Steel Labour Payment Sent',
         req.user.id,
-        finalModule
+        finalModule,
+        dOnly,
+        dTs
       ]
     );
 

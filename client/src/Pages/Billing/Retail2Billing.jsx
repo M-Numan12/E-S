@@ -202,6 +202,8 @@ export default function Retail2Billing({ type }) {
   const [returnVehicleType, setReturnVehicleType] = useState("Rent");
   const [returnVehicleId, setReturnVehicleId] = useState("");
   const [returnDeliveryCharges, setReturnDeliveryCharges] = useState(0);
+  const [billDate, setBillDate] = useState(() => new Date().toLocaleDateString('en-CA'));
+  const [returnDate, setReturnDate] = useState(() => new Date().toLocaleDateString('en-CA'));
   const [bankDigits, setBankDigits] = useState("");
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -628,7 +630,8 @@ export default function Retail2Billing({ type }) {
           refund_method: refundMethod,
           vehicle_id: returnVehicleId,
           vehicle_type: returnVehicleType,
-          delivery_charges: returnDeliveryCharges
+          delivery_charges: returnDeliveryCharges,
+          return_date: returnDate
         })
       });
       const data = await res.json();
@@ -642,13 +645,14 @@ export default function Retail2Billing({ type }) {
           refund_method: refundMethod,
           vehicle_number: activeVeh ? activeVeh.vehicle_number : "",
           delivery_charges: returnDeliveryCharges,
-          date: formatDateTime(new Date())
+          date: returnDate ? formatDate(returnDate) : formatDateTime(new Date())
         });
         setShowReturnModal(false);
         setShowReturnSlip(true);
         setReturnBillNo("");
         setReturnVehicleId("");
         setReturnDeliveryCharges(0);
+        setReturnDate(new Date().toLocaleDateString('en-CA'));
         fetchData();
         alert("Stock successfully returned to inventory!");
       } else {
@@ -705,6 +709,7 @@ export default function Retail2Billing({ type }) {
         balance_amount: balance,
         payment_type: finalPaymentType,
         sale_type: activeTab,
+        sale_date: billDate,
         items: cart.map(item => ({
           ...item,
           price: parseFloat(item.price) || 0,
@@ -758,7 +763,7 @@ export default function Retail2Billing({ type }) {
 
         setReceiptData({
           saleId: result.saleId,
-          date: formatDate(new Date()),
+          date: billDate ? formatDate(billDate) : formatDate(new Date()),
           cashierName: getPostByName(user),
           customerName: saleData.customer_name,
           customerPhone: saleData.customer_phone || '',
@@ -787,6 +792,7 @@ export default function Retail2Billing({ type }) {
         setShowSuccess(true);
         setCart([]);
         setEditId(null);
+        setBillDate(new Date().toLocaleDateString('en-CA'));
         setOriginalItems({});
         setDiscount(0);
         setDelivery(0);
@@ -1479,6 +1485,14 @@ export default function Retail2Billing({ type }) {
                 <>
                   <div className="calc-grid">
                     <div className="calc-row">
+                      <span>Bill Date</span>
+                      <DateInput
+                        value={billDate}
+                        onChange={(e) => setBillDate(e.target.value)}
+                        style={{ width: '132px', padding: '4px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700, textAlign: 'center' }}
+                      />
+                    </div>
+                    <div className="calc-row">
                       <span>Subtotal</span>
                       <span>Rs. {subtotal.toLocaleString()}</span>
                     </div>
@@ -1817,6 +1831,7 @@ export default function Retail2Billing({ type }) {
                     setSupplierVehicleNumber('');
                   }
                   setEditId(s.id);
+                  setBillDate(formatInputDate(s.created_at) || new Date().toLocaleDateString('en-CA'));
                   setView('POS');
                 } : null}
                 onDelete={user?.role === 'admin' ? () => {
@@ -2554,6 +2569,14 @@ export default function Retail2Billing({ type }) {
                       </span>
                     </div>
                     <div className="grid">
+                      <div className="col-12 mb-2">
+                        <label className="block mb-1 text-xs font-bold">Return Date</label>
+                        <DateInput
+                          value={returnDate}
+                          onChange={e => setReturnDate(e.target.value)}
+                          style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                        />
+                      </div>
                       <div className="col-6">
                         <label className="block mb-1 text-xs font-bold">Refund Amount</label>
                         <InputText

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
 const auth = require('../middleware/auth');
+const { resolveEntryDateOnly, resolveEntryTimestamp } = require('../utils/entryDate');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
@@ -31,10 +32,12 @@ router.post('/', auth, async (req, res) => {
   try {
     const { title, expense_type, category, amount, expense_date, notes, module_type, payment_type, vehicle_id } = req.body;
     const finalModule = isAdmin(req) ? (module_type || 'Wholesale') : (req.user.module_type || 'Retail 1');
+    const expDateOnly = resolveEntryDateOnly(expense_date || req.body.date) || new Date().toLocaleDateString('en-CA');
+    const expTs = resolveEntryTimestamp(expense_date || req.body.date);
 
     const result = await pool.query(
-      'INSERT INTO expenses (description, expense_type, category, amount, expense_date, notes, user_id, module_type, payment_type, vehicle_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id, description as title, expense_type, category, amount, expense_date, notes, user_id, module_type, payment_type, vehicle_id, created_at',
-      [title, expense_type || 'Office', category, amount || 0, expense_date || new Date().toLocaleDateString('en-CA'), notes, req.user.id, finalModule, payment_type || 'Cash', vehicle_id || null]
+      'INSERT INTO expenses (description, expense_type, category, amount, expense_date, created_at, notes, user_id, module_type, payment_type, vehicle_id) VALUES ($1, $2, $3, $4, $5, COALESCE($6::timestamp, CURRENT_TIMESTAMP), $7, $8, $9, $10, $11) RETURNING id, description as title, expense_type, category, amount, expense_date, notes, user_id, module_type, payment_type, vehicle_id, created_at',
+      [title, expense_type || 'Office', category, amount || 0, expDateOnly, expTs, notes, req.user.id, finalModule, payment_type || 'Cash', vehicle_id || null]
     );
 
     if (vehicle_id) {
@@ -48,6 +51,8 @@ router.post('/', auth, async (req, res) => {
 router.put('/:id', auth, async (req, res) => {
   try {
     const { title, expense_type, category, amount, expense_date, notes, payment_type, vehicle_id } = req.body;
+    const expDateOnly = resolveEntryDateOnly(expense_date || req.body.date);
+    const expTs = resolveEntryTimestamp(expense_date || req.body.date);
 
     const orig = await pool.query('SELECT amount, vehicle_id FROM expenses WHERE id=$1', [req.params.id]);
     if (orig.rows.length > 0) {
@@ -59,8 +64,8 @@ router.put('/:id', auth, async (req, res) => {
     }
 
     const result = await pool.query(
-      'UPDATE expenses SET description=$1, expense_type=$2, category=$3, amount=$4, expense_date=$5, notes=$6, payment_type=$7, vehicle_id=$8 WHERE id=$9 AND (module_type=$10 OR $11) RETURNING id, description as title, expense_type, category, amount, expense_date, notes, user_id, module_type, payment_type, vehicle_id, created_at',
-      [title, expense_type, category, amount, expense_date, notes, payment_type, vehicle_id || null, req.params.id, req.user.module_type || 'Retail 1', isAdmin(req)]
+      'UPDATE expenses SET description=$1, expense_type=$2, category=$3, amount=$4, expense_date=COALESCE($5::date, expense_date), created_at=COALESCE($6::timestamp, created_at), notes=$7, payment_type=$8, vehicle_id=$9 WHERE id=$10 AND (module_type=$11 OR $12) RETURNING id, description as title, expense_type, category, amount, expense_date, notes, user_id, module_type, payment_type, vehicle_id, created_at',
+      [title, expense_type, category, amount, expDateOnly, expTs, notes, payment_type, vehicle_id || null, req.params.id, req.user.module_type || 'Retail 1', isAdmin(req)]
     );
 
     if (vehicle_id) {

@@ -9,6 +9,7 @@ import {
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import ActionMenu from '../../components/ActionMenu';
+import DateInput from '../../components/DateInput';
 import { AuthContext } from "../../context/AuthContext";
 import "../../Styles/ModulePages.scss";
 
@@ -68,6 +69,7 @@ export default function Staff({ type }) {
   const [undoLoading, setUndoLoading] = useState(false);
   
   const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentDate, setPaymentDate] = useState(() => new Date().toLocaleDateString('en-CA'));
   const [paymentDesc, setPaymentDesc] = useState("");
   const [paymentType, setPaymentType] = useState("Cash");
   const [transactionType, setTransactionType] = useState("advance");
@@ -192,6 +194,7 @@ export default function Staff({ type }) {
   const openPayment = (staff) => {
     setSelectedStaff(staff);
     setPaymentAmount("");
+    setPaymentDate(new Date().toLocaleDateString('en-CA'));
     setPaymentDesc("");
     setPaymentType("Cash");
     setSelectedBank("");
@@ -219,6 +222,7 @@ export default function Staff({ type }) {
         },
         body: JSON.stringify({ 
           amount: parseFloat(paymentAmount), 
+          date: paymentDate,
           description: paymentDesc,
           payment_method: finalPaymentType,
           type: transactionType
@@ -620,6 +624,16 @@ export default function Staff({ type }) {
                     Receive Return
                   </label>
                 </div>
+              </div>
+
+              <div className="form-group full-width" style={{marginBottom: '15px'}}>
+                <label>Transaction Date *</label>
+                <DateInput
+                  required
+                  value={paymentDate}
+                  onChange={(e) => setPaymentDate(e.target.value)}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
               </div>
 
               <div className="form-group full-width" style={{marginBottom: '15px'}}>

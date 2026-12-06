@@ -1501,13 +1501,12 @@ export default function Suppliers({ type }) {
                       style={{width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.85rem'}}
                     />
                   </div>
-                  <div className="form-group" style={{flex: '1', minWidth: '130px', margin: 0}}>
+                  <div className="form-group" style={{flex: '1', minWidth: '145px', margin: 0}}>
                     <label style={{fontSize: '0.75rem', fontWeight: 600, marginBottom: '4px', display: 'block', color: '#64748b'}}>Date</label>
-                    <input 
-                      type="date" 
+                    <DateInput
                       required
-                      value={adjForm.purchase_date} 
-                      onChange={e => setAdjForm({...adjForm, purchase_date: e.target.value})} 
+                      value={adjForm.purchase_date}
+                      onChange={e => setAdjForm({...adjForm, purchase_date: e.target.value})}
                       style={{width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.85rem'}}
                     />
                   </div>
@@ -1559,11 +1558,12 @@ export default function Suppliers({ type }) {
 
               <div className="form-group" style={{marginBottom: '15px'}}>
                 <label>Payment Date *</label>
-                <div className="input-wrapper">
-                  <Calendar size={18} />
-                  <input type="date" required value={paymentForm.purchase_date}
-                    onChange={(e) => setPaymentForm({ ...paymentForm, purchase_date: e.target.value })} />
-                </div>
+                <DateInput
+                  required
+                  value={paymentForm.purchase_date}
+                  onChange={(e) => setPaymentForm({ ...paymentForm, purchase_date: e.target.value })}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
               </div>
 
               <div className="form-group" style={{marginBottom: '15px'}}>

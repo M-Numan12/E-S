@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { resolveEntryTimestamp } = require('../utils/entryDate');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
@@ -79,10 +80,11 @@ exports.addCustomer = async (req, res) => {
     const cleanCnic = (cnic || '').trim() || null;
     const cleanPhone2 = (phone2 || '').trim() || null;
     const cleanPhone3 = (phone3 || '').trim() || null;
+    const custCreatedAtParam = resolveEntryTimestamp(req.body.date || req.body.created_at);
     
     const result = await pool.query(
-      'INSERT INTO customers (name,phone,phone2,phone3,email,cnic,address,balance,opening_balance,user_id,module_type) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *',
-      [name, phone, cleanPhone2, cleanPhone3, email, cleanCnic, address, finalBalance, finalBalance, req.user.id, finalModule]
+      'INSERT INTO customers (name,phone,phone2,phone3,email,cnic,address,balance,opening_balance,user_id,module_type,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP)) RETURNING *',
+      [name, phone, cleanPhone2, cleanPhone3, email, cleanCnic, address, finalBalance, finalBalance, req.user.id, finalModule, custCreatedAtParam]
     );
     res.json(result.rows[0]);
   } catch (err) { 

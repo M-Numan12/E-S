@@ -289,13 +289,14 @@ export default function Customers({ type }) {
     });
   }, [sortedLedgerData, ledgerSearch]);
   const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentDate, setPaymentDate] = useState(() => new Date().toLocaleDateString('en-CA'));
   const [paymentRef, setPaymentRef] = useState("");
   const [paymentType, setPaymentType] = useState("Cash");
   const [bankAccounts, setBankAccounts] = useState([]);
   const [selectedBank, setSelectedBank] = useState("");
   // Loading state for undo payment action (admin only)
   const [undoLoading, setUndoLoading] = useState(false);
-  const [adjForm, setAdjForm] = useState({ type: "Debit", amount: "", notes: "" });
+  const [adjForm, setAdjForm] = useState({ type: "Debit", amount: "", notes: "", adjustment_date: new Date().toLocaleDateString('en-CA') });
   const [balanceFilter, setBalanceFilter] = useState("all");
   const [activityFilter, setActivityFilter] = useState("all");
 
@@ -450,6 +451,7 @@ export default function Customers({ type }) {
   const openPayment = (customer) => {
     setSelectedCustomer(customer);
     setPaymentAmount("");
+    setPaymentDate(new Date().toLocaleDateString('en-CA'));
     setPaymentRef("");
     setPaymentType("Cash");
     setSelectedBank("");
@@ -503,11 +505,12 @@ export default function Customers({ type }) {
           amount: adjForm.amount,
           notes: adjForm.notes,
           type: adjForm.type,
+          adjustment_date: adjForm.adjustment_date,
           module_type: activeTab
         })
       });
       if (res.ok) {
-        setAdjForm({ type: "Debit", amount: "", notes: "" });
+        setAdjForm({ type: "Debit", amount: "", notes: "", adjustment_date: new Date().toLocaleDateString('en-CA') });
         const updatedRecords = await fetchRecords();
         const updatedCust = (updatedRecords || []).find(c => c.id === selectedCustomer.id);
         if (updatedCust) setSelectedCustomer(updatedCust);
@@ -542,6 +545,7 @@ export default function Customers({ type }) {
         body: JSON.stringify({
           customer_id: selectedCustomer.id,
           amount: parseFloat(paymentAmount),
+          payment_date: paymentDate,
           payment_reference: paymentRef,
           payment_type: finalPaymentType,
           module_type: activeTab
@@ -561,7 +565,7 @@ export default function Customers({ type }) {
           customer_address: selectedCustomer.address || "",
           amount: amt,
           payment_type: finalPaymentType,
-          payment_date: new Date().toISOString(),
+          payment_date: paymentDate || new Date().toISOString(),
           previousBalance: previousBal,
           newBalance: remBal,
           isAdvance: remBal < 0
@@ -1694,6 +1698,15 @@ export default function Customers({ type }) {
                           style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
                         />
                       </div>
+                      <div className="form-group" style={{ flex: '1', minWidth: '145px', margin: 0 }}>
+                        <label style={{ fontSize: '0.75rem', fontWeight: 600, marginBottom: '4px', display: 'block', color: '#64748b' }}>Date</label>
+                        <DateInput
+                          required
+                          value={adjForm.adjustment_date}
+                          onChange={e => setAdjForm({ ...adjForm, adjustment_date: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                        />
+                      </div>
                       <div className="form-group" style={{ flex: '1', minWidth: '150px', margin: 0 }}>
                         <label style={{ fontSize: '0.75rem', fontWeight: 600, marginBottom: '4px', display: 'block', color: '#64748b' }}>Adjustment Amount (Rs.)</label>
                         <input
@@ -1746,6 +1759,16 @@ export default function Customers({ type }) {
                     ⚡ Customer has advance balance of Rs. {Math.abs(liveBalance).toLocaleString()}
                   </div>
                 )}
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '15px' }}>
+                <label>Payment Date *</label>
+                <DateInput
+                  required
+                  value={paymentDate}
+                  onChange={(e) => setPaymentDate(e.target.value)}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
               </div>
 
               <div className="form-group" style={{ marginBottom: '15px' }}>
