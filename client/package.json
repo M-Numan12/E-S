@@ -24,6 +24,7 @@
   "scripts": {
     "start": "cross-env DISABLE_ESLINT_PLUGIN=true react-scripts start",
     "dev": "cross-env DISABLE_ESLINT_PLUGIN=true react-scripts start",
+    "prebuild": "node scripts/generateIcons.js",
     "build": "cross-env DISABLE_ESLINT_PLUGIN=true react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
