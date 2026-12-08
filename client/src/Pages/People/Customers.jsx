@@ -5,7 +5,7 @@ import React, { useState, useEffect, useContext, useMemo, useRef } from "react";
 import {
   Users as UsersIcon, Plus, Pencil, Trash2, X, Search, Phone, Mail,
   MapPin, ChevronLeft, CreditCard, Banknote, UserPlus, Info, FileText, Printer,
-  MessageCircle, ClipboardList, Maximize2, Minimize2
+  MessageCircle, ClipboardList, Maximize2, Minimize2, ArrowRightLeft
 } from "lucide-react";
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -14,6 +14,7 @@ import { Row } from 'primereact/row';
 import ActionMenu from '../../components/ActionMenu';
 import DateInput from '../../components/DateInput';
 import SendLedgerWhatsAppButton from '../../components/SendLedgerWhatsAppButton';
+import CustomerTransferModal from '../../components/CustomerTransferModal';
 import { formatDate, formatDateTime } from '../../utils/dateUtils';
 import { formatCnic } from '../../utils/cnicUtils';
 import { AuthContext } from "../../context/AuthContext";
@@ -305,6 +306,8 @@ export default function Customers({ type }) {
   // Receipt Generator 
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptData, setReceiptData] = useState(null);
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [transferFromCustomer, setTransferFromCustomer] = useState(null);
 
   const fetchRecords = async () => {
     if (!activeTab) return;
@@ -718,7 +721,15 @@ export default function Customers({ type }) {
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => { setTransferFromCustomer(null); setShowTransferModal(true); }}
+              style={{ background: '#eef2ff', color: '#4338ca', border: '1px solid #c7d2fe', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '7px', padding: '0 15px', height: '42px', fontWeight: 700, cursor: 'pointer' }}
+            >
+              <ArrowRightLeft size={17} /> Transfer Stock
+            </button>
             <button className="btn-secondary" onClick={() => window.print()} style={{ background: '#f8fafc', color: '#0f172a', border: '1px solid #cbd5e1', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px', padding: '0 16px', height: '42px', fontWeight: 600, cursor: 'pointer' }}>
               <Printer size={18} /> Print List
             </button>
@@ -890,7 +901,8 @@ export default function Customers({ type }) {
                 onDelete={() => handleDelete(rec.id)}
                 extraItems={[
                   { label: 'View Ledger', icon: 'pi pi-book', command: () => openLedger(rec) },
-                  { label: 'Receive Payment', icon: 'pi pi-money-bill', command: () => openPayment(rec) }
+                  { label: 'Receive Payment', icon: 'pi pi-money-bill', command: () => openPayment(rec) },
+                  { label: 'Transfer Stock to Another Customer', icon: 'pi pi-arrow-right-arrow-left', command: () => { setTransferFromCustomer(rec); setShowTransferModal(true); } }
                 ]}
               />
             )} style={{ textAlign: 'center', width: '80px' }} />
@@ -1172,6 +1184,25 @@ export default function Customers({ type }) {
                   <h3>Customer Ledger: {selectedCustomer.name}</h3>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => { setTransferFromCustomer(selectedCustomer); setShowTransferModal(true); }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #c7d2fe',
+                      background: '#eef2ff',
+                      color: '#4338ca',
+                      fontWeight: 700,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <ArrowRightLeft size={15} /> Transfer Stock
+                  </button>
                   <SendLedgerWhatsAppButton
                     customer={selectedCustomer}
                     rows={filteredLedgerData}
@@ -1626,10 +1657,11 @@ export default function Customers({ type }) {
                       <Column
                         body={row => {
                           if (row.isOpening) return null;
-                          const isReturn = parseFloat(row.net_amount) < 0;
-                          const isPay = parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0;
-                          const refLabel = isReturn ? `RET-${row.id}` : isPay ? `PYM-${row.id}` : `Sale#:${row.id}`;
-                          return <span style={{ fontWeight: 700, color: isPay ? '#059669' : '#1d4ed8', fontSize: '0.8rem' }}>{refLabel}</span>;
+                          const isTransfer = row.status === 'Transfer Out' || row.status === 'Transfer In';
+                          const isReturn = !isTransfer && parseFloat(row.net_amount) < 0;
+                          const isPay = !isTransfer && parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0;
+                          const refLabel = isTransfer ? `TRF-${row.id}` : isReturn ? `RET-${row.id}` : isPay ? `PYM-${row.id}` : `Sale#:${row.id}`;
+                          return <span style={{ fontWeight: 700, color: isTransfer ? '#6d28d9' : isPay ? '#059669' : '#1d4ed8', fontSize: '0.8rem' }}>{refLabel}</span>;
                         }}
                         style={{ width: '95px' }}
                       />
@@ -1934,6 +1966,22 @@ export default function Customers({ type }) {
           </div>
         </div>
       )}
+
+      <CustomerTransferModal
+        visible={showTransferModal}
+        onClose={() => setShowTransferModal(false)}
+        customers={records}
+        initialFromCustomer={transferFromCustomer}
+        activeModule={activeTab}
+        onSuccess={async () => {
+          const updated = await fetchRecords();
+          if (showLedgerModal && selectedCustomer) {
+            const refreshedCust = (updated || []).find(c => c.id === selectedCustomer.id) || selectedCustomer;
+            setSelectedCustomer(refreshedCust);
+            openLedger(refreshedCust, ledgerFilter);
+          }
+        }}
+      />
 
     </div>
   );

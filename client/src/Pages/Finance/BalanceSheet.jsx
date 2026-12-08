@@ -5,7 +5,7 @@ import React, { useState, useEffect, useContext, useMemo, useRef } from "react";
 import {
   FileSpreadsheet, Search, Phone, CreditCard, MapPin, Users as UsersIcon,
   Printer, X, FileText, Maximize2, Minimize2, Banknote, TrendingUp,
-  AlertTriangle, ClipboardList, ChevronRight, Check, Minus
+  AlertTriangle, ClipboardList, ChevronRight, Check, Minus, ArrowRightLeft
 } from "lucide-react";
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -14,6 +14,7 @@ import { Row } from 'primereact/row';
 import { AuthContext } from "../../context/AuthContext";
 import DateInput from "../../components/DateInput";
 import SendLedgerWhatsAppButton from "../../components/SendLedgerWhatsAppButton";
+import CustomerTransferModal from "../../components/CustomerTransferModal";
 import { formatDate, formatDateTime } from "../../utils/dateUtils";
 import { checkCustomerOverdue } from "../People/Customers";
 import "../../Styles/ModulePages.scss";
@@ -65,6 +66,8 @@ export default function BalanceSheet() {
   const [ledgerFrom, setLedgerFrom] = useState("");
   const [ledgerTo, setLedgerTo] = useState("");
   const [ledgerSearch, setLedgerSearch] = useState("");
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [transferFromCustomer, setTransferFromCustomer] = useState(null);
 
   const ledgerCacheRef = useRef({});
 
@@ -80,10 +83,13 @@ export default function BalanceSheet() {
         headers: { "Authorization": `Bearer ${token}` }
       });
       const data = await res.json();
-      setCustomers(Array.isArray(data) ? data : []);
+      const list = Array.isArray(data) ? data : [];
+      setCustomers(list);
+      return list;
     } catch (err) {
       console.error("Balance Sheet fetch error:", err);
       setCustomers([]);
+      return [];
     } finally {
       setLoadingList(false);
     }
@@ -397,6 +403,14 @@ export default function BalanceSheet() {
                 <X size={16} /> Clear ({selectedCustomers.length})
               </button>
             )}
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => { setTransferFromCustomer(null); setShowTransferModal(true); }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 15px', background: '#eef2ff', color: '#4338ca', borderColor: '#c7d2fe', fontWeight: 700 }}
+            >
+              <ArrowRightLeft size={17} /> Transfer Stock
+            </button>
             <button
               className="btn-secondary"
               onClick={() => window.print()}
@@ -976,6 +990,25 @@ export default function BalanceSheet() {
                   <h3>Customer Ledger: {selectedCustomer.name}</h3>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => { setTransferFromCustomer(selectedCustomer); setShowTransferModal(true); }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #c7d2fe',
+                      background: '#eef2ff',
+                      color: '#4338ca',
+                      fontWeight: 700,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <ArrowRightLeft size={15} /> Transfer Stock
+                  </button>
                   <SendLedgerWhatsAppButton
                     customer={selectedCustomer}
                     rows={filteredLedgerData}
@@ -1327,10 +1360,11 @@ export default function BalanceSheet() {
                       <Column
                         body={row => {
                           if (row.isOpening) return null;
-                          const isReturn = parseFloat(row.net_amount) < 0;
-                          const isPay = parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0;
-                          const refLabel = isReturn ? `RET-${row.id}` : isPay ? `PYM-${row.id}` : `Sale#:${row.id}`;
-                          return <span style={{ fontWeight: 700, color: isPay ? '#059669' : '#1d4ed8', fontSize: '0.8rem' }}>{refLabel}</span>;
+                          const isTransfer = row.status === 'Transfer Out' || row.status === 'Transfer In';
+                          const isReturn = !isTransfer && parseFloat(row.net_amount) < 0;
+                          const isPay = !isTransfer && parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0;
+                          const refLabel = isTransfer ? `TRF-${row.id}` : isReturn ? `RET-${row.id}` : isPay ? `PYM-${row.id}` : `Sale#:${row.id}`;
+                          return <span style={{ fontWeight: 700, color: isTransfer ? '#6d28d9' : isPay ? '#059669' : '#1d4ed8', fontSize: '0.8rem' }}>{refLabel}</span>;
                         }}
                         style={{ width: '95px' }}
                       />
@@ -1376,6 +1410,21 @@ export default function BalanceSheet() {
           </div>
         );
       })()}
+      <CustomerTransferModal
+        visible={showTransferModal}
+        onClose={() => setShowTransferModal(false)}
+        customers={filteredCustomers.length > 0 ? filteredCustomers : customers}
+        initialFromCustomer={transferFromCustomer}
+        activeModule={isAdmin ? activeCounter : (user?.module_type || 'Wholesale')}
+        onSuccess={async () => {
+          const updated = await fetchCustomers();
+          if (showLedgerModal && selectedCustomer) {
+            const refreshed = (updated || []).find(c => c.id === selectedCustomer.id) || selectedCustomer;
+            setSelectedCustomer(refreshed);
+            openLedger(refreshed, ledgerFilter);
+          }
+        }}
+      />
     </div>
   );
 }

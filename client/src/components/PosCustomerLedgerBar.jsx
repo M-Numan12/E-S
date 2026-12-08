@@ -507,11 +507,12 @@ export default function PosCustomerLedgerBar({ customer, onOpenFullLedger }) {
                     ) : (
                       visibleRows.map((row, idx) => {
                         const items = Array.isArray(row.items) ? row.items : [];
-                        const isReturn = parseFloat(row.net_amount) < 0;
-                        const isPay = parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0 && items.length === 0;
-                        const debitVal = !isReturn && parseFloat(row.net_amount) > 0 ? parseFloat(row.net_amount) : 0;
-                        const creditVal = isReturn ? Math.abs(parseFloat(row.net_amount)) : (parseFloat(row.paid_amount) > 0 ? parseFloat(row.paid_amount) : 0);
-                        const refTag = isReturn ? `RET-${row.id}` : isPay ? `PYM-${row.id}` : `Sale#:${row.id}`;
+                        const isTransfer = row.status === 'Transfer Out' || row.status === 'Transfer In';
+                        const isReturn = !isTransfer && parseFloat(row.net_amount) < 0;
+                        const isPay = !isTransfer && parseFloat(row.net_amount) === 0 && parseFloat(row.paid_amount) > 0 && items.length === 0;
+                        const debitVal = parseFloat(row.net_amount) > 0 ? parseFloat(row.net_amount) : 0;
+                        const creditVal = parseFloat(row.net_amount) < 0 ? Math.abs(parseFloat(row.net_amount)) : (parseFloat(row.paid_amount) > 0 ? parseFloat(row.paid_amount) : 0);
+                        const refTag = isTransfer ? `TRF-${row.id}` : isReturn ? `RET-${row.id}` : isPay ? `PYM-${row.id}` : `Sale#:${row.id}`;
                         const runBal = parseFloat(row.running_balance || 0);
 
                         return (
@@ -529,8 +530,8 @@ export default function PosCustomerLedgerBar({ customer, onOpenFullLedger }) {
                                   fontWeight: 800,
                                   padding: '1px 5px',
                                   borderRadius: '4px',
-                                  background: isPay ? '#dcfce7' : isReturn ? '#fef3c7' : '#eff6ff',
-                                  color: isPay ? '#15803d' : isReturn ? '#b45309' : '#1d4ed8'
+                                  background: isTransfer ? '#ede9fe' : isPay ? '#dcfce7' : isReturn ? '#fef3c7' : '#eff6ff',
+                                  color: isTransfer ? '#6d28d9' : isPay ? '#15803d' : isReturn ? '#b45309' : '#1d4ed8'
                                 }}>
                                   {refTag}
                                 </span>

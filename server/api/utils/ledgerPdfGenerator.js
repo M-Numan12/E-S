@@ -86,7 +86,8 @@ function prepareLedgerRows(rows = []) {
     const qtyStr = items.length > 0 ? items.map((it) => Math.abs(parseFloat(it.qty || 0))).join(', ') : '';
     const rateStr = items.length > 0 ? items.map((it) => Math.round(parseFloat(it.rate || 0)).toLocaleString('en-US')).join(', ') : '';
     const vehicles = [row.vehicle_number, row.vehicle_number2].filter(Boolean).join(', ');
-    const receiptNo = isPayOnly ? `PYM-${row.id}` : isReturn ? `RET-${row.id}` : isAdjustment ? `ADJ-${row.id}` : `Sale#:${row.id}`;
+    const isTransfer = row.status === 'Transfer Out' || row.status === 'Transfer In';
+    const receiptNo = isTransfer ? `TRF-${row.id}` : isPayOnly ? `PYM-${row.id}` : isReturn ? `RET-${row.id}` : isAdjustment ? `ADJ-${row.id}` : `Sale#:${row.id}`;
     const rBal = parseFloat(row.running_balance || 0);
 
     return {

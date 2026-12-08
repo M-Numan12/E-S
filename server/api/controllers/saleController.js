@@ -1188,3 +1188,249 @@ exports.sendCustomerLedger = async (req, res) => {
     res.status(500).json({ error: `Ledger WhatsApp par send nahi ho saka: ${err.message}` });
   }
 };
+
+// Customer-to-Customer Product Transfer (Party-to-Party Stock Transfer)
+// Credits From-Customer at `from_rate` and Debits To-Customer at `to_rate` without altering warehouse stock.
+exports.transferBetweenCustomers = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const {
+      from_customer_id,
+      to_customer_id,
+      items,
+      transfer_date,
+      date,
+      vehicle_number,
+      notes,
+      module_type,
+      send_whatsapp
+    } = req.body;
+
+    const fromId = parseInt(from_customer_id, 10);
+    const toId = parseInt(to_customer_id, 10);
+    if (isNaN(fromId) || isNaN(toId)) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Dono customers (From aur To) select karna zaroori hai.' });
+    }
+    if (fromId === toId) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'From Customer aur To Customer ek hi nahi ho sakte.' });
+    }
+    if (!Array.isArray(items) || items.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Kam az kam ek product add karein.' });
+    }
+
+    await client.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone2 VARCHAR(100)`);
+    await client.query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone3 VARCHAR(100)`);
+
+    const custRes = await client.query(
+      'SELECT id, name, phone, phone2, phone3, address, balance, module_type FROM customers WHERE id IN ($1, $2)',
+      [fromId, toId]
+    );
+    const fromCust = custRes.rows.find((c) => Number(c.id) === fromId);
+    const toCust = custRes.rows.find((c) => Number(c.id) === toId);
+
+    if (!fromCust || !toCust) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer record nahi mila.' });
+    }
+
+    if (!isAdmin(req)) {
+      const userMod = req.user.module_type || 'Retail 1';
+      if ((fromCust.module_type || 'Wholesale') !== userMod || (toCust.module_type || 'Wholesale') !== userMod) {
+        await client.query('ROLLBACK');
+        return res.status(403).json({ error: 'Unauthorized customer counter access.' });
+      }
+    }
+
+    const parsedItems = [];
+    let fromTotal = 0;
+    let toTotal = 0;
+
+    for (const raw of items) {
+      const qty = parseFloat(raw.qty);
+      const fromRate = parseFloat(raw.from_rate);
+      const toRate = parseFloat(raw.to_rate);
+      const prodName = String(raw.product_name || raw.name || '').trim();
+      const prodId = raw.product_id ? parseInt(raw.product_id, 10) : null;
+
+      if (!prodName || isNaN(qty) || qty <= 0) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ error: 'Har item ka product name aur valid quantity (> 0) zaroori hai.' });
+      }
+      if (isNaN(fromRate) || fromRate < 0 || isNaN(toRate) || toRate < 0) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ error: 'Dono rates (From Rate aur To Rate) valid number hone chahiye.' });
+      }
+
+      const fromSub = Math.round(qty * fromRate * 100) / 100;
+      const toSub = Math.round(qty * toRate * 100) / 100;
+      fromTotal += fromSub;
+      toTotal += toSub;
+
+      parsedItems.push({
+        product_id: !isNaN(prodId) && prodId > 0 ? prodId : null,
+        product_name: prodName,
+        qty,
+        from_rate: fromRate,
+        to_rate: toRate,
+        from_subtotal: fromSub,
+        to_subtotal: toSub
+      });
+    }
+
+    fromTotal = Math.round(fromTotal * 100) / 100;
+    toTotal = Math.round(toTotal * 100) / 100;
+
+    const cleanNote = String(notes || '').trim();
+    const noteSuffix = cleanNote ? ` — ${cleanNote}` : '';
+    const cleanVehicle = String(vehicle_number || '').trim() || null;
+    const transferTs = resolveEntryTimestamp(transfer_date || date);
+
+    const fromModule = fromCust.module_type || (isAdmin(req) ? (module_type || 'Wholesale') : (req.user.module_type || 'Retail 1'));
+    const toModule = toCust.module_type || (isAdmin(req) ? (module_type || 'Wholesale') : (req.user.module_type || 'Retail 1'));
+
+    const fromItemsJson = parsedItems.map((it) => ({
+      product_id: it.product_id,
+      name: `${it.product_name} [Transfer to: ${toCust.name}${noteSuffix}]`,
+      qty: it.qty,
+      rate: it.from_rate,
+      price: it.from_rate,
+      subtotal: -it.from_subtotal
+    }));
+
+    const toItemsJson = parsedItems.map((it) => ({
+      product_id: it.product_id,
+      name: `${it.product_name} [Transfer from: ${fromCust.name}${noteSuffix}]`,
+      qty: it.qty,
+      rate: it.to_rate,
+      price: it.to_rate,
+      subtotal: it.to_subtotal
+    }));
+
+    // 1. Insert Credit (Transfer Out) entry in From-Customer's Ledger
+    const fromSaleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, sale_type, user_id, vehicle_number, items, status, created_at
+      ) VALUES ($1, $2, $3, $4, $5, 0, 0, $6, 0, $7, $8, $9, $10, $11, $12, 'Transfer Out', COALESCE($13::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id, created_at`,
+      [
+        fromCust.id, fromCust.name, fromCust.phone || '', fromCust.address || '',
+        -fromTotal, -fromTotal, -fromTotal,
+        `Transfer to ${toCust.name}`, fromModule, req.user.id, cleanVehicle,
+        JSON.stringify(fromItemsJson), transferTs
+      ]
+    );
+    const fromSaleId = fromSaleRes.rows[0].id;
+    const savedCreatedAt = fromSaleRes.rows[0].created_at;
+
+    for (const it of parsedItems) {
+      await client.query(
+        `INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          fromSaleId,
+          it.product_id,
+          `${it.product_name} [Transfer to: ${toCust.name}${noteSuffix}]`,
+          it.qty,
+          it.from_rate,
+          -it.from_subtotal
+        ]
+      );
+    }
+
+    // 2. Insert Debit (Transfer In) entry in To-Customer's Ledger
+    const toSaleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, sale_type, user_id, vehicle_number, items, status, created_at
+      ) VALUES ($1, $2, $3, $4, $5, 0, 0, $6, 0, $7, $8, $9, $10, $11, $12, 'Transfer In', COALESCE($13::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id, created_at`,
+      [
+        toCust.id, toCust.name, toCust.phone || '', toCust.address || '',
+        toTotal, toTotal, toTotal,
+        `Transfer from ${fromCust.name}`, toModule, req.user.id, cleanVehicle,
+        JSON.stringify(toItemsJson), transferTs
+      ]
+    );
+    const toSaleId = toSaleRes.rows[0].id;
+
+    for (const it of parsedItems) {
+      await client.query(
+        `INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          toSaleId,
+          it.product_id,
+          `${it.product_name} [Transfer from: ${fromCust.name}${noteSuffix}]`,
+          it.qty,
+          it.to_rate,
+          it.to_subtotal
+        ]
+      );
+    }
+
+    // 3. Update Both Customer Balances (Warehouse stock intentionally untouched)
+    const updatedFrom = await client.query(
+      'UPDATE customers SET balance = balance - $1 WHERE id = $2 RETURNING balance',
+      [fromTotal, fromCust.id]
+    );
+    const updatedTo = await client.query(
+      'UPDATE customers SET balance = balance + $1 WHERE id = $2 RETURNING balance',
+      [toTotal, toCust.id]
+    );
+
+    const newFromBalance = parseFloat(updatedFrom.rows[0]?.balance || 0);
+    const newToBalance = parseFloat(updatedTo.rows[0]?.balance || 0);
+
+    await client.query('COMMIT');
+
+    // Optional WhatsApp alerts (async, non-blocking)
+    if (send_whatsapp !== false) {
+      const dtObj = savedCreatedAt ? new Date(savedCreatedAt) : new Date();
+      const dateStr = dtObj.toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' });
+
+      const fromPhones = [...new Set([fromCust.phone, fromCust.phone2, fromCust.phone3].map(p => (p || '').trim()).filter(Boolean))].join(', ');
+      const toPhones = [...new Set([toCust.phone, toCust.phone2, toCust.phone3].map(p => (p || '').trim()).filter(Boolean))].join(', ');
+      const adminPhone = (process.env.ADMIN_PHONE || '923008485288').trim();
+
+      const fromItemsText = parsedItems.map((it, i) => `${i + 1}. *${it.product_name}* — Qty: ${it.qty} @ Rs. ${it.from_rate.toLocaleString()} = Rs. ${it.from_subtotal.toLocaleString()}`).join('\n');
+      const toItemsText = parsedItems.map((it, i) => `${i + 1}. *${it.product_name}* — Qty: ${it.qty} @ Rs. ${it.to_rate.toLocaleString()} = Rs. ${it.to_subtotal.toLocaleString()}`).join('\n');
+
+      const fromMsg = `🌟 *HAJI CEMENT TRADERS* 🌟\n-----------------------------------------\n🔄 *STOCK TRANSFER (CREDIT)*\n\n*Ref:* TRF-${fromSaleId}\n*Date:* ${dateStr}\n*Customer:* ${fromCust.name}\n*Transferred To:* ${toCust.name}\n${cleanVehicle ? `*Vehicle:* ${cleanVehicle}\n` : ''}${cleanNote ? `*Note:* ${cleanNote}\n` : ''}\n*Items Returned / Transferred:*\n${fromItemsText}\n-----------------------------------------\n✅ *Credited Amount:* Rs. ${fromTotal.toLocaleString()}\n💰 *Updated Balance:* Rs. ${Math.abs(newFromBalance).toLocaleString()} ${newFromBalance > 0 ? '(Receivable)' : newFromBalance < 0 ? '(Advance)' : '(Clear)'}\n\nTHANK YOU FOR YOUR TRUST ❤️`;
+
+      const toMsg = `🌟 *HAJI CEMENT TRADERS* 🌟\n-----------------------------------------\n🔄 *STOCK TRANSFER RECEIVED (DEBIT)*\n\n*Ref:* TRF-${toSaleId}\n*Date:* ${dateStr}\n*Customer:* ${toCust.name}\n*Received From:* ${fromCust.name}\n${cleanVehicle ? `*Vehicle:* ${cleanVehicle}\n` : ''}${cleanNote ? `*Note:* ${cleanNote}\n` : ''}\n*Items Received:*\n${toItemsText}\n-----------------------------------------\n🔥 *Billed Amount:* Rs. ${toTotal.toLocaleString()}\n💰 *Updated Balance:* Rs. ${Math.abs(newToBalance).toLocaleString()} ${newToBalance > 0 ? '(Receivable)' : newToBalance < 0 ? '(Advance)' : '(Clear)'}\n\nTHANK YOU FOR YOUR TRUST ❤️`;
+
+      const adminMsg = `🚨 *ADMIN COPY: CUSTOMER STOCK TRANSFER*\n\n🌟 *HAJI CEMENT TRADERS* 🌟\n*Date:* ${dateStr}\n*From:* ${fromCust.name} (Credit: Rs. ${fromTotal.toLocaleString()} | Ref: TRF-${fromSaleId})\n*To:* ${toCust.name} (Debit: Rs. ${toTotal.toLocaleString()} | Ref: TRF-${toSaleId})\n*Rate Difference:* Rs. ${(toTotal - fromTotal).toLocaleString()}\n${cleanVehicle ? `*Vehicle:* ${cleanVehicle}\n` : ''}${cleanNote ? `*Note:* ${cleanNote}\n` : ''}\n*Items:*\n${parsedItems.map((it, i) => `${i + 1}. ${it.product_name} (Qty: ${it.qty}) — From @ Rs.${it.from_rate} | To @ Rs.${it.to_rate}`).join('\n')}`;
+
+      (async () => {
+        if (fromPhones) await sendWhatsAppMessage(fromPhones, fromMsg);
+        if (toPhones) await sendWhatsAppMessage(toPhones, toMsg);
+        if (adminPhone) await sendWhatsAppMessage(adminPhone, adminMsg);
+      })().catch((waErr) => console.error('Customer transfer WhatsApp failed:', waErr.message));
+    }
+
+    res.json({
+      success: true,
+      fromSaleId,
+      toSaleId,
+      fromTotal,
+      toTotal,
+      difference: Math.round((toTotal - fromTotal) * 100) / 100,
+      newFromBalance,
+      newToBalance
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error('Customer-to-Customer Transfer Error:', err);
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};

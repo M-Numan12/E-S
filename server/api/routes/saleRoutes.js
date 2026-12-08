@@ -45,4 +45,7 @@ router.post('/send-document', auth, saleController.sendCustomDocument);
 // Send Full Customer Ledger (PDF + Period Summary) to WhatsApp immediately
 router.post('/send-ledger', auth, saleController.sendCustomerLedger);
 
+// Customer-to-Customer Product Transfer (separate From/To rates, zero warehouse stock change)
+router.post('/customer-transfer', auth, saleController.transferBetweenCustomers);
+
 module.exports = router;
