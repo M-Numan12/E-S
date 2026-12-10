@@ -28,6 +28,7 @@ import Investment from "./Pages/Finance/Investment.jsx";
 import Staff from "./Pages/People/Staff.jsx";
 import Accounts from "./Pages/Finance/Accounts.jsx";
 import BalanceSheet from "./Pages/Finance/BalanceSheet.jsx";
+import DailyOrders from "./Pages/Billing/DailyOrders.jsx";
 import Labours from "./Pages/People/Labours.jsx";
 
 
@@ -134,6 +135,7 @@ function App() {
           <Route path="/products" element={<PrivateRoute><MainLayout><Products /></MainLayout></PrivateRoute>} />
           <Route path="/stock" element={<PrivateRoute><MainLayout><Stock /></MainLayout></PrivateRoute>} />
           <Route path="/billing" element={<PrivateRoute><MainLayout><Billing /></MainLayout></PrivateRoute>} />
+          <Route path="/daily-order" element={<PrivateRoute><MainLayout><DailyOrders /></MainLayout></PrivateRoute>} />
           <Route path="/customers" element={<PrivateRoute><MainLayout><Customers /></MainLayout></PrivateRoute>} />
           <Route path="/balance-sheet" element={<PrivateRoute><MainLayout><BalanceSheet /></MainLayout></PrivateRoute>} />
           <Route path="/suppliers" element={<PrivateRoute><MainLayout><Suppliers /></MainLayout></PrivateRoute>} />

@@ -358,6 +358,27 @@ CREATE TABLE IF NOT EXISTS labour_work_history (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 24. Daily Orders (Customer Daily Order & Delivery Tracking)
+CREATE TABLE IF NOT EXISTS daily_orders (
+  id SERIAL PRIMARY KEY,
+  customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL,
+  customer_name VARCHAR(255) NOT NULL,
+  customer_phone VARCHAR(100),
+  customer_address TEXT,
+  order_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  product_details TEXT,
+  quantity NUMERIC(15, 2) DEFAULT 0,
+  vehicle_number VARCHAR(120),
+  notes TEXT,
+  status VARCHAR(50) NOT NULL DEFAULT 'Pending',
+  delivered_at TIMESTAMP,
+  module_type VARCHAR(100) DEFAULT 'Wholesale',
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_daily_orders_date_mod ON daily_orders (order_date DESC, module_type);
+
 -- ============================================================================
 -- Initial Admin & Counter Accounts (Passwords auto-upgrade to bcrypt on 1st login)
 -- ============================================================================

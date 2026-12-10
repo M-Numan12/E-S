@@ -1802,7 +1802,7 @@ export default function Retail1Billing({ type }) {
                     setSupplierVehicleNumber('');
                   }
                   setEditId(s.id);
-                  setBillDate(formatInputDate(s.created_at) || new Date().toLocaleDateString('en-CA'));
+                  setBillDate(s.created_at ? new Date(s.created_at).toLocaleDateString('en-CA') : new Date().toLocaleDateString('en-CA'));
                   setView('POS');
                 } : null}
                 onDelete={user?.role === 'admin' ? () => {

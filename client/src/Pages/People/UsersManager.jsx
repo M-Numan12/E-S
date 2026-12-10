@@ -11,6 +11,7 @@ const availableModules = [
   { id: 'products', label: 'Products' },
   { id: 'stock', label: 'Stock' },
   { id: 'billing', label: 'Billing' },
+  { id: 'daily-order', label: 'Daily Order' },
   { id: 'customers', label: 'Customers' },
   { id: 'suppliers', label: 'Suppliers' },
   { id: 'transport', label: 'Transport' },

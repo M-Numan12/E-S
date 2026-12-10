@@ -7,7 +7,7 @@ import {
   Building2, Store, Package, Boxes, Receipt, Users as UsersIcon,
   Truck, Wallet, Banknote, UserSquare2, MoreHorizontal,
   ArrowUpRight, ShieldAlert, Landmark, Plus,
-  TrendingUp, CheckCircle2, FileText, FileSpreadsheet
+  TrendingUp, CheckCircle2, FileText, FileSpreadsheet, ClipboardList
 } from "lucide-react";
 import { AuthContext } from '../../context/AuthContext';
 import { formatDate } from '../../utils/dateUtils';
@@ -159,6 +159,7 @@ export default function Dashboard() {
     { id: "products", name: "Product Catalog", path: "/products", icon: <Package size={17} />, desc: "Pricing & SKUs", tone: "orange" },
     { id: "stock", name: "Stock Inventory", path: "/stock", icon: <Boxes size={17} />, desc: "Warehouse levels", tone: "teal" },
     { id: "billing", name: "Billing POS", path: "/billing", icon: <Receipt size={17} />, desc: "Invoices & returns", tone: "emerald" },
+    { id: "daily-order", permissionKeys: ["daily-order", "billing", "customers"], name: "Daily Order", path: "/daily-order", icon: <ClipboardList size={17} />, desc: "Pending & delivered orders", tone: "amber" },
     { id: "customers", name: "Customers CRM", path: "/customers", icon: <UsersIcon size={17} />, desc: "Accounts & credit", tone: "blue" },
     { id: "balance-sheet", permissionKey: "customers", name: "Balance Sheet", path: "/balance-sheet", icon: <FileSpreadsheet size={17} />, desc: "All balances & ledgers", tone: "emerald" },
     { id: "suppliers", name: "Suppliers / Factory", path: "/suppliers", icon: <UserSquare2 size={17} />, desc: "Factory payables", tone: "violet" },
@@ -186,7 +187,11 @@ export default function Dashboard() {
     return "Good evening";
   })();
 
-  const visibleModules = allModules.filter(m => hasPermission(m.permissionKey || m.id));
+  const visibleModules = allModules.filter((m) =>
+    Array.isArray(m.permissionKeys)
+      ? m.permissionKeys.some((k) => hasPermission(k))
+      : hasPermission(m.permissionKey || m.id)
+  );
 
   const getPaymentBadge = (sale) => {
     const bal = parseFloat(sale.balance_amount || 0);

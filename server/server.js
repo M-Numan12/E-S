@@ -81,6 +81,7 @@ app.use('/api/expenses', require('./api/routes/expenseRoutes'));
 app.use('/api/other-expenses', require('./api/routes/otherExpensesRoutes'));
 app.use('/api/salary', require('./api/routes/salaryRoutes'));
 app.use('/api/sales', require('./api/routes/saleRoutes'));
+app.use('/api/daily-orders', require('./api/routes/dailyOrderRoutes'));
 app.use('/api/rent', require('./api/routes/rentRoutes'));
 app.use('/api/investments', require('./api/routes/investmentRoutes'));
 app.use('/api/staff', require('./api/routes/staffRoutes'));

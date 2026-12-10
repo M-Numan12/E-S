@@ -22,7 +22,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ChevronRight,
-  FileSpreadsheet
+  FileSpreadsheet,
+  ClipboardList
 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import BrandLogo from './BrandLogo';
@@ -55,7 +56,8 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
       items: [
         { id: 'products', name: 'Product Catalog', path: '/products', icon: <Package size={16} />, tone: 'orange' },
         { id: 'stock', name: 'Stock Inventory', path: '/stock', icon: <Boxes size={16} />, tone: 'teal' },
-        { id: 'billing', name: 'Billing POS', path: '/billing', icon: <ShoppingCart size={16} />, tone: 'emerald' }
+        { id: 'billing', name: 'Billing POS', path: '/billing', icon: <ShoppingCart size={16} />, tone: 'emerald' },
+        { id: 'daily-order', permissionKeys: ['daily-order', 'billing', 'customers'], name: 'Daily Order', path: '/daily-order', icon: <ClipboardList size={16} />, tone: 'amber' }
       ]
     },
     {
@@ -96,6 +98,9 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
       return item.id !== 'wholesale' && item.id !== 'retail1';
     }
     if (item.id === 'dashboard') return true;
+    if (Array.isArray(item.permissionKeys)) {
+      return item.permissionKeys.some((k) => user?.permissions?.includes(k));
+    }
     return user?.permissions?.includes(item.permissionKey || item.id);
   };
 
@@ -112,7 +117,11 @@ const Sidebar = ({ isOpen, onClose, onOpenMobile, collapsed, onToggleCollapse })
     const list = [];
     navSections.forEach(sec => {
       sec.items.forEach(item => {
-        const permitted = user?.role === 'admin' || item.id === 'dashboard' || user?.permissions?.includes(item.permissionKey || item.id);
+        const permitted = user?.role === 'admin' || item.id === 'dashboard' || (
+          Array.isArray(item.permissionKeys)
+            ? item.permissionKeys.some((k) => user?.permissions?.includes(k))
+            : user?.permissions?.includes(item.permissionKey || item.id)
+        );
         if (permitted) list.push({ ...item, group: sec.label });
       });
     });
