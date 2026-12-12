@@ -14,6 +14,7 @@ import { Row } from 'primereact/row';
 import ActionMenu from '../../components/ActionMenu';
 import DateInput from '../../components/DateInput';
 import SendLedgerWhatsAppButton from '../../components/SendLedgerWhatsAppButton';
+import { sendCustomerLedgerWhatsApp } from '../../utils/sendCustomerLedgerWhatsApp';
 import CustomerTransferModal from '../../components/CustomerTransferModal';
 import { formatDate, formatDateTime } from '../../utils/dateUtils';
 import { formatCnic } from '../../utils/cnicUtils';
@@ -139,6 +140,9 @@ export default function Customers({ type }) {
   const [loading, setLoading] = useState(false);
 
   const [showLedgerModal, setShowLedgerModal] = useState(false);
+  const [editingLedgerRow, setEditingLedgerRow] = useState(null);
+  const [savingLedgerEdit, setSavingLedgerEdit] = useState(false);
+  const [ledgerProducts, setLedgerProducts] = useState([]);
   const [isLedgerMaximized, setIsLedgerMaximized] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -639,6 +643,82 @@ export default function Customers({ type }) {
     } catch (err) {
       console.error("Failed to delete ledger row", err);
       alert("Network error while deleting entry.");
+    }
+  };
+
+  const handleOpenLedgerEdit = async (row) => {
+    if (!row || row.isOpening) return;
+    if (ledgerProducts.length === 0) {
+      try {
+        const res = await fetch(`${API_BASE_URL}/products?module_type=${encodeURIComponent(activeTab)}`, {
+          headers: { "Authorization": `Bearer ${localStorage.getItem('token') || sessionStorage.getItem('token')}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setLedgerProducts(Array.isArray(data) ? data : (data.products || []));
+        }
+      } catch (e) {}
+    }
+    let parsedItems = [];
+    try {
+      parsedItems = typeof row.items === 'string' ? JSON.parse(row.items) : (row.items || []);
+    } catch (e) {}
+    const rowDate = row.created_at ? new Date(row.created_at).toLocaleDateString('en-CA') : new Date().toLocaleDateString('en-CA');
+    setEditingLedgerRow({
+      id: row.id,
+      created_at: rowDate,
+      vehicle_number: row.vehicle_number || '',
+      delivery_charges: row.delivery_charges ?? 0,
+      items: parsedItems.map(it => ({
+        ...it,
+        product_name: formatItemName(it.brand, it.product_name),
+        qty: it.qty ?? '',
+        rate: it.rate ?? ''
+      }))
+    });
+  };
+
+  const handleSaveLedgerEdit = async (e) => {
+    e.preventDefault();
+    if (!editingLedgerRow) return;
+    setSavingLedgerEdit(true);
+    try {
+      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+      for (const item of editingLedgerRow.items) {
+        const res = await fetch(`${API_BASE_URL}/sales/update-item`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            sale_id: editingLedgerRow.id,
+            item_id: item.id,
+            new_qty: item.qty,
+            new_rate: item.rate,
+            new_product_name: item.product_name,
+            vehicle_number: editingLedgerRow.vehicle_number,
+            delivery_charges: editingLedgerRow.delivery_charges,
+            created_at: editingLedgerRow.created_at
+          })
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || errData.msg || 'Update failed');
+        }
+      }
+
+      const updatedRecords = await fetchRecords();
+      const updatedCust = (updatedRecords || []).find(c => c.id === selectedCustomer?.id);
+      if (updatedCust) setSelectedCustomer(updatedCust);
+      openLedger(updatedCust || selectedCustomer, ledgerFilter);
+
+      setEditingLedgerRow(null);
+    } catch (err) {
+      console.error("Failed to save ledger edit", err);
+      alert(err.message || "Failed to save changes.");
+    } finally {
+      setSavingLedgerEdit(false);
     }
   };
 
@@ -1724,16 +1804,7 @@ export default function Customers({ type }) {
                           if (row.isOpening) return null;
                           return (
                             <ActionMenu
-                              onEdit={(e) => {
-                                const tr = e?.target?.closest('tr');
-                                const firstInput = tr?.querySelector('input[type="number"]');
-                                if (firstInput) {
-                                  firstInput.focus();
-                                  firstInput.select();
-                                } else {
-                                  alert('Use inline Qty/Rate fields to edit product entries.');
-                                }
-                              }}
+                              onEdit={() => handleOpenLedgerEdit(row)}
                               onDelete={() => handleDeleteLedgerRow(row)}
                             />
                           );
@@ -2025,6 +2096,174 @@ export default function Customers({ type }) {
           }
         }}
       />
+
+      {editingLedgerRow && (
+        <div className="modal-overlay" onClick={() => setEditingLedgerRow(null)} style={{ zIndex: 100000 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '620px', width: '95%', borderRadius: '16px', zIndex: 100001 }}>
+            <div className="modal-header">
+              <div className="header-info">
+                <Pencil size={20} color="#3b82f6" />
+                <h3>Edit Ledger Entry (Sale #{editingLedgerRow.id})</h3>
+              </div>
+              <button className="modal-close" onClick={() => setEditingLedgerRow(null)}><X size={20} /></button>
+            </div>
+            <form onSubmit={handleSaveLedgerEdit} style={{ padding: '20px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Date</label>
+                  <input
+                    type="date"
+                    value={editingLedgerRow.created_at}
+                    onChange={(e) => setEditingLedgerRow({ ...editingLedgerRow, created_at: e.target.value })}
+                    style={{ width: '100%', padding: '7px 8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Vehicle No</label>
+                  <input
+                    type="text"
+                    value={editingLedgerRow.vehicle_number}
+                    onChange={(e) => setEditingLedgerRow({ ...editingLedgerRow, vehicle_number: e.target.value })}
+                    placeholder="e.g. LEA-1234"
+                    style={{ width: '100%', padding: '7px 8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Delivery Charges</label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={editingLedgerRow.delivery_charges}
+                    onChange={(e) => setEditingLedgerRow({ ...editingLedgerRow, delivery_charges: e.target.value })}
+                    style={{ width: '100%', padding: '7px 8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  />
+                </div>
+              </div>
+
+              {editingLedgerRow.items.length === 0 ? (
+                <p style={{ color: '#64748b', marginBottom: '16px' }}>No editable product items in this row.</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
+                  {editingLedgerRow.items.map((item, idx) => (
+                    <div key={item.id || idx} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr auto', gap: '10px', alignItems: 'center', background: '#f8fafc', padding: '10px 12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                      <div>
+                        <label style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Product</label>
+                        <select
+                          required
+                          value={item.product_name}
+                          onChange={(e) => {
+                            const selectedName = e.target.value;
+                            const matched = ledgerProducts.find(p => formatItemName(p.brand, p.name) === selectedName);
+                            const next = [...editingLedgerRow.items];
+                            next[idx] = {
+                              ...next[idx],
+                              product_name: selectedName,
+                              ...(matched && matched.sale_price ? { rate: matched.sale_price } : {})
+                            };
+                            setEditingLedgerRow({ ...editingLedgerRow, items: next });
+                          }}
+                          style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontWeight: 600, background: 'white' }}
+                        >
+                          {!ledgerProducts.some(p => formatItemName(p.brand, p.name) === item.product_name) && (
+                            <option value={item.product_name}>{item.product_name}</option>
+                          )}
+                          {ledgerProducts.map((p) => {
+                            const label = formatItemName(p.brand, p.name);
+                            return (
+                              <option key={p.id} value={label}>{label}</option>
+                            );
+                          })}
+                        </select>
+                        <small style={{ color: '#64748b' }}>Total: Rs. {(Number(item.qty || 0) * Number(item.rate || 0)).toLocaleString()}</small>
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Qty</label>
+                        <input
+                          type="number"
+                          step="any"
+                          required
+                          value={item.qty}
+                          onChange={(e) => {
+                            const next = [...editingLedgerRow.items];
+                            next[idx] = { ...next[idx], qty: e.target.value };
+                            setEditingLedgerRow({ ...editingLedgerRow, items: next });
+                          }}
+                          style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Rate</label>
+                        <input
+                          type="number"
+                          step="any"
+                          required
+                          value={item.rate}
+                          onChange={(e) => {
+                            const next = [...editingLedgerRow.items];
+                            next[idx] = { ...next[idx], rate: e.target.value };
+                            setEditingLedgerRow({ ...editingLedgerRow, items: next });
+                          }}
+                          style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                        />
+                      </div>
+                      {editingLedgerRow.items.length > 1 && (
+                        <button
+                          type="button"
+                          title="Remove product"
+                          onClick={() => {
+                            const next = editingLedgerRow.items.filter((_, i) => i !== idx);
+                            setEditingLedgerRow({ ...editingLedgerRow, items: next });
+                          }}
+                          style={{
+                            background: '#fee2e2',
+                            color: '#dc2626',
+                            border: '1px solid #fecaca',
+                            borderRadius: '6px',
+                            padding: '6px 8px',
+                            cursor: 'pointer',
+                            marginTop: '16px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    const firstProd = ledgerProducts[0];
+                    const defaultName = firstProd ? formatItemName(firstProd.brand, firstProd.name) : '';
+                    const defaultRate = firstProd?.sale_price || '';
+                    setEditingLedgerRow({
+                      ...editingLedgerRow,
+                      items: [
+                        ...editingLedgerRow.items,
+                        { id: null, product_name: defaultName, qty: 1, rate: defaultRate }
+                      ]
+                    });
+                  }}
+                >
+                  + Add Product
+                </button>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button type="button" className="btn-secondary" onClick={() => setEditingLedgerRow(null)}>Cancel</button>
+                  <button type="submit" className="btn-primary" disabled={savingLedgerEdit || editingLedgerRow.items.length === 0}>
+                    {savingLedgerEdit ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

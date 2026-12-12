@@ -44,8 +44,11 @@ export default function ActionMenu({ onEdit, onDelete, extraItems = [], bypassCo
         model={items}
         popup
         ref={menuRef}
-        style={{ minWidth: '150px', borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}
+        appendTo={typeof document !== 'undefined' ? document.body : undefined}
+        baseZIndex={100000}
+        style={{ minWidth: '150px', borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', zIndex: 100000 }}
         pt={{
+          root: { style: { zIndex: 100000 } },
           menuitem: { style: { borderRadius: '8px' } },
         }}
       />

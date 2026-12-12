@@ -823,32 +823,74 @@ exports.deleteSale = async (req, res) => {
   }
 };
 
-// Update a specific item in a sale (from Ledger) - Admin only
+// Update or add a specific item in a sale (from Ledger)
 exports.updateSaleItem = async (req, res) => {
-  if (!isAdmin(req)) return res.status(403).json({ error: 'Only admins can edit ledger entries' });
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { sale_id, item_id, new_qty, new_rate } = req.body;
+    const { sale_id, item_id, new_qty, new_rate, new_product_name, vehicle_number, delivery_charges, created_at } = req.body;
+    const n_qty = parseFloat(new_qty) || 0;
+    const n_rate = parseFloat(new_rate) || 0;
+    const new_subtotal = n_qty * n_rate;
+
+    if (!item_id) {
+      await client.query(
+        'INSERT INTO sale_items (sale_id, product_name, qty, rate, subtotal) VALUES ($1, $2, $3, $4, $5)',
+        [sale_id, new_product_name || 'Item', n_qty, n_rate, new_subtotal]
+      );
+      await client.query(
+        `UPDATE sales SET 
+          total_amount = total_amount + $1, 
+          net_amount = net_amount + $1, 
+          balance_amount = balance_amount + $1,
+          vehicle_number = COALESCE($3, vehicle_number),
+          delivery_charges = COALESCE($4, delivery_charges),
+          created_at = COALESCE($5::timestamp, created_at)
+         WHERE id = $2`,
+        [
+          new_subtotal,
+          sale_id,
+          vehicle_number !== undefined ? vehicle_number : null,
+          delivery_charges !== undefined && delivery_charges !== '' ? parseFloat(delivery_charges) : null,
+          created_at || null
+        ]
+      );
+      const sale = await client.query('SELECT customer_id FROM sales WHERE id = $1', [sale_id]);
+      const customer_id = sale.rows[0]?.customer_id;
+      if (customer_id && !isNaN(new_subtotal) && new_subtotal !== 0) {
+        await client.query('UPDATE customers SET balance = balance + $1 WHERE id = $2', [new_subtotal, customer_id]);
+      }
+      await client.query('COMMIT');
+      return res.json({ success: true });
+    }
 
     const oldItem = await client.query('SELECT * FROM sale_items WHERE id = $1', [item_id]);
     if (oldItem.rows.length === 0) throw new Error('Item not found');
     const { qty: old_qty, subtotal: old_subtotal, product_id } = oldItem.rows[0];
-
-    const n_qty = parseFloat(new_qty) || 0;
-    const n_rate = parseFloat(new_rate) || 0;
-    const new_subtotal = n_qty * n_rate;
     const subtotal_diff = new_subtotal - (parseFloat(old_subtotal) || 0);
     const qty_diff = n_qty - (parseFloat(old_qty) || 0);
 
     await client.query(
-      'UPDATE sale_items SET qty = $1, rate = $2, subtotal = $3 WHERE id = $4',
-      [n_qty, n_rate, new_subtotal, item_id]
+      'UPDATE sale_items SET qty = $1, rate = $2, subtotal = $3, product_name = COALESCE($5, product_name) WHERE id = $4',
+      [n_qty, n_rate, new_subtotal, item_id, new_product_name || null]
     );
 
     await client.query(
-      'UPDATE sales SET total_amount = total_amount + $1, net_amount = net_amount + $1, balance_amount = balance_amount + $1 WHERE id = $2',
-      [subtotal_diff, sale_id]
+      `UPDATE sales SET 
+        total_amount = total_amount + $1, 
+        net_amount = net_amount + $1, 
+        balance_amount = balance_amount + $1,
+        vehicle_number = COALESCE($3, vehicle_number),
+        delivery_charges = COALESCE($4, delivery_charges),
+        created_at = COALESCE($5::timestamp, created_at)
+       WHERE id = $2`,
+      [
+        subtotal_diff,
+        sale_id,
+        vehicle_number !== undefined ? vehicle_number : null,
+        delivery_charges !== undefined && delivery_charges !== '' ? parseFloat(delivery_charges) : null,
+        created_at || null
+      ]
     );
 
     const sale = await client.query('SELECT customer_id FROM sales WHERE id = $1', [sale_id]);
