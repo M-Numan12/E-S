@@ -150,21 +150,14 @@ const LoginPage = () => {
           </div>
 
           <div className="login-header">
-            <span className="portal-chip">Staff &amp; Counter Portal</span>
+            <span className="portal-chip">Admin &amp; Staff Portal</span>
             <h2>Sign in to workspace</h2>
-            <p>Enter your assigned operator credentials to continue.</p>
+            <p>Enter your credentials to continue.</p>
           </div>
 
           {error && (
             <div className="error-message">
               {error}
-              {error.includes('admin portal') && (
-                <div style={{ marginTop: '8px' }}>
-                  <Link to="/portal-admin" style={{ color: '#b45309', fontWeight: 700, textDecoration: 'underline' }}>
-                    Go to Admin Portal Login →
-                  </Link>
-                </div>
-              )}
             </div>
           )}
 

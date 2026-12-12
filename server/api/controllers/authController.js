@@ -177,14 +177,7 @@ exports.login = async (req, res) => {
 
     // Role validation based on login portal
     if (isUserAdmin) {
-      if (!isAdminLogin) {
-        return res.status(403).json({ msg: 'Admins are not allowed to log in from here. Please use the admin portal.' });
-      }
-    } else {
-      if (isAdminLogin) {
-        return res.status(403).json({ msg: 'Access denied. Regular users cannot log in from the admin portal.' });
-      }
-    }
+    // Unified login: both admin and staff users can sign in from the same login page.
 
     const getModuleType = (email, role, currentType) => {
       if (currentType) return currentType;
