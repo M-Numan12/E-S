@@ -618,6 +618,30 @@ export default function Customers({ type }) {
     }
   };
 
+  const handleDeleteLedgerRow = async (row) => {
+    if (!row || row.isOpening) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/sales/${row.id}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem('token') || sessionStorage.getItem('token')}`
+        }
+      });
+      if (res.ok) {
+        const updatedRecords = await fetchRecords();
+        const updatedCust = (updatedRecords || []).find(c => c.id === selectedCustomer.id);
+        if (updatedCust) setSelectedCustomer(updatedCust);
+        openLedger(updatedCust || selectedCustomer, ledgerFilter);
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        alert(errData.msg || errData.error || "Failed to delete entry.");
+      }
+    } catch (err) {
+      console.error("Failed to delete ledger row", err);
+      alert("Network error while deleting entry.");
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -1118,6 +1142,7 @@ export default function Customers({ type }) {
               <Column header="Debit" rowSpan={2} style={{ width: '105px', textAlign: 'right' }} />
               <Column header="Credit" rowSpan={2} style={{ width: '105px', textAlign: 'right' }} />
               <Column header="Balance" rowSpan={2} style={{ width: '115px', textAlign: 'right' }} />
+              <Column header="Actions" rowSpan={2} style={{ width: '72px', textAlign: 'center' }} />
             </Row>
             <Row>
               <Column header="Product" style={{ minWidth: '175px' }} />
@@ -1148,6 +1173,7 @@ export default function Customers({ type }) {
                 }
                 footerStyle={{ textAlign: 'right' }}
               />
+              <Column footer="" />
             </Row>
           </ColumnGroup>
         );
@@ -1692,6 +1718,27 @@ export default function Customers({ type }) {
                           );
                         }}
                         style={{ textAlign: 'right', width: '115px' }}
+                      />
+                      <Column
+                        body={row => {
+                          if (row.isOpening) return null;
+                          return (
+                            <ActionMenu
+                              onEdit={(e) => {
+                                const tr = e?.target?.closest('tr');
+                                const firstInput = tr?.querySelector('input[type="number"]');
+                                if (firstInput) {
+                                  firstInput.focus();
+                                  firstInput.select();
+                                } else {
+                                  alert('Use inline Qty/Rate fields to edit product entries.');
+                                }
+                              }}
+                              onDelete={() => handleDeleteLedgerRow(row)}
+                            />
+                          );
+                        }}
+                        style={{ textAlign: 'center', width: '72px' }}
                       />
                     </DataTable>
                   </div>
