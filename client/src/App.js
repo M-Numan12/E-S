@@ -3,6 +3,7 @@ import "./Styles/global.scss";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import PrivateRoute from "./components/PrivateRoute";
+import OfflineStatusBanner from "./components/OfflineStatusBanner";
 import MainLayout from "./components/MainLayout";
 import LoginPage from "./Pages/Auth/LoginPage.jsx";
 import ForgotPassword from "./Pages/Auth/ForgotPassword.jsx";
@@ -117,6 +118,7 @@ function App() {
     <ErrorBoundary>
 
       <AuthProvider>
+        <OfflineStatusBanner />
         <Router>
         <Routes>
           {/* Public Auth Routes (Direct ERP Login — No Website) */}
