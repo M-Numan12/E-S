@@ -175,8 +175,6 @@ exports.login = async (req, res) => {
     const userRole = (user.role || '').toLowerCase().trim();
     const isUserAdmin = userRole === 'admin' || userRole.includes('admin') || cleanEmail === 'hajitariqcement@gmail.com';
 
-    // Role validation based on login portal
-    if (isUserAdmin) {
     // Unified login: both admin and staff users can sign in from the same login page.
 
     const getModuleType = (email, role, currentType) => {
