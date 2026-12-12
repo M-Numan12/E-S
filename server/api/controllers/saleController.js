@@ -30,8 +30,8 @@ exports.getSales = async (req, res) => {
     }
 
     if (!isAdmin(req) && req.query.ignore_date_limit !== 'true') {
-      // Limit non-admin users to the last 30 days
-      conditions.push("s.created_at >= NOW() - INTERVAL '30 days'");
+      // Limit non-admin users to the last 3 months in default history
+      conditions.push("s.created_at >= NOW() - INTERVAL '3 months'");
     }
 
     if (conditions.length > 0) {
@@ -735,6 +735,26 @@ exports.updateSale = async (req, res) => {
 
     await client.query('COMMIT');
     res.json({ success: true, customer_balance: customerBalance });
+
+    // Send updated WhatsApp bill in the background when a sale is edited in Sale History
+    if (customer_phone && isWhatsAppGatewayConfigured()) {
+      sendWhatsAppBill({
+        id: req.params.id,
+        customer_name,
+        customer_phone,
+        items,
+        total_amount,
+        discount,
+        delivery_charges,
+        net_amount,
+        paid_amount,
+        balance_amount,
+        customer_balance: customerBalance,
+        payment_type,
+        vehicle_number: [vNumber1, vNumber2].filter(Boolean).join(' / '),
+        sale_type: finalModule
+      }).catch(err => console.warn('Background WhatsApp bill update failed:', err.message));
+    }
   } catch (err) {
     await client.query('ROLLBACK');
     res.status(500).json({ error: err.message });
