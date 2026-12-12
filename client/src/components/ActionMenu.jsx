@@ -16,14 +16,11 @@ export default function ActionMenu({ onEdit, onDelete, extraItems = [], bypassCo
   const [showConfirm, setShowConfirm] = useState(false);
   const [pendingEvent, setPendingEvent] = useState(null);
 
-  const isAdmin = user?.role === 'admin';
-
   const items = [
     ...(onEdit ? [{
       label: 'Edit',
       icon: 'pi pi-pencil',
       command: (e) => onEdit(e.originalEvent),
-      disabled: !isAdmin,
     }] : []),
     ...(onDelete ? [{
       label: 'Delete',
@@ -36,8 +33,7 @@ export default function ActionMenu({ onEdit, onDelete, extraItems = [], bypassCo
           setShowConfirm(true);
         }
       },
-      style: { color: isAdmin ? '#e11d48' : '#cbd5e1' },
-      disabled: !isAdmin,
+      style: { color: '#e11d48' },
     }] : []),
     ...extraItems,
   ];
