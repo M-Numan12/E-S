@@ -1587,7 +1587,6 @@ export default function Customers({ type }) {
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' }}>
                                 {items.map((item, idx) => (
                                   <div key={`${row.id}-${item.id || idx}`} style={{ display: 'flex', alignItems: 'center', minHeight: '28px' }}>
-                                    {user?.role === 'admin' ? (
                                       <input
                                         key={`qty-${row.id}-${item.id || idx}-${item.qty}`}
                                         type="number"
@@ -1596,7 +1595,6 @@ export default function Customers({ type }) {
                                         onBlur={(e) => { if (e.target.value !== String(item.qty)) handleItemUpdate(row.id, item.id, e.target.value, item.rate); }}
                                         onClick={(e) => e.stopPropagation()}
                                       />
-                                    ) : <span>{item.qty}</span>}
                                   </div>
                                 ))}
                                 {parseFloat(row.delivery_charges || 0) > 0 && <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>—</div>}
@@ -1618,7 +1616,6 @@ export default function Customers({ type }) {
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-end' }}>
                                 {items.map((item, idx) => (
                                   <div key={`${row.id}-${item.id || idx}`} style={{ minHeight: '28px', display: 'flex', alignItems: 'center' }}>
-                                    {user?.role === 'admin' ? (
                                       <input
                                         key={`rate-${row.id}-${item.id || idx}-${item.rate}`}
                                         type="number"
@@ -1627,7 +1624,6 @@ export default function Customers({ type }) {
                                         onBlur={(e) => { if (e.target.value !== String(item.rate)) handleItemUpdate(row.id, item.id, item.qty, e.target.value); }}
                                         onClick={(e) => e.stopPropagation()}
                                       />
-                                    ) : <span style={{ fontSize: '0.82rem' }}>{parseFloat(item.rate || 0).toLocaleString()}</span>}
                                   </div>
                                 ))}
                                 {parseFloat(row.delivery_charges || 0) > 0 && (
