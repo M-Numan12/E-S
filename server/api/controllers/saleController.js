@@ -132,13 +132,8 @@ exports.createSale = async (req, res) => {
         if (req.body.customer_address) {
           await client.query('UPDATE customers SET address=$1 WHERE id=$2', [req.body.customer_address, finalCustomerId]);
         }
-      } else {
-        const newCust = await client.query(
-          'INSERT INTO customers (name, phone, address, balance, user_id, module_type) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
-          [customer_name, customer_phone || '', req.body.customer_address || '', 0, req.user.id, finalModule]
-        );
-        finalCustomerId = newCust.rows[0].id;
       }
+      // Do not auto-create a new customer when billing; keep finalCustomerId as null if not found.
     }
 
     // 1. Insert into sales table
@@ -666,14 +661,8 @@ exports.updateSale = async (req, res) => {
         if (customer_address) {
           await client.query('UPDATE customers SET address=$1 WHERE id=$2', [customer_address, newCustomerId]);
         }
-      } else {
-        // Auto-create if new customer name doesn't exist
-        const newCust = await client.query(
-          'INSERT INTO customers (name, phone, address, balance, user_id, module_type) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
-          [customer_name.trim(), customer_phone || '', customer_address || '', 0, req.user.id, finalModule]
-        );
-        newCustomerId = newCust.rows[0].id;
       }
+      // Do not auto-create a new customer when updating a sale; keep newCustomerId as null if not found.
     } else if (!customer_name || customer_name.trim().toLowerCase() === 'walk-in customer') {
       newCustomerId = null;
     }
