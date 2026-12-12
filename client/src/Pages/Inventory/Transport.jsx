@@ -731,7 +731,7 @@ export default function Transport({ type }) {
                         onDelete={() => handleDelete(rec.id)} 
                         extraItems={[
                           { label: 'View Ledger', icon: 'pi pi-book', command: () => openLedger(rec) },
-                          ...(activeTab === 'Rent' ? [
+                          ...(activeTab === 'Rent' || activeTab === 'Personal' ? [
                             { label: 'Make Payment', icon: 'pi pi-money-bill', command: () => openPayment(rec) },
                             { label: 'Less Payment', icon: 'pi pi-minus-circle', command: () => { setSelectedVehicle(rec); setLessForm({ amount: '', notes: 'Adjustment/Deduction' }); setShowLessModal(true); } }
                           ] : [])
