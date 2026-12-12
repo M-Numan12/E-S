@@ -1204,8 +1204,7 @@ export default function Suppliers({ type }) {
                           return (
                             <div style={{display: 'flex', flexDirection: 'column', gap: '2px'}}>
                               <div style={{display: 'flex', alignItems: 'center', gap: '4px'}}>
-                                {user?.role === 'admin' ? (
-                                  <input 
+                                <input 
                                     type="number" 
                                     defaultValue={row.quantity}
                                     ref={el => { if (el) qtyRefs.current[row.id] = el; }}
@@ -1220,7 +1219,6 @@ export default function Suppliers({ type }) {
                                     onChange={(e) => handleFieldChange(row, 'qty', e.target.value)}
                                     onClick={(e)=>e.stopPropagation()}
                                   />
-                                ) : <span>{row.quantity}</span>}
                                 <small style={{color: '#64748b'}}>{row.unit}</small>
                               </div>
                               {isQtyChanged && (
@@ -1244,7 +1242,6 @@ export default function Suppliers({ type }) {
                           const isRateChanged = isEdited?.hasRateChange;
                           return (
                             <div style={{display: 'flex', flexDirection: 'column', gap: '2px'}}>
-                              {user?.role === 'admin' ? (
                                 <input 
                                   type="number" 
                                   defaultValue={row.rate}
@@ -1260,7 +1257,6 @@ export default function Suppliers({ type }) {
                                   onChange={(e) => handleFieldChange(row, 'rate', e.target.value)}
                                   onClick={(e)=>e.stopPropagation()}
                                 />
-                              ) : <span>Rs. {row.rate}</span>}
                               {isRateChanged && (
                                 <span style={{fontSize: '0.68rem', color: '#dc2626', textDecoration: 'line-through', fontWeight: 600}}>
                                   was: Rs. {row.rate}
