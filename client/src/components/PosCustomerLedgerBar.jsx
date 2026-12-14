@@ -3,7 +3,7 @@ const API_BASE_URL = process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_AP
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  FileText, X, Printer, Search, Phone, CreditCard, MapPin, ChevronRight, ClipboardList
+  FileText, X, Printer, Search, Phone, CreditCard, MapPin, ChevronRight, ClipboardList, Banknote
 } from 'lucide-react';
 import DateInput from './DateInput';
 import SendLedgerWhatsAppButton from './SendLedgerWhatsAppButton';
@@ -21,7 +21,9 @@ const formatItemName = (brand, name) => {
   return `${b} ${n}`;
 };
 
-export default function PosCustomerLedgerBar({ customer, onOpenFullLedger }) {
+export default function PosCustomerLedgerBar({ customer: propCustomer, onOpenFullLedger }) {
+  const [activeCustomer, setActiveCustomer] = useState(propCustomer || null);
+  const customer = activeCustomer;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [ledgerData, setLedgerData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -30,8 +32,19 @@ export default function PosCustomerLedgerBar({ customer, onOpenFullLedger }) {
   const [fromDate, setFromDate] = useState(todayStr);
   const [toDate, setToDate] = useState(todayStr);
   const [searchTerm, setSearchTerm] = useState('');
+  const [showPayModal, setShowPayModal] = useState(false);
+  const [payAmount, setPayAmount] = useState('');
+  const [payMethod, setPayMethod] = useState('Cash');
+  const [payNotes, setPayNotes] = useState('');
+  const [paySaving, setPaySaving] = useState(false);
 
-  // Close drawer if customer is cleared; reset to Today when customer switches
+  useEffect(() => {
+    if (propCustomer?.id) {
+      setActiveCustomer(propCustomer);
+    }
+  }, [propCustomer]);
+
+  // Reset to Today when customer switches
   useEffect(() => {
     if (!customer?.id) {
       setDrawerOpen(false);
@@ -234,21 +247,71 @@ export default function PosCustomerLedgerBar({ customer, onOpenFullLedger }) {
           </div>
         </div>
 
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '5px',
-          background: '#ffffff',
-          color: '#1d4ed8',
-          padding: '6px 12px',
-          borderRadius: '8px',
-          fontWeight: 800,
-          fontSize: '0.8rem',
-          flexShrink: 0
-        }}>
-          <FileText size={14} />
-          <span>{drawerOpen ? 'Hide Ledger' : 'Open Ledger'}</span>
-          <ChevronRight size={14} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setPayAmount('');
+              setPayMethod('Cash');
+              setPayNotes('');
+              setShowPayModal(true);
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              background: '#16a34a',
+              color: '#ffffff',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              fontWeight: 800,
+              fontSize: '0.8rem',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            <Banknote size={14} />
+            <span>Receive Payment</span>
+          </button>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            background: '#ffffff',
+            color: '#1d4ed8',
+            padding: '6px 12px',
+            borderRadius: '8px',
+            fontWeight: 800,
+            fontSize: '0.8rem',
+            flexShrink: 0
+          }}>
+            <FileText size={14} />
+            <span>{drawerOpen ? 'Hide Ledger' : 'Open Ledger'}</span>
+            <ChevronRight size={14} />
+          </div>
+          <button
+            type="button"
+            title="Close Ledger Bar"
+            onClick={(e) => {
+              e.stopPropagation();
+              setDrawerOpen(false);
+              setActiveCustomer(null);
+            }}
+            style={{
+              background: 'rgba(255,255,255,0.2)',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '6px 8px',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <X size={14} />
+          </button>
         </div>
       </div>
 
@@ -578,6 +641,116 @@ export default function PosCustomerLedgerBar({ customer, onOpenFullLedger }) {
               )}
             </div>
           </aside>
+        </div>
+      )}
+      {showPayModal && customer && (
+        <div
+          onClick={() => setShowPayModal(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.45)',
+            zIndex: 100000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#ffffff',
+              borderRadius: '16px',
+              width: '94%',
+              maxWidth: '420px',
+              padding: '20px',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#1e293b' }}>Receive Payment: {customer.name}</h3>
+              <button type="button" onClick={() => setShowPayModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+                <X size={18} />
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!payAmount || Number(payAmount) <= 0) return;
+                setPaySaving(true);
+                try {
+                  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                  const res = await fetch(`${API_BASE_URL}/sales/payment`, {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                      customer_id: customer.id,
+                      amount: parseFloat(payAmount),
+                      payment_type: payMethod,
+                      notes: payNotes || `Payment received (${payMethod})`
+                    })
+                  });
+                  if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || errData.msg || 'Payment failed');
+                  }
+                  const updatedBalance = liveBalance - parseFloat(payAmount);
+                  setActiveCustomer({ ...customer, balance: updatedBalance });
+                  fetchLedger(customer.id);
+                  setShowPayModal(false);
+                } catch (err) {
+                  alert(err.message || 'Failed to receive payment');
+                } finally {
+                  setPaySaving(false);
+                }
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Amount (Rs.)</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={payAmount}
+                  onChange={(e) => setPayAmount(e.target.value)}
+                  placeholder="Enter amount"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Payment Method</label>
+                <select
+                  value={payMethod}
+                  onChange={(e) => setPayMethod(e.target.value)}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white' }}
+                >
+                  <option value="Cash">Cash</option>
+                  <option value="Bank">Bank</option>
+                  <option value="Check">Check</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Notes</label>
+                <input
+                  type="text"
+                  value={payNotes}
+                  onChange={(e) => setPayNotes(e.target.value)}
+                  placeholder="Optional notes"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn-secondary" onClick={() => setShowPayModal(false)}>Cancel</button>
+                <button type="submit" className="btn-primary" disabled={paySaving}>
+                  {paySaving ? 'Saving...' : 'Save Payment'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </>
