@@ -1543,7 +1543,8 @@ export default function Retail1Billing({ type }) {
                         <Dropdown value={paymentType} options={[
                           { label: 'Cash', value: 'Cash' },
                           { label: 'Bank', value: 'Bank' },
-                          { label: 'Credit', value: 'Credit' }
+                          { label: 'Credit', value: 'Credit' },
+                          { label: 'Check', value: 'Check' }
                         ]} onChange={(e) => setPaymentType(e.value)} className="flex-1" />
                       </div>
                       {paymentType === 'Bank' && (
