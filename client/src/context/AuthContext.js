@@ -30,11 +30,23 @@ export const AuthProvider = ({ children }) => {
 
       try {
         const res = await api.get('/auth/me');
-        setUser(sanitizeUser(res.data));
+        const sanitized = sanitizeUser(res.data);
+        localStorage.setItem('cached_user', JSON.stringify(sanitized));
+        setUser(sanitized);
       } catch (err) {
         console.error('Failed to load user', err);
-        localStorage.removeItem('token');
-        sessionStorage.removeItem('token');
+        if (!err.response || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+          const cached = localStorage.getItem('cached_user');
+          if (cached) {
+            try {
+              setUser(JSON.parse(cached));
+            } catch (e) {}
+          }
+        } else {
+          localStorage.removeItem('token');
+          sessionStorage.removeItem('token');
+          localStorage.removeItem('cached_user');
+        }
       } finally {
         setLoading(false);
       }
@@ -66,7 +78,9 @@ export const AuthProvider = ({ children }) => {
     const res = await api.post('/auth/login', { email, password, isAdminLogin, coords, deviceId: getDeviceId() });
     localStorage.setItem('token', res.data.token);
     sessionStorage.setItem('token', res.data.token);
-    setUser(sanitizeUser(res.data.user));
+    const sanitized = sanitizeUser(res.data.user);
+    localStorage.setItem('cached_user', JSON.stringify(sanitized));
+    setUser(sanitized);
     return res.data;
   };
 
@@ -81,6 +95,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem('token');
     sessionStorage.removeItem('token');
+    localStorage.removeItem('cached_user');
     setUser(null);
   };
 

@@ -86,6 +86,7 @@ export default function Transport({ type }) {
   const [ledgerTo, setLedgerTo] = useState(transportTodayStr);
   const [ledgerOpeningBalance, setLedgerOpeningBalance] = useState(0);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -185,6 +186,18 @@ export default function Transport({ type }) {
         module_type: activeCounter
       });
       setShowPaymentModal(false);
+      const prevBal = parseFloat(selectedVehicle.total_earnings || 0);
+      const paidAmt = parseFloat(paymentForm.amount || 0);
+      setPaymentReceipt({
+        vehicle_number: selectedVehicle.vehicle_number,
+        driver_name: selectedVehicle.driver_name,
+        amount: paidAmt,
+        payment_type: finalPaymentType,
+        date: paymentForm.date,
+        notes: paymentForm.notes,
+        previous_balance: prevBal,
+        new_balance: prevBal - paidAmt
+      });
       fetchRecords();
     } catch (err) { console.error(err); }
     setLoading(false);
@@ -1416,6 +1429,47 @@ export default function Transport({ type }) {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {paymentReceipt && (
+        <div className="modal-overlay" onClick={() => setPaymentReceipt(null)} style={{ zIndex: 100000 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px', width: '95%', borderRadius: '16px', padding: '24px', zIndex: 100001 }}>
+            <div style={{ textAlign: 'center', borderBottom: '2px dashed #cbd5e1', paddingBottom: '12px', marginBottom: '14px' }}>
+              <h2 style={{ margin: '0 0 4px 0', fontSize: '1.25rem', color: '#1e293b' }}>HAJI CEMENT TRADERS</h2>
+              <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 700, color: '#0369a1' }}>TRANSPORT PAYMENT RECEIPT</p>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.9rem', color: '#334155', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Date:</span>
+                <strong>{paymentReceipt.date}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Vehicle No:</span>
+                <strong>{paymentReceipt.vehicle_number}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Driver:</span>
+                <strong>{paymentReceipt.driver_name || '—'}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Method:</span>
+                <strong>{paymentReceipt.payment_type}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e2e8f0', paddingTop: '8px', color: '#16a34a', fontSize: '1rem' }}>
+                <span>Paid Amount:</span>
+                <strong>Rs. {paymentReceipt.amount.toLocaleString()}</strong>
+              </div>
+              {paymentReceipt.notes && (
+                <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>
+                  Notes: {paymentReceipt.notes}
+                </div>
+              )}
+            </div>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button type="button" className="btn-secondary" onClick={() => setPaymentReceipt(null)}>Close</button>
+              <button type="button" className="btn-primary" onClick={() => window.print()}>Print Receipt</button>
+            </div>
           </div>
         </div>
       )}
