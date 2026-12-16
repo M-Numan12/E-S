@@ -948,7 +948,7 @@ export default function Suppliers({ type }) {
                     const paid = parseFloat(row.paid_amount) || 0;
                     const adj = parseFloat(row.effective_adjustment) || 0;
                     const debitVal = tot < 0 ? Math.abs(tot) : (paid > 0 ? paid : 0);
-                    const creditVal = tot > 0 ? tot : (paid < 0 ? Math.abs(paid) : 0);
+                    const creditVal = tot > 0 ? Math.max(0, tot - (paid > 0 ? paid : 0)) : (paid < 0 ? Math.abs(paid) : 0);
                     return (
                       <tr key={row.id}>
                         <td style={{border: '1px solid #cbd5e1', padding: '8px'}}>{index + 1}</td>
@@ -1380,7 +1380,7 @@ export default function Suppliers({ type }) {
                           );
                         }
 
-                        const creditVal = tot > 0 ? tot : (paid < 0 ? Math.abs(paid) : 0);
+                        const creditVal = tot > 0 ? Math.max(0, tot - (paid > 0 ? paid : 0)) : (paid < 0 ? Math.abs(paid) : 0);
                         return creditVal > 0 ? (
                           <span style={{fontWeight: '600', color: '#ef4444'}}>
                             Rs. {creditVal.toLocaleString()}
@@ -1396,7 +1396,7 @@ export default function Suppliers({ type }) {
                         }
                         const tot = parseFloat(r.total_amount) || 0;
                         const paid = parseFloat(r.paid_amount) || 0;
-                        const creditVal = tot > 0 ? tot : (paid < 0 ? Math.abs(paid) : 0);
+                        const creditVal = tot > 0 ? Math.max(0, tot - (paid > 0 ? paid : 0)) : (paid < 0 ? Math.abs(paid) : 0);
                         return sum + creditVal;
                       }, 0).toLocaleString()}`}
                       footerStyle={{ textAlign: 'right', fontWeight: '700', color: '#ef4444' }}
