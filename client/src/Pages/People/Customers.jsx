@@ -140,6 +140,8 @@ export default function Customers({ type }) {
   const [loading, setLoading] = useState(false);
 
   const [showLedgerModal, setShowLedgerModal] = useState(false);
+  const [balanceAdjustModal, setBalanceAdjustModal] = useState(null);
+  const [savingBalanceAdjust, setSavingBalanceAdjust] = useState(false);
   const [editingLedgerRow, setEditingLedgerRow] = useState(null);
   const [savingLedgerEdit, setSavingLedgerEdit] = useState(false);
   const [ledgerProducts, setLedgerProducts] = useState([]);
@@ -1006,6 +1008,8 @@ export default function Customers({ type }) {
                 extraItems={[
                   { label: 'View Ledger', icon: 'pi pi-book', command: () => openLedger(rec) },
                   { label: 'Receive Payment', icon: 'pi pi-money-bill', command: () => openPayment(rec) },
+                  { label: 'Add Payment', icon: 'pi pi-plus-circle', command: () => setBalanceAdjustModal({ customer: rec, type: 'Debit', amount: '', notes: 'Add Payment', date: new Date().toLocaleDateString('en-CA') }) },
+                  { label: 'Less Payment', icon: 'pi pi-minus-circle', command: () => setBalanceAdjustModal({ customer: rec, type: 'Credit', amount: '', notes: 'Less Payment', date: new Date().toLocaleDateString('en-CA') }) },
                   { label: 'Transfer Stock to Another Customer', icon: 'pi pi-arrow-right-arrow-left', command: () => { setTransferFromCustomer(rec); setShowTransferModal(true); } }
                 ]}
               />
@@ -2259,6 +2263,94 @@ export default function Customers({ type }) {
                     {savingLedgerEdit ? 'Saving...' : 'Save Changes'}
                   </button>
                 </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {balanceAdjustModal && (
+        <div className="modal-overlay" onClick={() => setBalanceAdjustModal(null)} style={{ zIndex: 100000 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px', width: '95%', borderRadius: '16px', zIndex: 100001 }}>
+            <div className="modal-header">
+              <div className="header-info">
+                <Banknote size={20} color={balanceAdjustModal.type === 'Debit' ? '#16a34a' : '#dc2626'} />
+                <h3>{balanceAdjustModal.type === 'Debit' ? 'Add Payment' : 'Less Payment'}: {balanceAdjustModal.customer?.name}</h3>
+              </div>
+              <button className="modal-close" onClick={() => setBalanceAdjustModal(null)}><X size={20} /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!balanceAdjustModal.amount || Number(balanceAdjustModal.amount) <= 0) return;
+                setSavingBalanceAdjust(true);
+                try {
+                  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                  const res = await fetch(`${API_BASE_URL}/sales/adjustment`, {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                      customer_id: balanceAdjustModal.customer.id,
+                      type: balanceAdjustModal.type,
+                      amount: parseFloat(balanceAdjustModal.amount),
+                      notes: balanceAdjustModal.notes,
+                      adjustment_date: balanceAdjustModal.date
+                    })
+                  });
+                  if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || errData.msg || 'Failed to save');
+                  }
+                  await fetchRecords();
+                  setBalanceAdjustModal(null);
+                } catch (err) {
+                  alert(err.message || 'Failed to update balance');
+                } finally {
+                  setSavingBalanceAdjust(false);
+                }
+              }}
+              style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Amount (Rs.)</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={balanceAdjustModal.amount}
+                  onChange={(e) => setBalanceAdjustModal({ ...balanceAdjustModal, amount: e.target.value })}
+                  placeholder="Enter amount"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Date</label>
+                <input
+                  type="date"
+                  required
+                  value={balanceAdjustModal.date}
+                  onChange={(e) => setBalanceAdjustModal({ ...balanceAdjustModal, date: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Notes</label>
+                <input
+                  type="text"
+                  value={balanceAdjustModal.notes}
+                  onChange={(e) => setBalanceAdjustModal({ ...balanceAdjustModal, notes: e.target.value })}
+                  placeholder="Optional notes"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn-secondary" onClick={() => setBalanceAdjustModal(null)}>Cancel</button>
+                <button type="submit" className="btn-primary" disabled={savingBalanceAdjust}>
+                  {savingBalanceAdjust ? 'Saving...' : 'Save'}
+                </button>
               </div>
             </form>
           </div>
