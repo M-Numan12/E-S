@@ -8,6 +8,7 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { PrimeReactProvider } from 'primereact/api';
+import { getCachedResponse, setCachedResponse, enqueueRequest } from './services/offlineStore';
 
 // Purge any stale local data caches on startup so screens always show fresh DB data
 try {
@@ -87,14 +88,50 @@ window.fetch = async function (url, options) {
       typeof url === 'string' &&
       url.includes('/api/') &&
       !url.includes('/api/auth/') &&
-      !url.includes('/api/sync/') &&
-      ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+      !url.includes('/api/sync/')
     ) {
-      // Broadcast local DB write confirmation so active views fetch fresh DB state immediately
-      window.dispatchEvent(new CustomEvent('erp:db-sync', { detail: { source: 'local' } }));
+      if (method === 'GET') {
+        const apiIdx = url.indexOf('/api/');
+        const cacheKey = url.slice(apiIdx + 4);
+        response.clone().json().then((data) => setCachedResponse(cacheKey, data)).catch(() => {});
+      } else if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+        // Broadcast local DB write confirmation so active views fetch fresh DB state immediately
+        window.dispatchEvent(new CustomEvent('erp:db-sync', { detail: { source: 'local' } }));
+      }
     }
     return response;
   } catch (err) {
+    if (
+      typeof url === 'string' &&
+      url.includes('/api/') &&
+      !url.includes('/api/auth/') &&
+      !url.includes('/api/sync/')
+    ) {
+      const apiIdx = url.indexOf('/api/');
+      const relUrl = url.slice(apiIdx + 4);
+      if (method === 'GET') {
+        const cached = await getCachedResponse(relUrl);
+        if (cached !== null) {
+          return new Response(JSON.stringify(cached), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+      } else if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+        let parsedBody = options.body;
+        if (typeof parsedBody === 'string') {
+          try { parsedBody = JSON.parse(parsedBody); } catch (e) {}
+        }
+        await enqueueRequest({ method: method.toLowerCase(), url: relUrl, data: parsedBody });
+        return new Response(JSON.stringify({
+          offlineQueued: true,
+          msg: 'Saved offline. Will sync automatically when internet returns.'
+        }), {
+          status: 202,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    }
     throw err;
   }
 };
