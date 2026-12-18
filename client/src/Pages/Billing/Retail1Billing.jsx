@@ -833,10 +833,7 @@ export default function Retail1Billing({ type }) {
     const roundedPaid = Math.round(parseFloat(paidAmount || 0) * 100) / 100;
     const roundedNet = Math.round(netTotal * 100) / 100;
 
-    if (roundedPaid > roundedNet) {
-      alert("Invalid Payment: Paid amount cannot be more than the total bill amount!");
-      return;
-    }
+    // Allow paid amount > netTotal so extra payment goes into customer's Advance balance.
 
     // Unregistered / Walk-in customer credit validation
     const hasPendingBalance = (roundedNet - roundedPaid) > 0.01;
