@@ -477,10 +477,10 @@ async function sendWhatsAppBill(sale, items) {
     await sendWhatsAppMessage(sale.customer_phone, customerMessage);
   }
 
-  // 2. Send copy to Admin
-  if (adminPhone) {
-    await sendWhatsAppMessage(adminPhone, adminMessage);
-  }
+  // 2. Admin copy disabled
+  // if (adminPhone) {
+  //   await sendWhatsAppMessage(adminPhone, adminMessage);
+  // }
 }
 
 function isWhatsAppGatewayConfigured() {
