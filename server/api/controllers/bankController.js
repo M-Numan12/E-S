@@ -208,22 +208,9 @@ async function updateBankAccountsCurrentBalances(poolOrClient) {
 exports.getBalances = async (req, res) => {
   try {
     await updateBankAccountsCurrentBalances(pool);
-    const targetModule = isAdmin(req) ? (req.query.type || req.user.module_type || 'Wholesale') : (req.user.module_type || 'Retail 1');
-
-    const isRetailModule = targetModule === 'Retail 1' || targetModule === 'Retail 2' || targetModule === 'Retail 3';
-    
-    let accountsRes;
-    if (isRetailModule) {
-      accountsRes = await pool.query(
-        "SELECT id, bank_name, account_title, account_number, current_balance, module_type FROM bank_accounts WHERE module_type = $1 ORDER BY id ASC",
-        [targetModule]
-      );
-    } else {
-      accountsRes = await pool.query(
-        "SELECT id, bank_name, account_title, account_number, current_balance, module_type FROM bank_accounts WHERE (COALESCE(module_type, 'Wholesale') = $1 OR module_type = 'Admin Recipient') ORDER BY id ASC",
-        [targetModule]
-      );
-    }
+    const accountsRes = await pool.query(
+      "SELECT id, bank_name, account_title, account_number, current_balance, module_type FROM bank_accounts ORDER BY id ASC"
+    );
 
     const balances = { 'Cash': 0 };
     accountsRes.rows.forEach(acc => {
