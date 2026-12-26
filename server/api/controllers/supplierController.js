@@ -2,25 +2,11 @@ const pool = require('../config/db');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
-// Get all suppliers (with isolation)
+// Get all suppliers (shared across all users and counters)
 exports.getSuppliers = async (req, res) => {
   try {
-    const { type } = req.query;
-    let query = 'SELECT * FROM suppliers';
-    let params = [];
-
-    if (isAdmin(req)) {
-      if (type) {
-        query += ' WHERE module_type = $1';
-        params.push(type);
-      }
-    } else {
-      query += ' WHERE module_type = $1';
-      params.push(req.user.module_type || 'Retail 1');
-    }
-
-    query += ' ORDER BY name ASC';
-    const result = await pool.query(query, params);
+    const query = 'SELECT * FROM suppliers ORDER BY name ASC';
+    const result = await pool.query(query);
     res.json(result.rows);
   } catch (err) { 
     console.error('Supplier Controller Error:', err);
