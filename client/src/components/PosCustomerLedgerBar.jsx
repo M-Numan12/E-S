@@ -35,6 +35,8 @@ export default function PosCustomerLedgerBar({ customer: propCustomer, onOpenFul
   const [showPayModal, setShowPayModal] = useState(false);
   const [payAmount, setPayAmount] = useState('');
   const [payMethod, setPayMethod] = useState('Cash');
+  const [banks, setBanks] = useState([]);
+  const [selectedBank, setSelectedBank] = useState('');
   const [payNotes, setPayNotes] = useState('');
   const [paySaving, setPaySaving] = useState(false);
 
@@ -254,8 +256,22 @@ export default function PosCustomerLedgerBar({ customer: propCustomer, onOpenFul
               e.stopPropagation();
               setPayAmount('');
               setPayMethod('Cash');
+              setSelectedBank('');
               setPayNotes('');
               setShowPayModal(true);
+              if (banks.length === 0) {
+                const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                fetch(`${API_BASE_URL}/banks`, { headers: { Authorization: `Bearer ${token}` } })
+                  .then(r => r.ok ? r.json() : [])
+                  .then(data => {
+                    const list = (Array.isArray(data) ? data : []).filter(b => {
+                      const n = (b.bank_name || '').toLowerCase().trim();
+                      return n !== 'cash' && n !== 'cash account';
+                    });
+                    setBanks(list);
+                  })
+                  .catch(() => {});
+              }
             }}
             style={{
               display: 'inline-flex',
@@ -689,7 +705,7 @@ export default function PosCustomerLedgerBar({ customer: propCustomer, onOpenFul
                     body: JSON.stringify({
                       customer_id: customer.id,
                       amount: parseFloat(payAmount),
-                      payment_type: payMethod,
+                      payment_type: payMethod === 'Bank' && selectedBank ? `Bank - ${selectedBank}` : payMethod,
                       notes: payNotes || `Payment received (${payMethod})`
                     })
                   });
@@ -733,6 +749,24 @@ export default function PosCustomerLedgerBar({ customer: propCustomer, onOpenFul
                   <option value="Check">Check</option>
                 </select>
               </div>
+              {payMethod === 'Bank' && (
+                <div>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Select Bank *</label>
+                  <select
+                    required
+                    value={selectedBank}
+                    onChange={(e) => setSelectedBank(e.target.value)}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white' }}
+                  >
+                    <option value="">Choose Bank...</option>
+                    {banks.map(b => {
+                      const digits = b.account_number ? b.account_number.slice(-4) : '';
+                      const label = `${b.bank_name} ${digits ? `(****${digits})` : ''}`.trim();
+                      return <option key={b.id} value={label}>{label}</option>;
+                    })}
+                  </select>
+                </div>
+              )}
               <div>
                 <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Notes</label>
                 <input
