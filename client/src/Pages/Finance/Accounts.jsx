@@ -1105,6 +1105,10 @@ export default function Accounts() {
       }
 
       const accountMatch = checkAccountMatch(s.payment_type || 'Cash', selectedLedgerAccount);
+      if (accountMatch && checkIsCash(selectedLedgerAccount) && selectedLedgerAccount.created_at) {
+        const txDate = new Date(s.created_at || s.purchase_date || s.date);
+        if (txDate < new Date(selectedLedgerAccount.created_at)) return false;
+      }
       return accountMatch;
     }).sort((a, b) => new Date(a.created_at || a.purchase_date || a.date) - new Date(b.created_at || b.purchase_date || b.date));
   }, [filteredSales, filteredSupplierPayments, filteredGeneralExpenses, generalExpenses, filteredSalaries, filteredRents, filteredOtherExpenses, filteredInvestments, selectedLedgerAccount]);
