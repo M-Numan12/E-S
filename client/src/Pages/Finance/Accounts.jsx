@@ -86,6 +86,13 @@ export default function Accounts() {
   const [savingFunds, setSavingFunds] = useState(false);
   const [editCurrentModal, setEditCurrentModal] = useState(null);
   const [savingCurrent, setSavingCurrent] = useState(false);
+  const [draggedAccId, setDraggedAccId] = useState(null);
+  const [cardOrder, setCardOrder] = useState(() => {
+    try {
+      const saved = localStorage.getItem('accounts_card_order');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1488,13 +1495,43 @@ export default function Accounts() {
           gap: '20px',
           marginBottom: '35px'
         }}>
-          {displayAccounts.map(acc => {
+          {[...displayAccounts].sort((a, b) => {
+            const idxA = cardOrder.indexOf(a.id);
+            const idxB = cardOrder.indexOf(b.id);
+            if (idxA === -1 && idxB === -1) return 0;
+            if (idxA === -1) return 1;
+            if (idxB === -1) return -1;
+            return idxA - idxB;
+          }).map(acc => {
             const bal = acc.calculated_balance;
             const recent = getRecentTransactionsForAccount(acc);
             const isAdminRecipient = acc.module_type === 'Admin Recipient';
 
             return (
               <div key={acc.id}
+                draggable
+                onDragStart={() => setDraggedAccId(acc.id)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (!draggedAccId || draggedAccId === acc.id) return;
+                  const currentIds = [...displayAccounts].sort((a, b) => {
+                    const idxA = cardOrder.indexOf(a.id);
+                    const idxB = cardOrder.indexOf(b.id);
+                    if (idxA === -1 && idxB === -1) return 0;
+                    if (idxA === -1) return 1;
+                    if (idxB === -1) return -1;
+                    return idxA - idxB;
+                  }).map(x => x.id);
+                  const fromIdx = currentIds.indexOf(draggedAccId);
+                  const toIdx = currentIds.indexOf(acc.id);
+                  if (fromIdx === -1 || toIdx === -1) return;
+                  currentIds.splice(fromIdx, 1);
+                  currentIds.splice(toIdx, 0, draggedAccId);
+                  setCardOrder(currentIds);
+                  try { localStorage.setItem('accounts_card_order', JSON.stringify(currentIds)); } catch {}
+                  setDraggedAccId(null);
+                }}
                 onClick={() => { setSelectedLedgerAccount(acc); setDateFilter('Today'); setShowLedger(true); }}
                 style={{
                   background: 'white',
