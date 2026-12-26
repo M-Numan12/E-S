@@ -1614,7 +1614,7 @@ export default function Accounts() {
             const isAdmin = user?.role === 'admin';
             return (
               <ActionMenu
-                onEdit={checkIsCash(acc) || acc.isDefaultAdmin || !isAdmin ? null : () => handleEdit(acc)}
+                onEdit={acc.isDefaultAdmin || !isAdmin ? null : () => handleEdit(acc)}
                 onDelete={checkIsCash(acc) || acc.isDefaultAdmin || !isAdmin ? null : () => {
                   if (window.confirm(`Are you sure you want to delete ${acc.bank_name}?`)) {
                     handleDelete(acc.id);
