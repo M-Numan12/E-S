@@ -229,6 +229,7 @@ export default function UsersManager() {
                 if (nextRole === 'admin') nextModule = 'admin';
                 else if (nextRole === 'Wholesale') nextModule = 'Wholesale';
                 else if (nextRole === 'Retail 1') nextModule = 'Retail 1';
+                else if (nextRole === 'Wholesale & Retail 1') nextModule = 'Wholesale & Retail 1';
                 else if (nextRole === 'Retail 2') nextModule = 'Retail 2';
                 else if (nextRole === 'Retail 3') nextModule = 'Retail 3';
                 else nextModule = '';
@@ -245,6 +246,7 @@ export default function UsersManager() {
               <option value="admin">Admin Role</option>
               <option value="Wholesale">Wholesale Role</option>
               <option value="Retail 1">Retail 1 Role</option>
+              <option value="Wholesale & Retail 1">Wholesale &amp; Retail 1 (Both)</option>
               {/* <option value="Retail 2">Retail 2 Role</option> */}
               {/* <option value="Retail 3">Retail 3 Role</option> */}
               <option value="user">User Role</option>
@@ -257,6 +259,7 @@ export default function UsersManager() {
                 if (nextModule === 'admin') nextRole = 'admin';
                 else if (nextModule === 'Wholesale') nextRole = 'Wholesale';
                 else if (nextModule === 'Retail 1') nextRole = 'Retail 1';
+                else if (nextModule === 'Wholesale & Retail 1') nextRole = 'Wholesale & Retail 1';
                 else if (nextModule === 'Retail 2') nextRole = 'Retail 2';
                 else if (nextModule === 'Retail 3') nextRole = 'Retail 3';
                 else nextRole = 'user';
@@ -273,6 +276,7 @@ export default function UsersManager() {
               <option value="admin">Admin Module</option>
               <option value="Wholesale">Wholesale Module</option>
               <option value="Retail 1">Retail 1 Module</option>
+              <option value="Wholesale & Retail 1">Wholesale &amp; Retail 1 (Both)</option>
               {/* <option value="Retail 2">Retail 2 Module</option> */}
               {/* <option value="Retail 3">Retail 3 Module</option> */}
             </select>
