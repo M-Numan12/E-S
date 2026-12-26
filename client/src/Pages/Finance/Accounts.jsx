@@ -84,6 +84,8 @@ export default function Accounts() {
   const [showModal, setShowModal] = useState(false);
   const [addFundsModal, setAddFundsModal] = useState(null);
   const [savingFunds, setSavingFunds] = useState(false);
+  const [editCurrentModal, setEditCurrentModal] = useState(null);
+  const [savingCurrent, setSavingCurrent] = useState(false);
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1614,7 +1616,7 @@ export default function Accounts() {
             const isAdmin = user?.role === 'admin';
             return (
               <ActionMenu
-                onEdit={acc.isDefaultAdmin || !isAdmin ? null : () => handleEdit(acc)}
+                onEdit={acc.isDefaultAdmin || !isAdmin ? null : () => setEditCurrentModal({ acc, currentBalance: String(acc.calculated_balance ?? 0) })}
                 onDelete={checkIsCash(acc) || acc.isDefaultAdmin || !isAdmin ? null : () => {
                   if (window.confirm(`Are you sure you want to delete ${acc.bank_name}?`)) {
                     handleDelete(acc.id);
@@ -2565,6 +2567,75 @@ export default function Accounts() {
                 <button type="button" className="btn-secondary" onClick={() => setAddFundsModal(null)}>Cancel</button>
                 <button type="submit" className="btn-primary" disabled={savingFunds}>
                   {savingFunds ? 'Adding...' : 'Add Funds'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {editCurrentModal && (
+        <div className="modal-overlay" onClick={() => setEditCurrentModal(null)} style={{ zIndex: 100000 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px', width: '95%', borderRadius: '16px', zIndex: 100001 }}>
+            <div className="modal-header">
+              <div className="header-info">
+                <h3>Edit Current Balance: {editCurrentModal.acc?.bank_name}</h3>
+              </div>
+              <button className="modal-close" onClick={() => setEditCurrentModal(null)}><X size={20} /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const acc = editCurrentModal.acc;
+                const desired = parseFloat(editCurrentModal.currentBalance);
+                if (!acc || isNaN(desired)) return;
+                setSavingCurrent(true);
+                try {
+                  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                  const diff = desired - (parseFloat(acc.calculated_balance) || 0);
+                  const newOpening = (parseFloat(acc.opening_balance) || 0) + diff;
+                  const res = await fetch(`${API_BASE_URL}/banks/${acc.id}`, {
+                    method: 'PUT',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                      bank_name: acc.bank_name,
+                      account_title: acc.account_title,
+                      account_number: acc.account_number,
+                      opening_balance: newOpening,
+                      module_type: acc.module_type
+                    })
+                  });
+                  if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || errData.msg || 'Failed to update balance');
+                  }
+                  await fetchAllData();
+                  setEditCurrentModal(null);
+                } catch (err) {
+                  alert(err.message || 'Failed to update balance');
+                } finally {
+                  setSavingCurrent(false);
+                }
+              }}
+              style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Current Balance (PKR) *</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={editCurrentModal.currentBalance}
+                  onChange={(e) => setEditCurrentModal({ ...editCurrentModal, currentBalance: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontWeight: 700 }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn-secondary" onClick={() => setEditCurrentModal(null)}>Cancel</button>
+                <button type="submit" className="btn-primary" disabled={savingCurrent}>
+                  {savingCurrent ? 'Updating...' : 'Update Balance'}
                 </button>
               </div>
             </form>
