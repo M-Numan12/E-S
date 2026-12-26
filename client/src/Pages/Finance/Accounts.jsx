@@ -82,6 +82,8 @@ export default function Accounts() {
   const [form, setForm] = useState({ bank_name: "", account_title: "", account_number: "", opening_balance: "" });
 
   const [showModal, setShowModal] = useState(false);
+  const [addFundsModal, setAddFundsModal] = useState(null);
+  const [savingFunds, setSavingFunds] = useState(false);
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1437,6 +1439,9 @@ export default function Accounts() {
           {user?.role === 'admin' && (
             <Button label="Add Recipient Bank" icon="pi pi-plus-circle" onClick={() => { setAdminBankForm({ bank_name: "", account_title: "", account_number: "" }); setShowAdminBankModal(true); }} className="p-button-success" style={{ borderRadius: '12px' }} />
           )}
+          {user?.role === 'admin' && (
+            <Button label="Add Funds" icon="pi pi-wallet" onClick={() => setAddFundsModal({ accountId: filteredAccounts[0]?.id || '', amount: '', notes: '' })} className="p-button-success" style={{ borderRadius: '12px', background: '#16a34a', borderColor: '#16a34a' }} />
+          )}
           <Button label="Add Bank Account" icon="pi pi-plus" onClick={() => { setEditId(null); setForm({ bank_name: "", account_title: "", account_number: "", opening_balance: 0 }); setShowModal(true); }} className="p-button-primary" style={{ borderRadius: '12px' }} />
         </div>
 
@@ -2465,6 +2470,91 @@ export default function Accounts() {
           </p>
         </div>
       </Dialog>
+
+      {addFundsModal && (
+        <div className="modal-overlay" onClick={() => setAddFundsModal(null)} style={{ zIndex: 100000 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px', width: '95%', borderRadius: '16px', zIndex: 100001 }}>
+            <div className="modal-header">
+              <div className="header-info">
+                <h3>Add Funds to Cash / Bank</h3>
+              </div>
+              <button className="modal-close" onClick={() => setAddFundsModal(null)}><X size={20} /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const acc = filteredAccounts.find(a => String(a.id) === String(addFundsModal.accountId));
+                const addAmt = parseFloat(addFundsModal.amount || 0);
+                if (!acc || isNaN(addAmt) || addAmt <= 0) return;
+                setSavingFunds(true);
+                try {
+                  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                  const newOpening = (parseFloat(acc.opening_balance) || 0) + addAmt;
+                  const res = await fetch(`${API_BASE_URL}/banks/${acc.id}`, {
+                    method: 'PUT',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                      bank_name: acc.bank_name,
+                      account_title: acc.account_title,
+                      account_number: acc.account_number,
+                      opening_balance: newOpening,
+                      module_type: acc.module_type
+                    })
+                  });
+                  if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || errData.msg || 'Failed to add funds');
+                  }
+                  await fetchAllData();
+                  setAddFundsModal(null);
+                } catch (err) {
+                  alert(err.message || 'Failed to add funds');
+                } finally {
+                  setSavingFunds(false);
+                }
+              }}
+              style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Select Account *</label>
+                <select
+                  required
+                  value={addFundsModal.accountId}
+                  onChange={(e) => setAddFundsModal({ ...addFundsModal, accountId: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white' }}
+                >
+                  {filteredAccounts.map(a => (
+                    <option key={a.id} value={a.id}>
+                      {a.bank_name} {a.account_number ? `(${a.account_number})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Amount to Add (Rs.) *</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={addFundsModal.amount}
+                  onChange={(e) => setAddFundsModal({ ...addFundsModal, amount: e.target.value })}
+                  placeholder="Enter amount"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn-secondary" onClick={() => setAddFundsModal(null)}>Cancel</button>
+                <button type="submit" className="btn-primary" disabled={savingFunds}>
+                  {savingFunds ? 'Adding...' : 'Add Funds'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
