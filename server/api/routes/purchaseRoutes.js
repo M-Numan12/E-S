@@ -19,21 +19,14 @@ async function ensureAdjustmentColumn(dbClient = pool) {
 // Get all purchases/payments for all suppliers (Summary)
 router.get('/ledger/all', auth, async (req, res) => {
   try {
-    let query = `
+    const query = `
       SELECT p.*, pr.name as product_name, pr.unit, pr.brand, s.name as supplier_name
       FROM purchases p
       LEFT JOIN products pr ON p.product_id = pr.id
       LEFT JOIN suppliers s ON p.supplier_id = s.id
+      ORDER BY p.purchase_date DESC
     `;
-    let params = [];
-
-    if (!isAdmin(req)) {
-      query += ' WHERE p.module_type = $1';
-      params.push(req.user.module_type || 'Retail 1');
-    }
-
-    query += ' ORDER BY p.purchase_date DESC';
-    const result = await pool.query(query, params);
+    const result = await pool.query(query);
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
