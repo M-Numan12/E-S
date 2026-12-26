@@ -75,6 +75,7 @@ export default function Suppliers({ type }) {
   const [ledgerFrom, setLedgerFrom] = useState(supplierTodayStr);
   const [ledgerTo, setLedgerTo] = useState(supplierTodayStr);
   const [ledgerFilter, setLedgerFilter] = useState("today");
+  const [ledgerSearch, setLedgerSearch] = useState("");
    const [ledgerData, setLedgerData] = useState([]);
   const [ledgerOpeningBalance, setLedgerOpeningBalance] = useState(0);
   const [adjForm, setAdjForm] = useState({ 
@@ -1045,6 +1046,17 @@ export default function Suppliers({ type }) {
                 )}
               </div>
 
+              <div style={{ marginBottom: '14px', position: 'relative' }}>
+                <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                <input
+                  type="text"
+                  value={ledgerSearch}
+                  onChange={(e) => setLedgerSearch(e.target.value)}
+                  placeholder="Search supplier ledger by product, vehicle, gatepass, or amount..."
+                  style={{ width: '100%', padding: '9px 12px 9px 36px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.86rem', outline: 'none' }}
+                />
+              </div>
+
               <div className="stats-mini-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px', marginBottom: '20px' }}>
                 <div className="stat-item" style={{ background: '#eff6ff', padding: '12px 16px', borderRadius: '10px', border: '1px solid #bfdbfe' }}>
                   <div style={{ fontSize: '0.73rem', color: '#1d4ed8', textTransform: 'uppercase', fontWeight: 700 }}>Total Transactions</div>
@@ -1114,7 +1126,19 @@ export default function Suppliers({ type }) {
               ) : (
                 <div style={{background: 'white', borderRadius: '10px', border: '1px solid #e2e8f0', overflow: 'hidden'}}>
                   <DataTable 
-                    value={datatableRows} 
+                    value={ledgerSearch.trim() ? datatableRows.filter(r => {
+                      if (r.isOpening) return false;
+                      const q = ledgerSearch.toLowerCase();
+                      return (
+                        (r.product_name || '').toLowerCase().includes(q) ||
+                        (r.brand || '').toLowerCase().includes(q) ||
+                        (r.vehicle_number || '').toLowerCase().includes(q) ||
+                        (r.gatepass || '').toLowerCase().includes(q) ||
+                        (r.payment_type || '').toLowerCase().includes(q) ||
+                        String(r.total_amount || '').includes(q) ||
+                        String(r.paid_amount || '').includes(q)
+                      );
+                    }) : datatableRows} 
                     dataKey="id"
                     scrollable 
                     scrollHeight={isLedgerMaximized ? "calc(100vh - 380px)" : "380px"} 
