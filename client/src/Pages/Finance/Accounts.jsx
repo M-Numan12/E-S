@@ -1634,7 +1634,7 @@ export default function Accounts() {
                           method: 'PUT',
                           headers: { Authorization: `Bearer ${token}` }
                         });
-                        await fetchAllData();
+                        window.dispatchEvent(new CustomEvent('erp:db-sync', { detail: { source: 'local' } }));
                       } catch (err) {
                         console.error('Failed to toggle pin:', err);
                       }
@@ -2526,7 +2526,7 @@ export default function Accounts() {
                     const errData = await res.json().catch(() => ({}));
                     throw new Error(errData.error || errData.msg || 'Failed to add funds');
                   }
-                  await fetchAllData();
+                  window.dispatchEvent(new CustomEvent('erp:db-sync', { detail: { source: 'local' } }));
                   setAddFundsModal(null);
                 } catch (err) {
                   alert(err.message || 'Failed to add funds');
@@ -2611,7 +2611,7 @@ export default function Accounts() {
                     const errData = await res.json().catch(() => ({}));
                     throw new Error(errData.error || errData.msg || 'Failed to update balance');
                   }
-                  await fetchAllData();
+                  window.dispatchEvent(new CustomEvent('erp:db-sync', { detail: { source: 'local' } }));
                   setEditCurrentModal(null);
                 } catch (err) {
                   alert(err.message || 'Failed to update balance');
