@@ -1444,6 +1444,9 @@ export default function Accounts() {
           {user?.role === 'admin' && (
             <Button label="Add Funds" icon="pi pi-wallet" onClick={() => setAddFundsModal({ accountId: filteredAccounts[0]?.id || '', amount: '', notes: '' })} className="p-button-success" style={{ borderRadius: '12px', background: '#16a34a', borderColor: '#16a34a' }} />
           )}
+          {user?.role === 'admin' && (
+            <Button label="New Cash Counter" icon="pi pi-plus-circle" onClick={() => { setEditId(null); setForm({ bank_name: "Cash Account", account_title: "Main Counter", account_number: "CASH-W", opening_balance: 0 }); setShowModal(true); }} className="p-button-secondary" style={{ borderRadius: '12px' }} />
+          )}
           <Button label="Add Bank Account" icon="pi pi-plus" onClick={() => { setEditId(null); setForm({ bank_name: "", account_title: "", account_number: "", opening_balance: 0 }); setShowModal(true); }} className="p-button-primary" style={{ borderRadius: '12px' }} />
         </div>
 
@@ -1617,7 +1620,7 @@ export default function Accounts() {
             return (
               <ActionMenu
                 onEdit={acc.isDefaultAdmin || !isAdmin ? null : () => setEditCurrentModal({ acc, currentBalance: String(acc.calculated_balance ?? 0) })}
-                onDelete={checkIsCash(acc) || acc.isDefaultAdmin || !isAdmin ? null : () => {
+                onDelete={acc.isDefaultAdmin || !isAdmin ? null : () => {
                   if (window.confirm(`Are you sure you want to delete ${acc.bank_name}?`)) {
                     handleDelete(acc.id);
                   }
