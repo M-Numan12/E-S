@@ -788,7 +788,7 @@ export default function Expenses({ type }) {
                         {banks.filter(b => {
                           const name = b.bank_name.toLowerCase().trim();
                           if (name === 'cash' || name === 'cash account') return false;
-                          return (b.module_type || 'Wholesale') === activeTab;
+                          return true;
                         }).map(b => {
                           const digits = b.account_number ? b.account_number.slice(-4) : '';
                           return <option key={b.id} value={`${b.bank_name} ${digits ? `(****${digits})` : ''}`}>{b.bank_name} {digits ? `(****${digits})` : ''}</option>;
