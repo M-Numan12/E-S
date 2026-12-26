@@ -760,7 +760,7 @@ export default function Expenses({ type }) {
                       {banks.some(b => {
                         const name = b.bank_name.toLowerCase().trim();
                         if (name === 'cash' || name === 'cash account') return false;
-                        return (b.module_type || 'Wholesale') === activeTab;
+                        return true;
                       }) && (
                         <option value="Bank">Bank Transfer</option>
                       )}
