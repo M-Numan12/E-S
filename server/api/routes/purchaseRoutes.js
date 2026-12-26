@@ -77,13 +77,6 @@ router.get('/supplier/:supplierId', auth, async (req, res) => {
     let params = [req.params.supplierId];
 
     let pIdx = 2;
-    if (!isAdmin(req)) {
-      query += ` AND p.module_type = $${pIdx++}`;
-      params.push(req.user.module_type || 'Retail 1');
-    } else if (type) {
-      query += ` AND p.module_type = $${pIdx++}`;
-      params.push(type);
-    }
 
     if (from && to) {
       query += ` AND p.purchase_date >= $${pIdx++} AND p.purchase_date <= $${pIdx++}`;
