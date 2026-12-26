@@ -2,23 +2,11 @@ const pool = require('../config/db');
 
 const isAdmin = (req) => req.user.role === 'admin';
 
-// Get all products (with isolation)
+// Get all products (shared across Wholesale and Retail 1)
 exports.getProducts = async (req, res) => {
   try {
-    const { type } = req.query; // e.g. ?type=Wholesale
-    let query = 'SELECT * FROM products';
-    let params = [];
-
-    if (!isAdmin(req)) {
-      query += ' WHERE module_type = $1';
-      params.push(req.user.module_type || 'Retail 1');
-    } else if (type) {
-      query += ' WHERE module_type=$1';
-      params.push(type);
-    }
-
-    query += ' ORDER BY created_at DESC';
-    const result = await pool.query(query, params);
+    const query = 'SELECT * FROM products ORDER BY created_at DESC';
+    const result = await pool.query(query);
     res.json(result.rows);
   } catch (err) { 
     console.error('Product Controller Error:', err);
