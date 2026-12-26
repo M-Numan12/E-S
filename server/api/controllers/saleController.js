@@ -752,9 +752,8 @@ exports.updateSale = async (req, res) => {
   }
 };
 
-// Delete a sale - Admin only
+// Delete a sale (reverts stock, customer balance, and vehicle earnings for any date)
 exports.deleteSale = async (req, res) => {
-  if (!isAdmin(req)) return res.status(403).json({ error: 'Access denied' });
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
