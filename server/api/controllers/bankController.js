@@ -207,9 +207,10 @@ async function updateBankAccountsCurrentBalances(poolOrClient) {
 // Get real-time balances for all accounts
 exports.getBalances = async (req, res) => {
   try {
+    await pool.query("ALTER TABLE bank_accounts ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT false");
     await updateBankAccountsCurrentBalances(pool);
     const accountsRes = await pool.query(
-      "SELECT id, bank_name, account_title, account_number, current_balance, module_type FROM bank_accounts WHERE COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY id ASC"
+      "SELECT id, bank_name, account_title, account_number, current_balance, module_type, is_pinned FROM bank_accounts WHERE COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY COALESCE(is_pinned, false) DESC, id ASC"
     );
 
     const balances = { 'Cash': 0 };
@@ -273,12 +274,26 @@ exports.getAllBalances = async (req, res) => {
 // Get all banks
 exports.getBanks = async (req, res) => {
   try {
+    await pool.query("ALTER TABLE bank_accounts ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT false");
     await updateBankAccountsCurrentBalances(pool);
     const includeRecipients = req.query.include_recipients === 'true';
     const result = includeRecipients
-      ? await pool.query("SELECT * FROM bank_accounts WHERE COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY id ASC")
-      : await pool.query("SELECT * FROM bank_accounts WHERE COALESCE(module_type, '') != 'Admin Recipient' AND COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY id ASC");
+      ? await pool.query("SELECT * FROM bank_accounts WHERE COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY COALESCE(is_pinned, false) DESC, id ASC")
+      : await pool.query("SELECT * FROM bank_accounts WHERE COALESCE(module_type, '') != 'Admin Recipient' AND COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY COALESCE(is_pinned, false) DESC, id ASC");
     res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.togglePinBank = async (req, res) => {
+  try {
+    await pool.query("ALTER TABLE bank_accounts ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT false");
+    const result = await pool.query(
+      "UPDATE bank_accounts SET is_pinned = NOT COALESCE(is_pinned, false) WHERE id = $1 RETURNING *",
+      [req.params.id]
+    );
+    res.json(result.rows[0] || { success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

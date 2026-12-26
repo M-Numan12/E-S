@@ -1623,6 +1623,22 @@ export default function Accounts() {
                 bypassConfirm={true}
                 extraItems={[
                   {
+                    label: acc.is_pinned ? 'Unpin Bank' : 'Pin Bank (Show First)',
+                    icon: 'pi pi-thumbtack',
+                    command: async () => {
+                      try {
+                        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                        await fetch(`${API_BASE_URL}/banks/${acc.id}/pin`, {
+                          method: 'PUT',
+                          headers: { Authorization: `Bearer ${token}` }
+                        });
+                        await fetchAllData();
+                      } catch (err) {
+                        console.error('Failed to toggle pin:', err);
+                      }
+                    }
+                  },
+                  {
                     label: 'View Ledger',
                     icon: 'pi pi-book',
                     command: () => { setSelectedLedgerAccount(acc); setDateFilter('Today'); setShowLedger(true); }

@@ -18,6 +18,9 @@ router.post('/', auth, bankController.addBank);
 // Update a bank account
 router.put('/:id', auth, bankController.updateBank);
 
+// Pin / unpin a bank account
+router.put('/:id/pin', auth, bankController.togglePinBank);
+
 // Delete a bank
 router.delete('/:id', auth, bankController.deleteBank);
 
