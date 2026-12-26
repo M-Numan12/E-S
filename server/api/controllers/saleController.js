@@ -864,17 +864,30 @@ exports.updateSaleItem = async (req, res) => {
       [n_qty, n_rate, new_subtotal, item_id, new_product_name || null]
     );
 
+    const saleBefore = await client.query('SELECT customer_id, delivery_charges FROM sales WHERE id = $1', [sale_id]);
+    const customer_id = saleBefore.rows[0]?.customer_id;
+    let total_balance_diff = subtotal_diff;
+    if (delivery_charges !== undefined && delivery_charges !== '') {
+      const oldDel = parseFloat(saleBefore.rows[0]?.delivery_charges || 0);
+      const newDel = parseFloat(delivery_charges) || 0;
+      const delDiff = newDel - oldDel;
+      if (!isNaN(delDiff) && delDiff !== 0) {
+        total_balance_diff += delDiff;
+      }
+    }
+
     await client.query(
       `UPDATE sales SET 
         total_amount = total_amount + $1, 
-        net_amount = net_amount + $1, 
-        balance_amount = balance_amount + $1,
-        vehicle_number = COALESCE($3, vehicle_number),
-        delivery_charges = COALESCE($4, delivery_charges),
-        created_at = COALESCE($5::timestamp, created_at)
-       WHERE id = $2`,
+        net_amount = net_amount + $2, 
+        balance_amount = balance_amount + $2,
+        vehicle_number = COALESCE($4, vehicle_number),
+        delivery_charges = COALESCE($5, delivery_charges),
+        created_at = COALESCE($6::timestamp, created_at)
+       WHERE id = $3`,
       [
         subtotal_diff,
+        total_balance_diff,
         sale_id,
         vehicle_number !== undefined ? vehicle_number : null,
         delivery_charges !== undefined && delivery_charges !== '' ? parseFloat(delivery_charges) : null,
@@ -882,12 +895,10 @@ exports.updateSaleItem = async (req, res) => {
       ]
     );
 
-    const sale = await client.query('SELECT customer_id FROM sales WHERE id = $1', [sale_id]);
-    const customer_id = sale.rows[0].customer_id;
-    if (customer_id && !isNaN(subtotal_diff) && subtotal_diff !== 0) {
+    if (customer_id && !isNaN(total_balance_diff) && total_balance_diff !== 0) {
       await client.query(
         'UPDATE customers SET balance = balance + $1 WHERE id = $2',
-        [subtotal_diff, customer_id]
+        [total_balance_diff, customer_id]
       );
     }
 
