@@ -75,6 +75,8 @@ export default function Suppliers({ type }) {
   const [ledgerFrom, setLedgerFrom] = useState(supplierTodayStr);
   const [ledgerTo, setLedgerTo] = useState(supplierTodayStr);
   const [ledgerFilter, setLedgerFilter] = useState("today");
+  const [receivePayModal, setReceivePayModal] = useState(null);
+  const [savingReceivePay, setSavingReceivePay] = useState(false);
   const [ledgerSearch, setLedgerSearch] = useState("");
    const [ledgerData, setLedgerData] = useState([]);
   const [ledgerOpeningBalance, setLedgerOpeningBalance] = useState(0);
@@ -683,7 +685,8 @@ export default function Suppliers({ type }) {
               onDelete={() => handleDelete(rec.id)}
               extraItems={[
                 { label: 'View Ledger', icon: 'pi pi-book', command: () => openLedger(rec) },
-                { label: 'Make Payment', icon: 'pi pi-money-bill', command: () => openPayment(rec) }
+                { label: 'Make Payment', icon: 'pi pi-money-bill', command: () => openPayment(rec) },
+                { label: 'Receive Payment', icon: 'pi pi-download', command: () => setReceivePayModal({ supplier: rec, amount: '', payment_type: 'Cash', notes: 'Payment Received from Supplier' }) }
               ]}
             />
           )} style={{ textAlign: 'center', width: '80px' }} />
@@ -1665,6 +1668,94 @@ export default function Suppliers({ type }) {
         </div>
         );
       })()}
+
+      {receivePayModal && (
+        <div className="modal-overlay" onClick={() => setReceivePayModal(null)} style={{ zIndex: 100000 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px', width: '95%', borderRadius: '16px', zIndex: 100001 }}>
+            <div className="modal-header">
+              <h3>Receive Payment: {receivePayModal.supplier?.company || receivePayModal.supplier?.name}</h3>
+              <button className="modal-close" onClick={() => setReceivePayModal(null)}><X size={20} /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const amt = parseFloat(receivePayModal.amount || 0);
+                if (isNaN(amt) || amt <= 0) return;
+                setSavingReceivePay(true);
+                try {
+                  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                  const res = await fetch(`${API_BASE_URL}/purchases/payment`, {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                      supplier_id: receivePayModal.supplier.id,
+                      paid_amount: -Math.abs(amt),
+                      payment_type: receivePayModal.payment_type || 'Cash',
+                      notes: receivePayModal.notes || 'Payment Received from Supplier',
+                      module_type: activeTab
+                    })
+                  });
+                  if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || errData.msg || 'Failed to receive payment');
+                  }
+                  await fetchRecords();
+                  setReceivePayModal(null);
+                } catch (err) {
+                  alert(err.message || 'Failed to receive payment');
+                } finally {
+                  setSavingReceivePay(false);
+                }
+              }}
+              style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Amount Received (Rs.) *</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={receivePayModal.amount}
+                  onChange={(e) => setReceivePayModal({ ...receivePayModal, amount: e.target.value })}
+                  placeholder="Enter amount"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Payment Method</label>
+                <select
+                  value={receivePayModal.payment_type}
+                  onChange={(e) => setReceivePayModal({ ...receivePayModal, payment_type: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white' }}
+                >
+                  <option value="Cash">Cash</option>
+                  <option value="Bank">Bank</option>
+                  <option value="Check">Check</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Notes</label>
+                <input
+                  type="text"
+                  value={receivePayModal.notes}
+                  onChange={(e) => setReceivePayModal({ ...receivePayModal, notes: e.target.value })}
+                  placeholder="Optional notes"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn-secondary" onClick={() => setReceivePayModal(null)}>Cancel</button>
+                <button type="submit" className="btn-primary" disabled={savingReceivePay}>
+                  {savingReceivePay ? 'Saving...' : 'Save Payment'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
