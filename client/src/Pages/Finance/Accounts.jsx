@@ -149,8 +149,10 @@ export default function Accounts() {
     return [
       ...accounts.filter(a => {
         if (a.module_type === 'Admin Recipient') return false;
-        if (targetModule === 'Wholesale') return !a.module_type || a.module_type === 'Wholesale';
-        return a.module_type === targetModule;
+        const accNum = (a.account_number || '').toUpperCase().trim();
+        // Keep only one shared Cash Account (CASH-W / Main Counter), hide duplicate Retail cash counters
+        if (accNum === 'CASH-R1' || accNum === 'CASH-R2' || accNum === 'CASH-R3') return false;
+        return true;
       }),
       ...(includeRecipients ? baseRecipients : [])
     ];

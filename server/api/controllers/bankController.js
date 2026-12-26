@@ -209,7 +209,7 @@ exports.getBalances = async (req, res) => {
   try {
     await updateBankAccountsCurrentBalances(pool);
     const accountsRes = await pool.query(
-      "SELECT id, bank_name, account_title, account_number, current_balance, module_type FROM bank_accounts ORDER BY id ASC"
+      "SELECT id, bank_name, account_title, account_number, current_balance, module_type FROM bank_accounts WHERE COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY id ASC"
     );
 
     const balances = { 'Cash': 0 };
@@ -275,27 +275,9 @@ exports.getBanks = async (req, res) => {
   try {
     await updateBankAccountsCurrentBalances(pool);
     const includeRecipients = req.query.include_recipients === 'true';
-    const isAdminUser = req.user.role === 'admin';
-    let result;
-    if (isAdminUser) {
-      if (includeRecipients) {
-        result = await pool.query('SELECT * FROM bank_accounts ORDER BY id ASC');
-      } else {
-        result = await pool.query("SELECT * FROM bank_accounts WHERE COALESCE(module_type, '') != 'Admin Recipient' ORDER BY id ASC");
-      }
-    } else {
-      if (includeRecipients) {
-        result = await pool.query(
-          "SELECT * FROM bank_accounts WHERE module_type = $1 OR module_type = 'Admin Recipient' ORDER BY id ASC",
-          [req.user.module_type || 'Retail 1']
-        );
-      } else {
-        result = await pool.query(
-          "SELECT * FROM bank_accounts WHERE module_type = $1 AND COALESCE(module_type, '') != 'Admin Recipient' ORDER BY id ASC",
-          [req.user.module_type || 'Retail 1']
-        );
-      }
-    }
+    const result = includeRecipients
+      ? await pool.query("SELECT * FROM bank_accounts WHERE COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY id ASC")
+      : await pool.query("SELECT * FROM bank_accounts WHERE COALESCE(module_type, '') != 'Admin Recipient' AND COALESCE(UPPER(account_number), '') NOT IN ('CASH-R1', 'CASH-R2', 'CASH-R3') ORDER BY id ASC");
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
