@@ -6,20 +6,10 @@ const isAdmin = (req) => req.user.role === 'admin';
 // Get all vehicles
 exports.getVehicles = async (req, res) => {
   try {
-    const { type, ownership_type } = req.query;
+    const { ownership_type } = req.query;
     let query = 'SELECT * FROM vehicles';
     let params = [];
     let conditions = ['(is_deleted IS NOT TRUE)'];
-
-    if (isAdmin(req)) {
-      if (type) {
-        params.push(type);
-        conditions.push(`module_type = $${params.length}`);
-      }
-    } else {
-      params.push(req.user.module_type || 'Retail 1');
-      conditions.push(`module_type = $${params.length}`);
-    }
 
     if (ownership_type) {
       params.push(ownership_type);
