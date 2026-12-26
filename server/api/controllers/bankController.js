@@ -55,7 +55,7 @@ async function updateBankAccountsCurrentBalances(poolOrClient) {
     const safeColName = 'current_balance';
 
     const allAccountsRes = await poolOrClient.query(
-      "SELECT id, bank_name, account_title, account_number, opening_balance, module_type FROM bank_accounts"
+      "SELECT id, bank_name, account_title, account_number, opening_balance, module_type, created_at FROM bank_accounts"
     );
     const allAccounts = allAccountsRes.rows;
     
@@ -155,6 +155,9 @@ async function updateBankAccountsCurrentBalances(poolOrClient) {
       txns.forEach((t, idx) => {
         if (t.pt === 'Deduction') return;
         const key = findKey(t.pt, modAccounts);
+        if (key === 'Cash' && cashAcc?.created_at && t.date < new Date(cashAcc.created_at)) {
+          return;
+        }
         if (balMap[key] === undefined) balMap[key] = 0;
         
         if (t.type === 'income') {
