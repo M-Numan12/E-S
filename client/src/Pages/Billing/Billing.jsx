@@ -14,10 +14,8 @@ export default function Billing({ type }) {
   const getModuleType = () => {
     if (type) return type;
     
-    // If logged-in user is admin and no type prop is passed, let admin switch tabs
-    if (user?.role === 'admin') {
-      return adminActiveTab;
-    }
+    // Let all users switch between Wholesale and Retail 1 tabs when no type prop is passed
+    return adminActiveTab;
 
     try {
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
@@ -33,7 +31,7 @@ export default function Billing({ type }) {
   };
 
   const moduleType = getModuleType();
-  const showAdminSwitcher = !type && user?.role === 'admin';
+  const showAdminSwitcher = !type;
 
   const renderContent = () => {
     if (moduleType === 'Retail 1') {
