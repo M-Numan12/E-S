@@ -17,7 +17,7 @@ exports.getSales = async (req, res) => {
     let query = 'SELECT s.*, u.name AS cashier_name FROM sales s LEFT JOIN users u ON s.user_id = u.id';
     let params = [];
 
-    const activeTab = isAdmin(req) ? type : (req.user.module_type || 'Retail 1');
+    const activeTab = type || (isAdmin(req) ? '' : (req.user.module_type || 'Retail 1'));
 
     let conditions = [];
     if (activeTab) {
