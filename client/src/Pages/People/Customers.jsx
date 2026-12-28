@@ -574,7 +574,7 @@ export default function Customers({ type }) {
           customer_address: selectedCustomer.address || "",
           amount: amt,
           payment_type: finalPaymentType,
-          payment_date: paymentDate || new Date().toISOString(),
+          payment_date: (!paymentDate || paymentDate === new Date().toLocaleDateString('en-CA')) ? new Date().toISOString() : paymentDate,
           previousBalance: previousBal,
           newBalance: remBal,
           isAdvance: remBal < 0
