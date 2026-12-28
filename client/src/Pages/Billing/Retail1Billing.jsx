@@ -1712,6 +1712,11 @@ export default function Retail1Billing({ type }) {
             <Column header="Date" body={(s) => new Date(s.created_at).toLocaleDateString('en-GB')} sortable field="created_at" />
             <Column header="Bill No" body={(s) => `#SAL-${s.id}`} sortable field="id" />
             <Column header="Customer" field="customer_name" sortable />
+            {user?.role === 'admin' && (
+              <Column header="Created By" body={(s) => (
+                <span style={{ fontWeight: 600, color: '#0369a1', fontSize: '0.82rem' }}>{s.cashier_name || '—'}</span>
+              )} sortable field="cashier_name" />
+            )}
             <Column header="Phone" body={(s) => s.customer_phone || "—"} />
             <Column header="Items Sold" body={(s) => {
               const items = typeof s.items === 'string' ? JSON.parse(s.items) : (s.items || []);
