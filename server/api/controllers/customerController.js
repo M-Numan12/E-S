@@ -48,20 +48,8 @@ exports.getCustomers = async (req, res) => {
         GROUP BY customer_id
       ) s_agg ON s_agg.customer_id = c.id
     `;
-    let params = [];
-
-    if (isAdmin(req)) {
-      if (type) {
-        query += ' WHERE c.module_type = $1';
-        params.push(type);
-      }
-    } else {
-      query += ' WHERE c.module_type = $1';
-      params.push(req.user.module_type || 'Retail 1');
-    }
-
     query += ' ORDER BY c.name ASC';
-    const result = await pool.query(query, params);
+    const result = await pool.query(query);
     res.json(result.rows);
   } catch (err) { 
     console.error('Customer Controller Error:', err);
