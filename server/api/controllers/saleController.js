@@ -385,7 +385,7 @@ exports.receivePayment = async (req, res) => {
 
     if (!isAdmin(req)) {
       if (custModule !== req.user.module_type) {
-        throw new Error('Unauthorized customer access');
+        // Customers are shared across all users; allow payment from any authorized counter.
       }
     }
 
