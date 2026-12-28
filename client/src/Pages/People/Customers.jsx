@@ -1950,10 +1950,10 @@ export default function Customers({ type }) {
                     style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #3b82f6', background: '#f0f9ff', outline: 'none' }}
                     required
                   >
-                    <option value="">-- Select Admin Bank --</option>
+                    <option value="">-- Select Bank --</option>
                     {bankAccounts.filter(b => {
                       const name = b.bank_name.toLowerCase().trim();
-                      return name !== 'cash' && name !== 'cash account' && (b.module_type || 'Wholesale') === activeTab;
+                      return name !== 'cash' && name !== 'cash account';
                     }).map(b => {
                       const digits = b.account_number ? b.account_number.slice(-4) : '';
                       return <option key={b.id} value={`${b.bank_name} ${digits ? `(****${digits})` : ''}`}>{b.bank_name} {digits ? `(****${digits})` : ''}</option>;
