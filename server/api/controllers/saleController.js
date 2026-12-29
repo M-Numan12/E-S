@@ -105,7 +105,7 @@ exports.createSale = async (req, res) => {
       steel_labour
     } = req.body;
 
-    const finalModule = isAdmin(req) ? (sale_type || 'Wholesale') : (req.user.module_type || 'Retail 1');
+    const finalModule = sale_type || (req.user.module_type === 'Wholesale & Retail 1' ? 'Wholesale' : (req.user.module_type || 'Wholesale'));
 
     // 0. Walk-in Customer Credit Restriction Check
     const genericWalkInNames = ['walk-in customer', 'walking customer', 'walk-in', 'walking'];
@@ -122,9 +122,9 @@ exports.createSale = async (req, res) => {
     // Auto-Create or find Customer
     let finalCustomerId = null;
     if (customer_name && !genericWalkInNames.includes(cleanCustomerName)) {
-      let cQuery = 'SELECT id FROM customers WHERE name=$1 AND module_type=$2';
-      let cParams = [customer_name, finalModule];
-      if (customer_phone) { cQuery += ' AND phone=$3'; cParams.push(customer_phone); }
+      let cQuery = 'SELECT id FROM customers WHERE LOWER(TRIM(name)) = LOWER(TRIM($1))';
+      let cParams = [customer_name];
+      if (customer_phone) { cQuery += ' AND phone=$2'; cParams.push(customer_phone); }
 
       let c = await client.query(cQuery, cParams);
       if (c.rows.length > 0) {
