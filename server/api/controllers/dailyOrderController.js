@@ -140,7 +140,7 @@ exports.createDailyOrder = async (req, res) => {
     let finalName = (customer_name || '').trim();
     let finalPhone = (customer_phone || '').trim();
     let finalAddress = (customer_address || '').trim();
-    let finalModule = isAdmin(req) ? (module_type && module_type !== 'All' ? module_type : 'Wholesale') : (req.user.module_type || 'Retail 1');
+    let finalModule = (module_type && module_type !== 'All') ? module_type : (req.user.module_type === 'Wholesale & Retail 1' ? 'Wholesale' : (req.user.module_type || 'Wholesale'));
 
     if (resolvedCustomerId) {
       const custRes = await pool.query(
@@ -149,9 +149,6 @@ exports.createDailyOrder = async (req, res) => {
       );
       if (custRes.rows.length > 0) {
         const cust = custRes.rows[0];
-        if (!isAdmin(req) && (cust.module_type || 'Wholesale') !== (req.user.module_type || 'Retail 1')) {
-          return res.status(403).json({ error: 'Unauthorized customer counter access' });
-        }
         if (!finalName) finalName = cust.name;
         if (!finalPhone) finalPhone = cust.phone || '';
         if (!finalAddress) finalAddress = cust.address || '';
