@@ -63,8 +63,7 @@ exports.getDailyOrders = async (req, res) => {
         conditions.push(`COALESCE(o.module_type, 'Wholesale') NOT IN ('Retail 2', 'Retail 3')`);
       }
     } else {
-      params.push(req.user.module_type || 'Retail 1');
-      conditions.push(`o.module_type = $${params.length}`);
+      conditions.push(`COALESCE(o.module_type, 'Wholesale') NOT IN ('Retail 2', 'Retail 3')`);
     }
 
     if (date) {
