@@ -442,6 +442,7 @@ async function sendWhatsAppBill(sale, items) {
       `*Bill No:* #00${sale.id}\n` +
       `*Date:* ${dateStr}\n` +
       `*Time:* ${timeStr}\n` +
+      `*Post By:* ${sale.cashier_name || sale.post_by || 'Staff'}\n` +
       `*Customer:* ${sale.customer_name || 'Walk-in Customer'}\n` +
       `*Phone:* ${sale.customer_phone || 'N/A'}\n` +
       `*Payment Mode:* ${sale.payment_type || 'Cash'}\n` +
@@ -456,6 +457,7 @@ async function sendWhatsAppBill(sale, items) {
       `*Bill No:* #00${sale.id}\n` +
       `*Date:* ${dateStr}\n` +
       `*Time:* ${timeStr}\n` +
+      `*Post By:* ${sale.cashier_name || sale.post_by || 'Staff'}\n` +
       `*Customer:* ${sale.customer_name || 'Walk-in Customer'}\n` +
       `*Phone:* ${sale.customer_phone || 'N/A'}\n` +
       `*Payment Mode:* ${sale.payment_type || 'Cash'}\n` +

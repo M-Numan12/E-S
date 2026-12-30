@@ -732,7 +732,8 @@ exports.updateSale = async (req, res) => {
         customer_balance: customerBalance,
         payment_type,
         vehicle_number: [vNumber1, vNumber2].filter(Boolean).join(' / '),
-        sale_type: finalModule
+        sale_type: finalModule,
+        cashier_name: req.user?.name || req.user?.email || 'Staff'
       }).catch(err => console.warn('Background WhatsApp bill update failed:', err.message));
     }
   } catch (err) {
