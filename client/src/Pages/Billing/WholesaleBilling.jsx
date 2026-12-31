@@ -399,7 +399,7 @@ export default function WholesaleBilling({ type }) {
     setProducts(Array.isArray(prods) ? prods : []);
     setSales(Array.isArray(sls) ? sls : []);
     setVehicles(Array.isArray(vehs) ? vehs : []);
-    setBankAccounts(Array.isArray(banks) ? banks.filter(b => b.module_type !== 'Admin Recipient' && (b.module_type || 'Wholesale') === activeTab) : []);
+    setBankAccounts(Array.isArray(banks) ? banks.filter(b => b.module_type !== 'Admin Recipient') : []);
     setCustomers(Array.isArray(custs) ? custs : []);
     if (Array.isArray(labours)) {
       setLabourGroups([...new Set(labours.map(l => l.group_name))]);
