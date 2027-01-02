@@ -88,6 +88,7 @@ export default function Stock({ type }) {
     { name: "Sand", icon: "🏖️" },
     { name: "Tiles Bond", icon: "🔗" },
     { name: "Chips", icon: "⚪" },
+    { name: "Slaip", icon: "📦" },
     { name: "Other", icon: "📦" }
   ];
 
