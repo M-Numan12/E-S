@@ -1291,13 +1291,7 @@ exports.transferBetweenCustomers = async (req, res) => {
       return res.status(404).json({ error: 'Customer record nahi mila.' });
     }
 
-    if (!isAdmin(req)) {
-      const userMod = req.user.module_type || 'Retail 1';
-      if ((fromCust.module_type || 'Wholesale') !== userMod || (toCust.module_type || 'Wholesale') !== userMod) {
-        await client.query('ROLLBACK');
-        return res.status(403).json({ error: 'Unauthorized customer counter access.' });
-      }
-    }
+    // Customers are shared across all users; allow transfer between any customers.
 
     const parsedItems = [];
     let fromTotal = 0;
