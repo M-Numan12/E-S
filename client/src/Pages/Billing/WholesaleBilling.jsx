@@ -183,6 +183,42 @@ export default function WholesaleBilling({ type }) {
   const [steelLabour, setSteelLabour] = useState("");
 
   const [showRegModal, setShowRegModal] = useState(false);
+  const [showWalkInModal, setShowWalkInModal] = useState(false);
+  const [walkInSearch, setWalkInSearch] = useState("");
+  const [walkInLedgerCust, setWalkInLedgerCust] = useState(null);
+
+  const walkInCustomers = useMemo(() => {
+    const map = new Map();
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const generic = new Set(['walk-in customer', 'walking customer', 'walk-in', 'walking', '']);
+    (sales || []).forEach(s => {
+      if (s.customer_id) return;
+      const name = (s.customer_name || '').trim();
+      if (generic.has(name.toLowerCase())) return;
+      const key = `${name.toLowerCase()}__${(s.customer_phone || '').trim()}`;
+      const net = parseFloat(s.net_amount || 0);
+      const paid = parseFloat(s.paid_amount || 0);
+      const dt = new Date(s.created_at).getTime() || 0;
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          name,
+          phone: s.customer_phone || '',
+          address: s.customer_address || '',
+          balance: 0,
+          lastDate: dt,
+          rows: []
+        });
+      }
+      const entry = map.get(key);
+      entry.balance += (net - paid);
+      if (dt > entry.lastDate) entry.lastDate = dt;
+      entry.rows.push(s);
+    });
+    return Array.from(map.values())
+      .filter(c => c.lastDate >= cutoff || Math.abs(c.balance) > 0.01)
+      .sort((a, b) => b.lastDate - a.lastDate);
+  }, [sales]);
   const [regModalName, setRegModalName] = useState('');
   const [regModalPhone, setRegModalPhone] = useState('');
   const [regModalAddress, setRegModalAddress] = useState('');
@@ -1095,6 +1131,11 @@ export default function WholesaleBilling({ type }) {
             {editId ? <><Pencil size={18} /> Editing Sale #{editId}</> : <><Plus size={18} /> New Sale</>}
           </button>
           <button className={view === 'History' ? 'active' : ''} onClick={() => setView('History')}><History size={18} /> Sales History</button>
+          <button className="btn-secondary"
+            onClick={() => setShowWalkInModal(true)}
+            style={{ background: '#eff6ff', color: '#1d4ed8', borderColor: '#bfdbfe' }}>
+            <Users size={18} /> Walk-in Customers
+          </button>
           <button className="btn-secondary"
             onClick={() => setShowReturnModal(true)}
             style={{ background: '#fff1f2', color: '#e11d48', borderColor: '#fecdd3' }}>
@@ -2785,6 +2826,119 @@ export default function WholesaleBilling({ type }) {
           </div>
         </div>
       </Dialog>
+
+      {showWalkInModal && (
+        <div className="modal-overlay" onClick={() => setShowWalkInModal(false)} style={{ zIndex: 100000 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '720px', width: '95%', borderRadius: '16px', zIndex: 100001 }}>
+            <div className="modal-header">
+              <div className="header-info">
+                <h3>Walk-in Customers (Last 30 Days &amp; Active Balances)</h3>
+              </div>
+              <button className="modal-close" onClick={() => setShowWalkInModal(false)}><X size={20} /></button>
+            </div>
+            <div style={{ padding: '16px 20px' }}>
+              <input
+                type="text"
+                value={walkInSearch}
+                onChange={(e) => setWalkInSearch(e.target.value)}
+                placeholder="Search walk-in customer by name or phone..."
+                style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', marginBottom: '12px' }}
+              />
+              <div style={{ maxHeight: '380px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '10px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
+                  <thead>
+                    <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                      <th style={{ padding: '10px', textAlign: 'left' }}>Name</th>
+                      <th style={{ padding: '10px', textAlign: 'left' }}>Phone</th>
+                      <th style={{ padding: '10px', textAlign: 'right' }}>Balance</th>
+                      <th style={{ padding: '10px', textAlign: 'center', width: '70px' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {walkInCustomers
+                      .filter(c => !walkInSearch.trim() || c.name.toLowerCase().includes(walkInSearch.toLowerCase()) || (c.phone || '').includes(walkInSearch))
+                      .map(wc => (
+                        <tr
+                          key={wc.key}
+                          onClick={() => {
+                            setCustomerName(wc.name);
+                            setCustomerPhone(wc.phone || '');
+                            setCustomerAddress(wc.address || '');
+                            setShowWalkInModal(false);
+                          }}
+                          style={{ borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}
+                        >
+                          <td style={{ padding: '10px', fontWeight: 700, color: '#1e293b' }}>{wc.name}</td>
+                          <td style={{ padding: '10px', color: '#475569' }}>{wc.phone || '—'}</td>
+                          <td style={{ padding: '10px', textAlign: 'right', fontWeight: 700, color: wc.balance > 0 ? '#dc2626' : wc.balance < 0 ? '#16a34a' : '#64748b' }}>
+                            Rs. {Math.abs(wc.balance).toLocaleString()} {wc.balance > 0 ? 'Dr' : wc.balance < 0 ? 'Cr' : ''}
+                          </td>
+                          <td style={{ padding: '10px', textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
+                            <ActionMenu
+                              extraItems={[
+                                { label: 'View Ledger', icon: 'pi pi-book', command: () => setWalkInLedgerCust(wc) },
+                                {
+                                  label: 'Select for Bill',
+                                  icon: 'pi pi-check',
+                                  command: () => {
+                                    setCustomerName(wc.name);
+                                    setCustomerPhone(wc.phone || '');
+                                    setCustomerAddress(wc.address || '');
+                                    setShowWalkInModal(false);
+                                  }
+                                }
+                              ]}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    {walkInCustomers.length === 0 && (
+                      <tr><td colSpan={4} style={{ padding: '20px', textAlign: 'center', color: '#64748b' }}>No walk-in customers found.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {walkInLedgerCust && (
+        <div className="modal-overlay" onClick={() => setWalkInLedgerCust(null)} style={{ zIndex: 100005 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '680px', width: '95%', borderRadius: '16px', zIndex: 100006 }}>
+            <div className="modal-header">
+              <div className="header-info">
+                <h3>Walk-in Ledger: {walkInLedgerCust.name}</h3>
+              </div>
+              <button className="modal-close" onClick={() => setWalkInLedgerCust(null)}><X size={20} /></button>
+            </div>
+            <div style={{ padding: '16px 20px', maxHeight: '420px', overflowY: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                    <th style={{ padding: '8px', textAlign: 'left' }}>Date</th>
+                    <th style={{ padding: '8px', textAlign: 'left' }}>Bill #</th>
+                    <th style={{ padding: '8px', textAlign: 'right' }}>Total</th>
+                    <th style={{ padding: '8px', textAlign: 'right' }}>Paid</th>
+                    <th style={{ padding: '8px', textAlign: 'right' }}>Balance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {walkInLedgerCust.rows.map(r => (
+                    <tr key={r.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '8px' }}>{new Date(r.created_at).toLocaleDateString('en-GB')}</td>
+                      <td style={{ padding: '8px', fontWeight: 600 }}>#SAL-{r.id}</td>
+                      <td style={{ padding: '8px', textAlign: 'right' }}>Rs. {parseFloat(r.net_amount || 0).toLocaleString()}</td>
+                      <td style={{ padding: '8px', textAlign: 'right', color: '#16a34a' }}>Rs. {parseFloat(r.paid_amount || 0).toLocaleString()}</td>
+                      <td style={{ padding: '8px', textAlign: 'right', fontWeight: 700 }}>Rs. {(parseFloat(r.net_amount || 0) - parseFloat(r.paid_amount || 0)).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
