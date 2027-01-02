@@ -25,6 +25,7 @@ const CATEGORIES = [
   { name: "Sand", icon: <Weight size={20} /> },
   { name: "Tiles Bond", icon: <Tag size={20} /> },
   { name: "Chips", icon: <BarChart3 size={20} /> },
+  { name: "Slaip", icon: <Package size={20} /> },
   { name: "Other", icon: <Package size={20} /> }
 ];
 
