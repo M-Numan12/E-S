@@ -179,6 +179,7 @@ export default function WholesaleBilling({ type }) {
   const [discount, setDiscount] = useState("");
   const [delivery, setDelivery] = useState("");
   const [paidAmount, setPaidAmount] = useState("");
+  const [billDescription, setBillDescription] = useState("");
   const [steelLabour, setSteelLabour] = useState("");
 
   const [showRegModal, setShowRegModal] = useState(false);
@@ -693,6 +694,7 @@ export default function WholesaleBilling({ type }) {
         paid_amount: parseFloat(paidAmount || 0),
         balance_amount: balance,
         payment_type: finalPaymentType,
+        notes: billDescription,
         sale_type: activeTab,
         sale_date: billDate,
         items: cart.map(item => ({
@@ -1555,6 +1557,14 @@ export default function WholesaleBilling({ type }) {
                           };
                         })} onChange={(e) => setSelectedBank(e.value)} placeholder="Select Receiving Bank" />
                       )}
+                      <InputText
+                        type="text"
+                        placeholder="Description / Notes (Optional)"
+                        value={billDescription}
+                        onChange={(e) => setBillDescription(e.target.value)}
+                        className="w-full"
+                        style={{ fontSize: '0.85rem', marginTop: '4px' }}
+                      />
                     </div>
                   </div>
 
