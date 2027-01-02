@@ -30,7 +30,7 @@ const CUSTOMERS_API = (API_BASE_URL + "/customers");
 const SALES_API = (API_BASE_URL + "/sales");
 const TRANSPORT_API = (API_BASE_URL + "/transport");
 
-const CATEGORIES = ["All", "Cement", "Steel", "Crush", "Bricks", "Sand", "Tiles Bond", "Chips", "Other"];
+const CATEGORIES = ["All", "Cement", "Steel", "Crush", "Bricks", "Sand", "Tiles Bond", "Chips", "Slaip", "Other"];
 
 const formatItemName = (brand, name) => {
   const b = (brand || '').trim();
