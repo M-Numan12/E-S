@@ -127,7 +127,7 @@ export default function Customers({ type }) {
   useEffect(() => {
     if (type) {
       setActiveTab(type);
-    } else if (user?.module_type && user?.role !== 'admin') {
+    } else if (user?.module_type && user?.role !== 'admin' && user.module_type !== 'Wholesale & Retail 1') {
       setActiveTab(user.module_type);
     }
   }, [type, user?.module_type, user?.email]);
@@ -819,7 +819,7 @@ export default function Customers({ type }) {
             </div>
           </div>
 
-          {user?.role === 'admin' && (!user?.module_type || user?.module_type === 'admin') && !type && (
+          {!type && (
             <div className="counter-switcher">
               <button className={activeTab === 'Wholesale' ? 'active' : ''} onClick={() => setActiveTab('Wholesale')}>Wholesale</button>
               <button className={activeTab === 'Retail 1' ? 'active' : ''} onClick={() => setActiveTab('Retail 1')}>Retail 1</button>
