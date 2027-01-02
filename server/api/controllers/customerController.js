@@ -48,8 +48,14 @@ exports.getCustomers = async (req, res) => {
         GROUP BY customer_id
       ) s_agg ON s_agg.customer_id = c.id
     `;
+    let params = [];
+    if (type) {
+      query += ` WHERE COALESCE(c.module_type, 'Wholesale') = $1`;
+      params.push(type);
+    }
+
     query += ' ORDER BY c.name ASC';
-    const result = await pool.query(query);
+    const result = await pool.query(query, params);
     res.json(result.rows);
   } catch (err) { 
     console.error('Customer Controller Error:', err);
