@@ -284,6 +284,7 @@ exports.createSale = async (req, res) => {
       paid_amount,
       balance_amount,
       customer_balance: customerBalance,
+      cashier_name: req.user?.name || req.user?.email || 'Staff',
       created_at: saleCreatedAt || new Date()
     };
     sendWhatsAppBill(fullSale, items).catch(err => console.error('WhatsApp failed:', err));
