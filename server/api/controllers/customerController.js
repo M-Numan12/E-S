@@ -49,7 +49,7 @@ exports.getCustomers = async (req, res) => {
       ) s_agg ON s_agg.customer_id = c.id
     `;
     let params = [];
-    if (type) {
+    if (type && type !== 'All' && type !== 'Wholesale & Retail 1') {
       query += ` WHERE COALESCE(c.module_type, 'Wholesale') = $1`;
       params.push(type);
     }
