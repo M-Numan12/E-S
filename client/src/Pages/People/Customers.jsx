@@ -145,6 +145,7 @@ export default function Customers({ type }) {
   const [savingBalanceAdjust, setSavingBalanceAdjust] = useState(false);
   const [receiveStockModal, setReceiveStockModal] = useState(null);
   const [savingReceiveStock, setSavingReceiveStock] = useState(false);
+  const [receiveStockSearch, setReceiveStockSearch] = useState("");
   const [editingLedgerRow, setEditingLedgerRow] = useState(null);
   const [savingLedgerEdit, setSavingLedgerEdit] = useState(false);
   const [ledgerProducts, setLedgerProducts] = useState([]);
@@ -2423,6 +2424,14 @@ export default function Customers({ type }) {
               style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
             >
               <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Search Product</label>
+                <input
+                  type="text"
+                  value={receiveStockSearch}
+                  onChange={(e) => setReceiveStockSearch(e.target.value)}
+                  placeholder="Search product by name or brand..."
+                  style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', marginBottom: '8px' }}
+                />
                 <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Select Product (Add Stock To) *</label>
                 <select
                   required
@@ -2439,7 +2448,10 @@ export default function Customers({ type }) {
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white' }}
                 >
                   <option value="">-- Choose Product --</option>
-                  {ledgerProducts.map(p => (
+                  {ledgerProducts
+                    .filter(p => !receiveStockSearch.trim() || formatItemName(p.brand, p.name).toLowerCase().includes(receiveStockSearch.toLowerCase()))
+                    .sort((a, b) => formatItemName(a.brand, a.name).localeCompare(formatItemName(b.brand, b.name)))
+                    .map(p => (
                     <option key={p.id} value={p.id}>{formatItemName(p.brand, p.name)} (Stock: {p.stock_quantity})</option>
                   ))}
                 </select>
