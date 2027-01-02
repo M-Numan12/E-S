@@ -64,6 +64,24 @@ export default function DailyOrders() {
     }
   }, [user?.role, user?.module_type]);
 
+  useEffect(() => {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const url = activeCounter && activeCounter !== 'All'
+      ? `${CUSTOMERS_API}?type=${encodeURIComponent(activeCounter)}`
+      : CUSTOMERS_API;
+    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.ok ? r.json() : [])
+      .then(data => {
+        if (Array.isArray(data)) {
+          const filtered = activeCounter && activeCounter !== 'All'
+            ? data.filter(c => (c.module_type || 'Wholesale') === activeCounter)
+            : data;
+          setCustomers(filtered);
+        }
+      })
+      .catch(() => {});
+  }, [activeCounter]);
+
   const [viewTab, setViewTab] = useState('orders'); // 'orders' | 'customers'
   const [orders, setOrders] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -493,11 +511,6 @@ export default function DailyOrders() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div className="counter-switcher">
-              <button className={activeCounter === 'All' ? 'active' : ''} onClick={() => setActiveCounter('All')}>All Counters</button>
-              <button className={activeCounter === 'Wholesale' ? 'active' : ''} onClick={() => setActiveCounter('Wholesale')}>Wholesale</button>
-              <button className={activeCounter === 'Retail 1' ? 'active' : ''} onClick={() => setActiveCounter('Retail 1')}>Retail 1</button>
-            </div>
             <button
               type="button"
               className="btn-secondary"
