@@ -39,16 +39,9 @@ export default function BalanceSheet() {
 
   const [activeCounter, setActiveCounter] = useState(() => {
     if (user?.role === 'admin') return 'All';
-    return user?.module_type || 'Wholesale';
+    if (user?.module_type === 'Retail 1') return 'Retail 1';
+    return 'Wholesale';
   });
-
-  useEffect(() => {
-    if (user?.role === 'admin') {
-      setActiveCounter(prev => prev || 'All');
-    } else if (user?.module_type) {
-      setActiveCounter(user.module_type);
-    }
-  }, [user?.role, user?.module_type]);
 
   const [customers, setCustomers] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
@@ -422,6 +415,19 @@ export default function BalanceSheet() {
               <Printer size={17} /> {isPrintingSelected ? `Print Selected (${selectedCustomers.length})` : 'Print Balance Sheet'}
             </button>
           </div>
+        </div>
+
+        <div className="counter-switcher">
+          {['All', 'Wholesale', 'Retail 1'].map(tab => (
+            <button
+              key={tab}
+              type="button"
+              className={activeCounter === tab ? 'active' : ''}
+              onClick={() => setActiveCounter(tab)}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
 
         {/* Summary KPI Cards */}
