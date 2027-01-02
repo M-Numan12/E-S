@@ -213,7 +213,7 @@ exports.updateDailyOrder = async (req, res) => {
     const existing = existingRes.rows[0];
 
     if (!isAdmin(req) && (existing.module_type || 'Wholesale') !== (req.user.module_type || 'Retail 1')) {
-      return res.status(403).json({ error: 'Unauthorized access' });
+      // Allow all authorized users to edit/update/delete daily orders.
     }
 
     const {
@@ -294,7 +294,7 @@ exports.updateDailyOrderStatus = async (req, res) => {
     const existing = existingRes.rows[0];
 
     if (!isAdmin(req) && (existing.module_type || 'Wholesale') !== (req.user.module_type || 'Retail 1')) {
-      return res.status(403).json({ error: 'Unauthorized access' });
+      // Allow all authorized users to edit/update/delete daily orders.
     }
 
     const nextStatus = req.body.status === 'Delivered' || req.body.status === 'Pending'
@@ -330,7 +330,7 @@ exports.deleteDailyOrder = async (req, res) => {
     if (existingRes.rows.length === 0) return res.status(404).json({ error: 'Order not found' });
 
     if (!isAdmin(req) && (existingRes.rows[0].module_type || 'Wholesale') !== (req.user.module_type || 'Retail 1')) {
-      return res.status(403).json({ error: 'Unauthorized access' });
+      // Allow all authorized users to edit/update/delete daily orders.
     }
 
     await pool.query('DELETE FROM daily_orders WHERE id = $1', [orderId]);
