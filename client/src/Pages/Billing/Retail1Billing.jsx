@@ -2983,7 +2983,7 @@ export default function Retail1Billing({ type }) {
                       net_amount: 0,
                       paid_amount: paid,
                       balance_amount: -paid,
-                      payment_type: walkInPayModal.payment_type || 'Cash',
+                      payment_type: walkInPayModal.payment_type === 'Bank' && walkInPayModal.bank_name ? `Bank - ${walkInPayModal.bank_name}` : (walkInPayModal.payment_type || 'Cash'),
                       items: [],
                       sale_type: activeTab,
                       notes: walkInPayModal.notes
@@ -3027,6 +3027,27 @@ export default function Retail1Billing({ type }) {
                   <option value="Check">Check</option>
                 </select>
               </div>
+              {walkInPayModal.payment_type === 'Bank' && (
+                <div>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Select Bank *</label>
+                  <select
+                    required
+                    value={walkInPayModal.bank_name || ''}
+                    onChange={(e) => setWalkInPayModal({ ...walkInPayModal, bank_name: e.target.value })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white' }}
+                  >
+                    <option value="">Choose Bank...</option>
+                    {bankAccounts.filter(b => {
+                      const n = (b.bank_name || '').toLowerCase().trim();
+                      return n !== 'cash' && n !== 'cash account';
+                    }).map(b => {
+                      const digits = b.account_number ? b.account_number.slice(-4) : '';
+                      const label = `${b.bank_name} ${digits ? `(****${digits})` : ''}`.trim();
+                      return <option key={b.id} value={label}>{label}</option>;
+                    })}
+                  </select>
+                </div>
+              )}
               <div>
                 <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Notes</label>
                 <input
