@@ -493,13 +493,11 @@ export default function DailyOrders() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            {isAdmin && (
-              <div className="counter-switcher">
-                <button className={activeCounter === 'All' ? 'active' : ''} onClick={() => setActiveCounter('All')}>All Counters</button>
-                <button className={activeCounter === 'Wholesale' ? 'active' : ''} onClick={() => setActiveCounter('Wholesale')}>Wholesale</button>
-                <button className={activeCounter === 'Retail 1' ? 'active' : ''} onClick={() => setActiveCounter('Retail 1')}>Retail 1</button>
-              </div>
-            )}
+            <div className="counter-switcher">
+              <button className={activeCounter === 'All' ? 'active' : ''} onClick={() => setActiveCounter('All')}>All Counters</button>
+              <button className={activeCounter === 'Wholesale' ? 'active' : ''} onClick={() => setActiveCounter('Wholesale')}>Wholesale</button>
+              <button className={activeCounter === 'Retail 1' ? 'active' : ''} onClick={() => setActiveCounter('Retail 1')}>Retail 1</button>
+            </div>
             <button
               type="button"
               className="btn-secondary"
