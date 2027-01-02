@@ -52,13 +52,14 @@ export default function DailyOrders() {
 
   const [activeCounter, setActiveCounter] = useState(() => {
     if (user?.role === 'admin') return 'All';
-    return user?.module_type || 'Wholesale';
+    if (user?.module_type === 'Retail 1') return 'Retail 1';
+    return 'Wholesale';
   });
 
   useEffect(() => {
     if (user?.role === 'admin') {
       setActiveCounter((prev) => prev || 'All');
-    } else if (user?.module_type) {
+    } else if (user?.module_type && user.module_type !== 'Wholesale & Retail 1') {
       setActiveCounter(user.module_type);
     }
   }, [user?.role, user?.module_type]);
