@@ -111,6 +111,7 @@ export default function Customers({ type }) {
         const u = payload.user || payload;
         if (u.role === 'admin') return "";
         let m = u.module_type;
+        if (m === 'Wholesale & Retail 1') m = 'Wholesale';
         if (!m && u.email) {
           const em = u.email.toLowerCase();
           if (em.includes('wholesale')) m = 'Wholesale';
@@ -142,6 +143,8 @@ export default function Customers({ type }) {
   const [showLedgerModal, setShowLedgerModal] = useState(false);
   const [balanceAdjustModal, setBalanceAdjustModal] = useState(null);
   const [savingBalanceAdjust, setSavingBalanceAdjust] = useState(false);
+  const [receiveStockModal, setReceiveStockModal] = useState(null);
+  const [savingReceiveStock, setSavingReceiveStock] = useState(false);
   const [editingLedgerRow, setEditingLedgerRow] = useState(null);
   const [savingLedgerEdit, setSavingLedgerEdit] = useState(false);
   const [ledgerProducts, setLedgerProducts] = useState([]);
@@ -1010,6 +1013,23 @@ export default function Customers({ type }) {
                   { label: 'Receive Payment', icon: 'pi pi-money-bill', command: () => openPayment(rec) },
                   { label: 'Add Payment', icon: 'pi pi-plus-circle', command: () => setBalanceAdjustModal({ customer: rec, type: 'Debit', amount: '', notes: 'Add Payment', date: new Date().toLocaleDateString('en-CA') }) },
                   { label: 'Less Payment', icon: 'pi pi-minus-circle', command: () => setBalanceAdjustModal({ customer: rec, type: 'Credit', amount: '', notes: 'Less Payment', date: new Date().toLocaleDateString('en-CA') }) },
+                  {
+                    label: 'Receive Stock',
+                    icon: 'pi pi-box',
+                    command: async () => {
+                      if (ledgerProducts.length === 0) {
+                        try {
+                          const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                          const res = await fetch(`${API_BASE_URL}/products`, { headers: { Authorization: `Bearer ${token}` } });
+                          if (res.ok) {
+                            const data = await res.json();
+                            setLedgerProducts(Array.isArray(data) ? data : (data.products || []));
+                          }
+                        } catch (e) {}
+                      }
+                      setReceiveStockModal({ customer: rec, product_id: '', qty: '', rate: '', date: new Date().toLocaleDateString('en-CA'), notes: '' });
+                    }
+                  },
                   { label: 'Transfer Stock to Another Customer', icon: 'pi pi-arrow-right-arrow-left', command: () => { setTransferFromCustomer(rec); setShowTransferModal(true); } }
                 ]}
               />
@@ -1603,7 +1623,7 @@ export default function Customers({ type }) {
                       headerColumnGroup={ledgerHeaderGroup}
                       footerColumnGroup={ledgerFooterGroup}
                       scrollable
-                      scrollHeight={isLedgerMaximized ? "calc(100vh - 380px)" : "380px"}
+                      scrollHeight={isLedgerMaximized ? "calc(100vh - 430px)" : "380px"}
                       className="p-datatable-sm card-table"
                       stripedRows
                       responsiveLayout="scroll"
@@ -2350,6 +2370,130 @@ export default function Customers({ type }) {
                 <button type="button" className="btn-secondary" onClick={() => setBalanceAdjustModal(null)}>Cancel</button>
                 <button type="submit" className="btn-primary" disabled={savingBalanceAdjust}>
                   {savingBalanceAdjust ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {receiveStockModal && (
+        <div className="modal-overlay" onClick={() => setReceiveStockModal(null)} style={{ zIndex: 100000 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '460px', width: '95%', borderRadius: '16px', zIndex: 100001 }}>
+            <div className="modal-header">
+              <div className="header-info">
+                <h3>Receive Stock: {receiveStockModal.customer?.name}</h3>
+              </div>
+              <button className="modal-close" onClick={() => setReceiveStockModal(null)}><X size={20} /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!receiveStockModal.product_id || !receiveStockModal.qty || !receiveStockModal.rate) return;
+                setSavingReceiveStock(true);
+                try {
+                  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                  const res = await fetch(`${API_BASE_URL}/sales/receive-stock`, {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                      customer_id: receiveStockModal.customer.id,
+                      product_id: receiveStockModal.product_id,
+                      qty: parseFloat(receiveStockModal.qty),
+                      rate: parseFloat(receiveStockModal.rate),
+                      receive_date: receiveStockModal.date,
+                      notes: receiveStockModal.notes
+                    })
+                  });
+                  if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || errData.msg || 'Failed to receive stock');
+                  }
+                  await fetchRecords();
+                  setReceiveStockModal(null);
+                } catch (err) {
+                  alert(err.message || 'Failed to receive stock');
+                } finally {
+                  setSavingReceiveStock(false);
+                }
+              }}
+              style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Select Product (Add Stock To) *</label>
+                <select
+                  required
+                  value={receiveStockModal.product_id}
+                  onChange={(e) => {
+                    const pid = e.target.value;
+                    const matched = ledgerProducts.find(p => String(p.id) === String(pid));
+                    setReceiveStockModal({
+                      ...receiveStockModal,
+                      product_id: pid,
+                      rate: matched?.price || matched?.sale_price || receiveStockModal.rate
+                    });
+                  }}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white' }}
+                >
+                  <option value="">-- Choose Product --</option>
+                  {ledgerProducts.map(p => (
+                    <option key={p.id} value={p.id}>{formatItemName(p.brand, p.name)} (Stock: {p.stock_quantity})</option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Quantity *</label>
+                  <input
+                    type="number"
+                    step="any"
+                    required
+                    value={receiveStockModal.qty}
+                    onChange={(e) => setReceiveStockModal({ ...receiveStockModal, qty: e.target.value })}
+                    placeholder="Qty"
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Rate (Rs.) *</label>
+                  <input
+                    type="number"
+                    step="any"
+                    required
+                    value={receiveStockModal.rate}
+                    onChange={(e) => setReceiveStockModal({ ...receiveStockModal, rate: e.target.value })}
+                    placeholder="Rate"
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Date</label>
+                <input
+                  type="date"
+                  required
+                  value={receiveStockModal.date}
+                  onChange={(e) => setReceiveStockModal({ ...receiveStockModal, date: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Notes (Optional)</label>
+                <input
+                  type="text"
+                  value={receiveStockModal.notes}
+                  onChange={(e) => setReceiveStockModal({ ...receiveStockModal, notes: e.target.value })}
+                  placeholder="Optional notes"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn-secondary" onClick={() => setReceiveStockModal(null)}>Cancel</button>
+                <button type="submit" className="btn-primary" disabled={savingReceiveStock}>
+                  {savingReceiveStock ? 'Saving...' : 'Receive Stock'}
                 </button>
               </div>
             </form>
