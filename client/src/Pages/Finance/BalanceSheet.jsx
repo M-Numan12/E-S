@@ -164,10 +164,16 @@ export default function BalanceSheet() {
   const someFilteredSelected = filteredCustomers.some(c => selectedIdSet.has(c.id)) && !allFilteredSelected;
 
   // Include _selected on each row object so PrimeReact DataTable always re-renders row checkboxes immediately
-  const tableRows = useMemo(
-    () => filteredCustomers.map(c => ({ ...c, _selected: selectedIdSet.has(c.id) })),
-    [filteredCustomers, selectedIdSet]
-  );
+  const tableRows = useMemo(() => {
+    const rows = filteredCustomers.map(c => ({ ...c, _selected: selectedIdSet.has(c.id) }));
+    if (balanceFilter === 'high_to_low') {
+      return [...rows].sort((a, b) => (parseFloat(b.balance) || 0) - (parseFloat(a.balance) || 0));
+    }
+    if (balanceFilter === 'low_to_high') {
+      return [...rows].sort((a, b) => (parseFloat(a.balance) || 0) - (parseFloat(b.balance) || 0));
+    }
+    return rows;
+  }, [filteredCustomers, selectedIdSet, balanceFilter]);
 
   const toggleCustomerSelection = (id) => {
     setSelectedCustomerIds(prev =>
@@ -486,6 +492,8 @@ export default function BalanceSheet() {
               <option value="receivable">Receivable / Due Only</option>
               <option value="advance">Advance / Credit Only</option>
               <option value="zero">Clear / Zero Only</option>
+              <option value="high_to_low">High to Low</option>
+              <option value="low_to_high">Low to High</option>
             </select>
           </div>
         </div>
