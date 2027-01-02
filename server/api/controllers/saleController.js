@@ -298,6 +298,78 @@ exports.createSale = async (req, res) => {
   }
 };
 
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
 // Get sale details with items
 exports.getSaleById = async (req, res) => {
   try {
@@ -432,6 +504,78 @@ exports.receivePayment = async (req, res) => {
   }
 };
 
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
 // Undo Payment
 exports.undoPayment = async (req, res) => {
   const client = await pool.connect();
@@ -477,6 +621,78 @@ exports.undoPayment = async (req, res) => {
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Undo Payment Error:', err);
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
+  } catch (err) {
+    await client.query('ROLLBACK');
     res.status(500).json({ error: err.message });
   } finally {
     client.release();
@@ -534,6 +750,78 @@ exports.postAdjustment = async (req, res) => {
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Customer Adjustment Error:', err);
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
+  } catch (err) {
+    await client.query('ROLLBACK');
     res.status(500).json({ error: err.message });
   } finally {
     client.release();
@@ -744,6 +1032,78 @@ exports.updateSale = async (req, res) => {
   }
 };
 
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
 // Delete a sale (reverts stock, customer balance, and vehicle earnings for any date)
 exports.deleteSale = async (req, res) => {
   const client = await pool.connect();
@@ -795,6 +1155,78 @@ exports.deleteSale = async (req, res) => {
 
     await client.query('COMMIT');
     res.json({ message: 'Sale deleted' });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
   } catch (err) {
     await client.query('ROLLBACK');
     res.status(500).json({ error: err.message });
@@ -902,6 +1334,78 @@ exports.updateSaleItem = async (req, res) => {
 
     await client.query('COMMIT');
     res.json({ success: true });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
   } catch (err) {
     await client.query('ROLLBACK');
     res.status(500).json({ error: err.message });
@@ -1049,6 +1553,78 @@ exports.processReturn = async (req, res) => {
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Return Error:', err);
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
+  } catch (err) {
+    await client.query('ROLLBACK');
     res.status(500).json({ error: err.message });
   } finally {
     client.release();
@@ -1476,6 +2052,78 @@ exports.transferBetweenCustomers = async (req, res) => {
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Customer-to-Customer Transfer Error:', err);
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+};
+
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+exports.receiveStockFromCustomer = async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { customer_id, product_id, qty, rate, receive_date, notes } = req.body;
+    const pQty = parseFloat(qty);
+    const pRate = parseFloat(rate);
+    if (!customer_id || !product_id || isNaN(pQty) || pQty <= 0 || isNaN(pRate) || pRate < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Valid customer, product, quantity, and rate are required.' });
+    }
+
+    const custRes = await client.query('SELECT * FROM customers WHERE id = $1', [customer_id]);
+    if (custRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+    const cust = custRes.rows[0];
+
+    const prodRes = await client.query('SELECT * FROM products WHERE id = $1', [product_id]);
+    if (prodRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    const prod = prodRes.rows[0];
+
+    const total = Math.round(pQty * pRate * 100) / 100;
+    const ts = resolveEntryTimestamp(receive_date);
+    const itemsJson = [{
+      product_id: prod.id,
+      name: `${prod.brand ? prod.brand + ' ' : ''}${prod.name}${notes ? ` (${notes})` : ''}`,
+      qty: pQty,
+      rate: pRate,
+      price: pRate,
+      subtotal: -total
+    }];
+
+    const saleRes = await client.query(
+      `INSERT INTO sales (
+        customer_id, customer_name, customer_phone, customer_address,
+        total_amount, discount, delivery_charges, net_amount, paid_amount, balance_amount,
+        payment_type, items, sale_type, status, user_id, created_at
+      ) VALUES ($1,$2,$3,$4,$5,0,0,$6,0,$7,$8,$9,$10,'Returned',$11,COALESCE($12::timestamp, CURRENT_TIMESTAMP))
+      RETURNING id`,
+      [
+        cust.id, cust.name, cust.phone || '', cust.address || '',
+        -total, -total, -total,
+        'Stock Received', JSON.stringify(itemsJson),
+        cust.module_type || 'Wholesale', req.user.id, ts
+      ]
+    );
+    const saleId = saleRes.rows[0].id;
+
+    await client.query(
+      'INSERT INTO sale_items (sale_id, product_id, product_name, qty, rate, subtotal) VALUES ($1,$2,$3,$4,$5,$6)',
+      [saleId, prod.id, prod.name, -pQty, pRate, -total]
+    );
+
+    await client.query('UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + $1 WHERE id = $2', [pQty, prod.id]);
+    await client.query('UPDATE customers SET balance = COALESCE(balance, 0) - $1 WHERE id = $2', [total, cust.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true, saleId, total });
+  } catch (err) {
+    await client.query('ROLLBACK');
     res.status(500).json({ error: err.message });
   } finally {
     client.release();

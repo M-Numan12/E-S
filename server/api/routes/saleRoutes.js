@@ -48,4 +48,7 @@ router.post('/send-ledger', auth, saleController.sendCustomerLedger);
 // Customer-to-Customer Product Transfer (separate From/To rates, zero warehouse stock change)
 router.post('/customer-transfer', auth, saleController.transferBetweenCustomers);
 
+// Receive Stock from Customer (adds to product stock + credits customer ledger)
+router.post('/receive-stock', auth, saleController.receiveStockFromCustomer);
+
 module.exports = router;
