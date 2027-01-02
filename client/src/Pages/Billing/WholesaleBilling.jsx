@@ -186,6 +186,8 @@ export default function WholesaleBilling({ type }) {
   const [showWalkInModal, setShowWalkInModal] = useState(false);
   const [walkInSearch, setWalkInSearch] = useState("");
   const [walkInLedgerCust, setWalkInLedgerCust] = useState(null);
+  const [walkInPayModal, setWalkInPayModal] = useState(null);
+  const [savingWalkInPay, setSavingWalkInPay] = useState(false);
 
   const walkInCustomers = useMemo(() => {
     const map = new Map();
@@ -2877,6 +2879,8 @@ export default function WholesaleBilling({ type }) {
                             <ActionMenu
                               extraItems={[
                                 { label: 'View Ledger', icon: 'pi pi-book', command: () => setWalkInLedgerCust(wc) },
+                                { label: 'Receive Payment', icon: 'pi pi-download', command: () => setWalkInPayModal({ customer: wc, mode: 'receive', amount: '', payment_type: 'Cash', notes: 'Walk-in Payment Received' }) },
+                                { label: 'Make Payment', icon: 'pi pi-money-bill', command: () => setWalkInPayModal({ customer: wc, mode: 'make', amount: '', payment_type: 'Cash', notes: 'Walk-in Payment Paid' }) },
                                 {
                                   label: 'Select for Bill',
                                   icon: 'pi pi-check',
@@ -2936,6 +2940,104 @@ export default function WholesaleBilling({ type }) {
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+      )}
+      {walkInPayModal && (
+        <div className="modal-overlay" onClick={() => setWalkInPayModal(null)} style={{ zIndex: 100007 }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px', width: '95%', borderRadius: '16px', zIndex: 100008 }}>
+            <div className="modal-header">
+              <div className="header-info">
+                <h3>{walkInPayModal.mode === 'receive' ? 'Receive Payment' : 'Make Payment'}: {walkInPayModal.customer?.name}</h3>
+              </div>
+              <button className="modal-close" onClick={() => setWalkInPayModal(null)}><X size={20} /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const amt = parseFloat(walkInPayModal.amount || 0);
+                if (isNaN(amt) || amt <= 0) return;
+                setSavingWalkInPay(true);
+                try {
+                  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                  const paid = walkInPayModal.mode === 'receive' ? amt : -amt;
+                  const res = await fetch(SALES_API, {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                      customer_name: walkInPayModal.customer.name,
+                      customer_phone: walkInPayModal.customer.phone || '',
+                      customer_address: walkInPayModal.customer.address || '',
+                      total_amount: 0,
+                      discount: 0,
+                      delivery_charges: 0,
+                      net_amount: 0,
+                      paid_amount: paid,
+                      balance_amount: -paid,
+                      payment_type: walkInPayModal.payment_type || 'Cash',
+                      items: [],
+                      sale_type: activeTab,
+                      notes: walkInPayModal.notes
+                    })
+                  });
+                  if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || 'Failed to save payment');
+                  }
+                  await fetchData();
+                  setWalkInPayModal(null);
+                } catch (err) {
+                  alert(err.message || 'Failed to save payment');
+                } finally {
+                  setSavingWalkInPay(false);
+                }
+              }}
+              style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Amount (Rs.) *</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={walkInPayModal.amount}
+                  onChange={(e) => setWalkInPayModal({ ...walkInPayModal, amount: e.target.value })}
+                  placeholder="Enter amount"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Payment Method</label>
+                <select
+                  value={walkInPayModal.payment_type}
+                  onChange={(e) => setWalkInPayModal({ ...walkInPayModal, payment_type: e.target.value })}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white' }}
+                >
+                  <option value="Cash">Cash</option>
+                  <option value="Bank">Bank</option>
+                  <option value="Check">Check</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '4px' }}>Notes</label>
+                <input
+                  type="text"
+                  value={walkInPayModal.notes}
+                  onChange={(e) => setWalkInPayModal({ ...walkInPayModal, notes: e.target.value })}
+                  placeholder="Optional notes"
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn-secondary" onClick={() => setWalkInPayModal(null)}>Cancel</button>
+                <button type="submit" className="btn-primary" disabled={savingWalkInPay}>
+                  {savingWalkInPay ? 'Saving...' : 'Save Payment'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
